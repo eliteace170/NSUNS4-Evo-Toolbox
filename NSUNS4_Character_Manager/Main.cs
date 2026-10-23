@@ -1150,6 +1150,7 @@ namespace NSUNS4_Character_Manager
             this.toolsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addCostumeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addNewCharacterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.playerDoubleEffectToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.infoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addingCharacterWoReplacingToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -1185,7 +1186,6 @@ namespace NSUNS4_Character_Manager
             this.button41 = new System.Windows.Forms.Button();
             this.privateCameraButton = new System.Windows.Forms.Button();
             this.playerDoubleEffectButton = new System.Windows.Forms.Button();
-            this.playerDoubleEffectToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.evoSpecificParamsTabPage = new System.Windows.Forms.TabPage();
             this.button31 = new System.Windows.Forms.Button();
             this.evoCustomParamButton = new System.Windows.Forms.Button();
@@ -1344,12 +1344,6 @@ namespace NSUNS4_Character_Manager
             this.toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             this.toolsToolStripMenuItem.Size = new System.Drawing.Size(46, 20);
             this.toolsToolStripMenuItem.Text = "Tools";
-            //
-            // playerDoubleEffectToolStripMenuItem
-            //
-            this.playerDoubleEffectToolStripMenuItem.Name = "playerDoubleEffectToolStripMenuItem";
-            this.playerDoubleEffectToolStripMenuItem.Text = "Player Double Effect Editor";
-            this.playerDoubleEffectToolStripMenuItem.Click += new System.EventHandler(this.playerDoubleEffectToolStripMenuItem_Click);
             // 
             // addCostumeToolStripMenuItem
             // 
@@ -1364,6 +1358,13 @@ namespace NSUNS4_Character_Manager
             this.addNewCharacterToolStripMenuItem.Size = new System.Drawing.Size(253, 22);
             this.addNewCharacterToolStripMenuItem.Text = "Add new character (Experimental)";
             this.addNewCharacterToolStripMenuItem.Click += new System.EventHandler(this.addNewCharacterToolStripMenuItem_Click);
+            // 
+            // playerDoubleEffectToolStripMenuItem
+            // 
+            this.playerDoubleEffectToolStripMenuItem.Name = "playerDoubleEffectToolStripMenuItem";
+            this.playerDoubleEffectToolStripMenuItem.Size = new System.Drawing.Size(253, 22);
+            this.playerDoubleEffectToolStripMenuItem.Text = "Player Double Effect Editor";
+            this.playerDoubleEffectToolStripMenuItem.Click += new System.EventHandler(this.playerDoubleEffectToolStripMenuItem_Click);
             // 
             // infoToolStripMenuItem
             // 
@@ -1558,7 +1559,7 @@ namespace NSUNS4_Character_Manager
             this.tabControl1.Location = new System.Drawing.Point(0, 24);
             this.tabControl1.Name = "tabControl1";
             this.tabControl1.SelectedIndex = 0;
-            this.tabControl1.Size = new System.Drawing.Size(624, 546);
+            this.tabControl1.Size = new System.Drawing.Size(624, 586);
             this.tabControl1.TabIndex = 31;
             // 
             // tabPage1
@@ -1568,7 +1569,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(616, 520);
+            this.tabPage1.Size = new System.Drawing.Size(616, 560);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "For modders";
             // 
@@ -1586,11 +1587,12 @@ namespace NSUNS4_Character_Manager
             this.tabControl2.Name = "tabControl2";
             this.tabControl2.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.tabControl2.SelectedIndex = 0;
-            this.tabControl2.Size = new System.Drawing.Size(610, 514);
+            this.tabControl2.Size = new System.Drawing.Size(610, 554);
             this.tabControl2.TabIndex = 31;
             // 
             // tabPage3
             // 
+            this.tabPage3.AutoScroll = true;
             this.tabPage3.Controls.Add(this.button30);
             this.tabPage3.Controls.Add(this.button32);
             this.tabPage3.Controls.Add(this.button34);
@@ -1618,11 +1620,10 @@ namespace NSUNS4_Character_Manager
             this.tabPage3.Controls.Add(this.button41);
             this.tabPage3.Controls.Add(this.privateCameraButton);
             this.tabPage3.Controls.Add(this.playerDoubleEffectButton);
-            this.tabPage3.AutoScroll = true;
             this.tabPage3.Location = new System.Drawing.Point(4, 22);
             this.tabPage3.Name = "tabPage3";
             this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage3.Size = new System.Drawing.Size(602, 488);
+            this.tabPage3.Size = new System.Drawing.Size(602, 528);
             this.tabPage3.TabIndex = 0;
             this.tabPage3.Text = "Character Management";
             this.tabPage3.UseVisualStyleBackColor = true;
@@ -1759,9 +1760,9 @@ namespace NSUNS4_Character_Manager
             this.privateCameraButton.Text = "Character Camera Position \r\n(privateCamera.bin.xfbin)";
             this.privateCameraButton.UseVisualStyleBackColor = true;
             this.privateCameraButton.Click += new System.EventHandler(this.privateCameraButton_Click);
-            //
+            // 
             // playerDoubleEffectButton
-            //
+            // 
             this.playerDoubleEffectButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.playerDoubleEffectButton.Location = new System.Drawing.Point(3, 485);
             this.playerDoubleEffectButton.Name = "playerDoubleEffectButton";
@@ -2137,7 +2138,7 @@ namespace NSUNS4_Character_Manager
             this.MaximizeBox = false;
             this.Name = "Main";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Naruto: Storm 4 Evo Toolbox v7.0 (Ace\'s build)";
+            this.Text = "Naruto: Storm 4 Evo Toolbox v8.0 (Ace\'s build)";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Main_FormClosed);
             this.Load += new System.EventHandler(this.Main_Load);
             this.menuStrip1.ResumeLayout(false);
