@@ -192,8 +192,9 @@ namespace NSUNS4_Character_Manager.Misc {
         public void OpenFile(string basepath = "") {
             OpenFileDialog o = new OpenFileDialog();
             {
-                o.DefaultExt = ".xfbin";
-                o.Filter = "Sound containers (*.xfbin;*.nus3bank;*.nub)|*.xfbin;*.nus3bank;*.nub|XFBIN Container(*.xfbin)|*.xfbin|NUS3BANK Container(*.nus3bank)|*.nus3bank|NUB Container(*.nub)|*.nub";
+                o.DefaultExt = "xfbin";
+                o.Filter = "Supported sound files (*.xfbin;*.nus3bank;*.nub)|*.xfbin;*.nus3bank;*.nub|XFBIN files (*.xfbin)|*.xfbin|NUS3BANK files (*.nus3bank)|*.nus3bank|NUB files (*.nub)|*.nub|All files (*.*)|*.*";
+                o.FilterIndex = 1;
             }
             if (basepath != "") {
                 o.FileName = basepath;
@@ -2555,7 +2556,7 @@ namespace NSUNS4_Character_Manager.Misc {
 
             foreach (NubChunkState chunk in nubChunks) {
                 byte[] updatedChunk = BuildNubChunkData(chunk);
-                File.WriteAllBytes(chunk.ChunkItem.FilePath, updatedChunk);
+                nubBackend.ReplaceChunkData(chunk.ChunkItem, updatedChunk);
                 chunk.Data = updatedChunk;
                 chunk.ChunkItem.BinaryData = updatedChunk;
             }

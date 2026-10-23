@@ -1138,6 +1138,12 @@ namespace NSUNS4_Character_Manager.Functions {
                     appearanceAnmFile.EnableDisableArmorBreakList.RemoveAt(x);
                     appearanceAnmFile.TimingAwakeList.RemoveAt(x);
                     appearanceAnmFile.TransparenceList.RemoveAt(x);
+                    appearanceAnmFile.SpSkillIndexList.RemoveAt(x);
+                    appearanceAnmFile.PairSpSkillIndexList.RemoveAt(x);
+                    appearanceAnmFile.DisableEyeLightList.RemoveAt(x);
+                    appearanceAnmFile.OverrideBoneOpacityList.RemoveAt(x);
+                    appearanceAnmFile.BoneOpacityList.RemoveAt(x);
+                    appearanceAnmFile.Reserved04List.RemoveAt(x);
                     appearanceAnmFile.EntryCount--;
                     x--;
                 }
@@ -1165,6 +1171,8 @@ namespace NSUNS4_Character_Manager.Functions {
                     afterAttachObjectFile.value1List.RemoveAt(x);
                     afterAttachObjectFile.value2List.RemoveAt(x);
                     afterAttachObjectFile.value3List.RemoveAt(x);
+                    afterAttachObjectFile.materialOverrideList.RemoveAt(x);
+                    afterAttachObjectFile.recordBytesList.RemoveAt(x);
                     afterAttachObjectFile.XPosList.RemoveAt(x);
                     afterAttachObjectFile.YPosList.RemoveAt(x);
                     afterAttachObjectFile.ZPosList.RemoveAt(x);

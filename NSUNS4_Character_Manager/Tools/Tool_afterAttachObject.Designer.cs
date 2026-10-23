@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Tool_afterAttachObject));
             this.listBox1 = new System.Windows.Forms.ListBox();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
@@ -48,16 +49,16 @@
             this.label5 = new System.Windows.Forms.Label();
             this.bone2_tb = new System.Windows.Forms.TextBox();
             this.label6 = new System.Windows.Forms.Label();
-            this.Xpos_v = new System.Windows.Forms.NumericUpDown();
+            this.Xpos_v = new System.Windows.Forms.TextBox();
             this.type_combobox = new System.Windows.Forms.ComboBox();
             this.label7 = new System.Windows.Forms.Label();
             this.label8 = new System.Windows.Forms.Label();
             this.State_combobox = new System.Windows.Forms.ComboBox();
-            this.Xrot_v = new System.Windows.Forms.NumericUpDown();
-            this.Yrot_v = new System.Windows.Forms.NumericUpDown();
-            this.Ypos_v = new System.Windows.Forms.NumericUpDown();
-            this.Zrot_v = new System.Windows.Forms.NumericUpDown();
-            this.Zpos_v = new System.Windows.Forms.NumericUpDown();
+            this.Xrot_v = new System.Windows.Forms.TextBox();
+            this.Yrot_v = new System.Windows.Forms.TextBox();
+            this.Ypos_v = new System.Windows.Forms.TextBox();
+            this.Zrot_v = new System.Windows.Forms.TextBox();
+            this.Zpos_v = new System.Windows.Forms.TextBox();
             this.label9 = new System.Windows.Forms.Label();
             this.label10 = new System.Windows.Forms.Label();
             this.label11 = new System.Windows.Forms.Label();
@@ -68,22 +69,18 @@
             this.button3 = new System.Windows.Forms.Button();
             this.label14 = new System.Windows.Forms.Label();
             this.label15 = new System.Windows.Forms.Label();
-            this.ZScale_v = new System.Windows.Forms.NumericUpDown();
-            this.YScale_v = new System.Windows.Forms.NumericUpDown();
-            this.XScale_v = new System.Windows.Forms.NumericUpDown();
+            this.ZScale_v = new System.Windows.Forms.TextBox();
+            this.YScale_v = new System.Windows.Forms.TextBox();
+            this.XScale_v = new System.Windows.Forms.TextBox();
             this.value_v2_cb = new System.Windows.Forms.ComboBox();
             this.Search_TB = new System.Windows.Forms.TextBox();
             this.Search = new System.Windows.Forms.Button();
+            this.fieldHelp = new System.Windows.Forms.ToolTip(this.components);
+            this.materialOverrideEditor = new System.Windows.Forms.TextBox();
+            this.paddingEditor = new System.Windows.Forms.TextBox();
+            this.materialOverrideLabel = new System.Windows.Forms.Label();
+            this.paddingLabel = new System.Windows.Forms.Label();
             this.menuStrip1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.Xpos_v)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Xrot_v)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Yrot_v)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Ypos_v)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Zrot_v)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Zpos_v)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.ZScale_v)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.YScale_v)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.XScale_v)).BeginInit();
             this.SuspendLayout();
             // 
             // listBox1
@@ -154,24 +151,25 @@
             this.Characode1_tb.Name = "Characode1_tb";
             this.Characode1_tb.Size = new System.Drawing.Size(116, 23);
             this.Characode1_tb.TabIndex = 5;
+            this.fieldHelp.SetToolTip(this.Characode1_tb, "+0x00: substring match against character/model name.");
             // 
             // label1
             // 
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(317, 26);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(64, 15);
+            this.label1.Size = new System.Drawing.Size(85, 15);
             this.label1.TabIndex = 6;
-            this.label1.Text = "Characode";
+            this.label1.Text = "Character filter";
             // 
             // label2
             // 
             this.label2.AutoSize = true;
             this.label2.Location = new System.Drawing.Point(439, 26);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(69, 15);
+            this.label2.Size = new System.Drawing.Size(82, 15);
             this.label2.TabIndex = 8;
-            this.label2.Text = "Costume ID";
+            this.label2.Text = "Costume filter";
             // 
             // Characode2_tb
             // 
@@ -179,6 +177,7 @@
             this.Characode2_tb.Name = "Characode2_tb";
             this.Characode2_tb.Size = new System.Drawing.Size(113, 23);
             this.Characode2_tb.TabIndex = 7;
+            this.fieldHelp.SetToolTip(this.Characode2_tb, "+0x08: exact costume match; empty matches any costume.");
             // 
             // label3
             // 
@@ -195,6 +194,7 @@
             this.path_tb.Name = "path_tb";
             this.path_tb.Size = new System.Drawing.Size(235, 23);
             this.path_tb.TabIndex = 10;
+            this.fieldHelp.SetToolTip(this.path_tb, "+0x18: XFBIN path; empty uses the current document.");
             // 
             // mesh_tb
             // 
@@ -202,15 +202,17 @@
             this.mesh_tb.Name = "mesh_tb";
             this.mesh_tb.Size = new System.Drawing.Size(235, 23);
             this.mesh_tb.TabIndex = 12;
+            this.fieldHelp.SetToolTip(this.mesh_tb, "+0x28: chunk name. next_setting supplies a second bone binding and transform to t" +
+        "he preceding prop. Keep entry order.");
             // 
             // label4
             // 
             this.label4.AutoSize = true;
             this.label4.Location = new System.Drawing.Point(317, 117);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(95, 15);
+            this.label4.Size = new System.Drawing.Size(183, 15);
             this.label4.TabIndex = 11;
-            this.label4.Text = "Mesh/animation";
+            this.label4.Text = "Clump / animation / next_setting";
             // 
             // bone1_tb
             // 
@@ -218,15 +220,16 @@
             this.bone1_tb.Name = "bone1_tb";
             this.bone1_tb.Size = new System.Drawing.Size(235, 23);
             this.bone1_tb.TabIndex = 14;
+            this.fieldHelp.SetToolTip(this.bone1_tb, "+0x10: target coordinate in the character clump.");
             // 
             // label5
             // 
             this.label5.AutoSize = true;
             this.label5.Location = new System.Drawing.Point(317, 164);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(43, 15);
+            this.label5.Size = new System.Drawing.Size(129, 15);
             this.label5.TabIndex = 13;
-            this.label5.Text = "Bone 1";
+            this.label5.Text = "Target bone (character)";
             // 
             // bone2_tb
             // 
@@ -234,42 +237,38 @@
             this.bone2_tb.Name = "bone2_tb";
             this.bone2_tb.Size = new System.Drawing.Size(235, 23);
             this.bone2_tb.TabIndex = 16;
+            this.fieldHelp.SetToolTip(this.bone2_tb, "+0x30: coordinate in the attached prop; empty uses the whole prop.");
             // 
             // label6
             // 
             this.label6.AutoSize = true;
             this.label6.Location = new System.Drawing.Point(317, 210);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(43, 15);
+            this.label6.Size = new System.Drawing.Size(109, 15);
             this.label6.TabIndex = 15;
-            this.label6.Text = "Bone 2";
+            this.label6.Text = "Source bone (prop)";
             // 
             // Xpos_v
             // 
-            this.Xpos_v.DecimalPlaces = 3;
             this.Xpos_v.Location = new System.Drawing.Point(346, 400);
-            this.Xpos_v.Maximum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            0});
-            this.Xpos_v.Minimum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            -2147483648});
             this.Xpos_v.Name = "Xpos_v";
             this.Xpos_v.Size = new System.Drawing.Size(66, 23);
             this.Xpos_v.TabIndex = 17;
+            this.fieldHelp.SetToolTip(this.Xpos_v, "+0x38: position. 32-bit float; decimal point and scientific notation accepted.");
             // 
             // type_combobox
             // 
             this.type_combobox.FormattingEnabled = true;
             this.type_combobox.ImeMode = System.Windows.Forms.ImeMode.NoControl;
+            this.type_combobox.Items.AddRange(new object[] {
+            "0 - Clump",
+            "1 - Animation"});
             this.type_combobox.Location = new System.Drawing.Point(320, 270);
             this.type_combobox.Name = "type_combobox";
             this.type_combobox.Size = new System.Drawing.Size(235, 21);
             this.type_combobox.TabIndex = 20;
+            this.fieldHelp.SetToolTip(this.type_combobox, "+0x20: 0 searches for a clump; 1 searches for an animation. Other signed values a" +
+        "re preserved.");
             this.type_combobox.SelectedIndexChanged += new System.EventHandler(this.type_combobox_SelectedIndexChanged);
             // 
             // label7
@@ -277,7 +276,7 @@
             this.label7.AutoSize = true;
             this.label7.Location = new System.Drawing.Point(317, 255);
             this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(32, 15);
+            this.label7.Size = new System.Drawing.Size(31, 15);
             this.label7.TabIndex = 21;
             this.label7.Text = "Type";
             // 
@@ -294,115 +293,66 @@
             // 
             this.State_combobox.FormattingEnabled = true;
             this.State_combobox.ImeMode = System.Windows.Forms.ImeMode.NoControl;
+            this.State_combobox.Items.AddRange(new object[] {
+            "0 - No state restriction",
+            "1 - Not awakened",
+            "2 - Awakened",
+            "3 - Upgrade 01",
+            "4 - Upgrade 02",
+            "5 - Upgrade 03",
+            "6 - Runtime selector 6",
+            "7 - Runtime selector 7",
+            "8 - Runtime selector 8",
+            "9 - Runtime selector 9",
+            "10 - Runtime selector 10"});
             this.State_combobox.Location = new System.Drawing.Point(320, 311);
             this.State_combobox.Name = "State_combobox";
             this.State_combobox.Size = new System.Drawing.Size(235, 21);
             this.State_combobox.TabIndex = 22;
+            this.fieldHelp.SetToolTip(this.State_combobox, resources.GetString("State_combobox.ToolTip"));
             // 
             // Xrot_v
             // 
-            this.Xrot_v.DecimalPlaces = 3;
-            this.Xrot_v.Increment = new decimal(new int[] {
-            5,
-            0,
-            0,
-            0});
             this.Xrot_v.Location = new System.Drawing.Point(417, 400);
-            this.Xrot_v.Maximum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            0});
-            this.Xrot_v.Minimum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            -2147483648});
             this.Xrot_v.Name = "Xrot_v";
             this.Xrot_v.Size = new System.Drawing.Size(61, 23);
             this.Xrot_v.TabIndex = 24;
+            this.fieldHelp.SetToolTip(this.Xrot_v, "+0x44: rotation in degrees (Euler ZYX). 32-bit float; decimal point and scientifi" +
+        "c notation accepted.");
             // 
             // Yrot_v
             // 
-            this.Yrot_v.DecimalPlaces = 3;
-            this.Yrot_v.Increment = new decimal(new int[] {
-            5,
-            0,
-            0,
-            0});
             this.Yrot_v.Location = new System.Drawing.Point(417, 429);
-            this.Yrot_v.Maximum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            0});
-            this.Yrot_v.Minimum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            -2147483648});
             this.Yrot_v.Name = "Yrot_v";
             this.Yrot_v.Size = new System.Drawing.Size(61, 23);
             this.Yrot_v.TabIndex = 26;
+            this.fieldHelp.SetToolTip(this.Yrot_v, "+0x48: rotation in degrees (Euler ZYX). 32-bit float; decimal point and scientifi" +
+        "c notation accepted.");
             // 
             // Ypos_v
             // 
-            this.Ypos_v.DecimalPlaces = 3;
             this.Ypos_v.Location = new System.Drawing.Point(346, 429);
-            this.Ypos_v.Maximum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            0});
-            this.Ypos_v.Minimum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            -2147483648});
             this.Ypos_v.Name = "Ypos_v";
             this.Ypos_v.Size = new System.Drawing.Size(66, 23);
             this.Ypos_v.TabIndex = 25;
+            this.fieldHelp.SetToolTip(this.Ypos_v, "+0x3C: position. 32-bit float; decimal point and scientific notation accepted.");
             // 
             // Zrot_v
             // 
-            this.Zrot_v.DecimalPlaces = 3;
-            this.Zrot_v.Increment = new decimal(new int[] {
-            5,
-            0,
-            0,
-            0});
             this.Zrot_v.Location = new System.Drawing.Point(417, 458);
-            this.Zrot_v.Maximum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            0});
-            this.Zrot_v.Minimum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            -2147483648});
             this.Zrot_v.Name = "Zrot_v";
             this.Zrot_v.Size = new System.Drawing.Size(61, 23);
             this.Zrot_v.TabIndex = 28;
+            this.fieldHelp.SetToolTip(this.Zrot_v, "+0x4C: rotation in degrees (Euler ZYX). 32-bit float; decimal point and scientifi" +
+        "c notation accepted.");
             // 
             // Zpos_v
             // 
-            this.Zpos_v.DecimalPlaces = 3;
             this.Zpos_v.Location = new System.Drawing.Point(346, 458);
-            this.Zpos_v.Maximum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            0});
-            this.Zpos_v.Minimum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            -2147483648});
             this.Zpos_v.Name = "Zpos_v";
             this.Zpos_v.Size = new System.Drawing.Size(66, 23);
             this.Zpos_v.TabIndex = 27;
+            this.fieldHelp.SetToolTip(this.Zpos_v, "+0x40: position. 32-bit float; decimal point and scientific notation accepted.");
             // 
             // label9
             // 
@@ -448,9 +398,9 @@
             this.label13.AutoSize = true;
             this.label13.Location = new System.Drawing.Point(417, 384);
             this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(52, 15);
+            this.label13.Size = new System.Drawing.Size(49, 15);
             this.label13.TabIndex = 33;
-            this.label13.Text = "Rotation";
+            this.label13.Text = "Degrees";
             // 
             // button1
             // 
@@ -474,11 +424,11 @@
             // 
             // button3
             // 
-            this.button3.Location = new System.Drawing.Point(320, 487);
+            this.button3.Location = new System.Drawing.Point(329, 584);
             this.button3.Name = "button3";
-            this.button3.Size = new System.Drawing.Size(235, 23);
+            this.button3.Size = new System.Drawing.Size(215, 23);
             this.button3.TabIndex = 36;
-            this.button3.Text = "Save";
+            this.button3.Text = "Save entry";
             this.button3.UseVisualStyleBackColor = true;
             this.button3.Click += new System.EventHandler(this.button3_Click);
             // 
@@ -487,9 +437,9 @@
             this.label14.AutoSize = true;
             this.label14.Location = new System.Drawing.Point(317, 341);
             this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(130, 15);
+            this.label14.Size = new System.Drawing.Size(146, 15);
             this.label14.TabIndex = 38;
-            this.label14.Text = "Condition of appearing";
+            this.label14.Text = "Attachment control group";
             // 
             // label15
             // 
@@ -502,66 +452,42 @@
             // 
             // ZScale_v
             // 
-            this.ZScale_v.DecimalPlaces = 3;
             this.ZScale_v.Location = new System.Drawing.Point(483, 458);
-            this.ZScale_v.Maximum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            0});
-            this.ZScale_v.Minimum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            -2147483648});
             this.ZScale_v.Name = "ZScale_v";
             this.ZScale_v.Size = new System.Drawing.Size(61, 23);
             this.ZScale_v.TabIndex = 41;
+            this.fieldHelp.SetToolTip(this.ZScale_v, "+0x58: scale. 32-bit float; decimal point and scientific notation accepted.");
             // 
             // YScale_v
             // 
-            this.YScale_v.DecimalPlaces = 3;
             this.YScale_v.Location = new System.Drawing.Point(483, 429);
-            this.YScale_v.Maximum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            0});
-            this.YScale_v.Minimum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            -2147483648});
             this.YScale_v.Name = "YScale_v";
             this.YScale_v.Size = new System.Drawing.Size(61, 23);
             this.YScale_v.TabIndex = 40;
+            this.fieldHelp.SetToolTip(this.YScale_v, "+0x54: scale. 32-bit float; decimal point and scientific notation accepted.");
             // 
             // XScale_v
             // 
-            this.XScale_v.DecimalPlaces = 3;
             this.XScale_v.Location = new System.Drawing.Point(483, 400);
-            this.XScale_v.Maximum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            0});
-            this.XScale_v.Minimum = new decimal(new int[] {
-            100000000,
-            0,
-            0,
-            -2147483648});
             this.XScale_v.Name = "XScale_v";
             this.XScale_v.Size = new System.Drawing.Size(61, 23);
             this.XScale_v.TabIndex = 39;
+            this.fieldHelp.SetToolTip(this.XScale_v, "+0x50: scale. 32-bit float; decimal point and scientific notation accepted.");
             // 
             // value_v2_cb
             // 
             this.value_v2_cb.FormattingEnabled = true;
             this.value_v2_cb.ImeMode = System.Windows.Forms.ImeMode.NoControl;
+            this.value_v2_cb.Items.AddRange(new object[] {
+            "0 - Control group 0",
+            "1 - Control group 1",
+            "2 - Group 1 / special re-enable"});
             this.value_v2_cb.Location = new System.Drawing.Point(320, 356);
             this.value_v2_cb.Name = "value_v2_cb";
             this.value_v2_cb.Size = new System.Drawing.Size(235, 21);
             this.value_v2_cb.TabIndex = 43;
+            this.fieldHelp.SetToolTip(this.value_v2_cb, "+0x60: enable/disable control group. Zero and nonzero are grouped separately; val" +
+        "ue 2 has a special re-enable path.");
             // 
             // Search_TB
             // 
@@ -581,11 +507,50 @@
             this.Search.UseVisualStyleBackColor = true;
             this.Search.Click += new System.EventHandler(this.Search_Click);
             // 
+            // materialOverrideEditor
+            // 
+            this.materialOverrideEditor.Location = new System.Drawing.Point(329, 508);
+            this.materialOverrideEditor.Name = "materialOverrideEditor";
+            this.materialOverrideEditor.Size = new System.Drawing.Size(215, 23);
+            this.materialOverrideEditor.TabIndex = 1;
+            this.fieldHelp.SetToolTip(this.materialOverrideEditor, "+0x5C float: negative disables the material override. Written to material +0x34 i" +
+        "n S4 and +0x7C in Connections. Exact shader meaning is unverified.");
+            // 
+            // paddingEditor
+            // 
+            this.paddingEditor.Location = new System.Drawing.Point(329, 555);
+            this.paddingEditor.MaxLength = 8;
+            this.paddingEditor.Name = "paddingEditor";
+            this.paddingEditor.Size = new System.Drawing.Size(215, 23);
+            this.paddingEditor.TabIndex = 3;
+            this.fieldHelp.SetToolTip(this.paddingEditor, "+0x24: four reserved bytes, displayed as a hexadecimal word. Neither game loader " +
+        "copies these bytes.");
+            // 
+            // materialOverrideLabel
+            // 
+            this.materialOverrideLabel.Location = new System.Drawing.Point(326, 490);
+            this.materialOverrideLabel.Name = "materialOverrideLabel";
+            this.materialOverrideLabel.Size = new System.Drawing.Size(100, 18);
+            this.materialOverrideLabel.TabIndex = 0;
+            this.materialOverrideLabel.Text = "Material override";
+            // 
+            // paddingLabel
+            // 
+            this.paddingLabel.Location = new System.Drawing.Point(326, 534);
+            this.paddingLabel.Name = "paddingLabel";
+            this.paddingLabel.Size = new System.Drawing.Size(59, 18);
+            this.paddingLabel.TabIndex = 2;
+            this.paddingLabel.Text = "Reserved ";
+            // 
             // Tool_afterAttachObject
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(562, 519);
+            this.ClientSize = new System.Drawing.Size(562, 618);
+            this.Controls.Add(this.materialOverrideLabel);
+            this.Controls.Add(this.materialOverrideEditor);
+            this.Controls.Add(this.paddingLabel);
+            this.Controls.Add(this.paddingEditor);
             this.Controls.Add(this.Search_TB);
             this.Controls.Add(this.Search);
             this.Controls.Add(this.value_v2_cb);
@@ -636,15 +601,6 @@
             this.Load += new System.EventHandler(this.Tool_afterAttachObject_Load);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.Xpos_v)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Xrot_v)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Yrot_v)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Ypos_v)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Zrot_v)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.Zpos_v)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.ZScale_v)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.YScale_v)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.XScale_v)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -652,6 +608,11 @@
 
         #endregion
 
+        private System.Windows.Forms.ToolTip fieldHelp;
+        private System.Windows.Forms.TextBox materialOverrideEditor;
+        private System.Windows.Forms.TextBox paddingEditor;
+        private System.Windows.Forms.Label materialOverrideLabel;
+        private System.Windows.Forms.Label paddingLabel;
         private System.Windows.Forms.ListBox listBox1;
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;
@@ -670,16 +631,16 @@
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.TextBox bone2_tb;
         private System.Windows.Forms.Label label6;
-        private System.Windows.Forms.NumericUpDown Xpos_v;
+        private System.Windows.Forms.TextBox Xpos_v;
         private System.Windows.Forms.ComboBox type_combobox;
         private System.Windows.Forms.Label label7;
         private System.Windows.Forms.Label label8;
         private System.Windows.Forms.ComboBox State_combobox;
-        private System.Windows.Forms.NumericUpDown Xrot_v;
-        private System.Windows.Forms.NumericUpDown Yrot_v;
-        private System.Windows.Forms.NumericUpDown Ypos_v;
-        private System.Windows.Forms.NumericUpDown Zrot_v;
-        private System.Windows.Forms.NumericUpDown Zpos_v;
+        private System.Windows.Forms.TextBox Xrot_v;
+        private System.Windows.Forms.TextBox Yrot_v;
+        private System.Windows.Forms.TextBox Ypos_v;
+        private System.Windows.Forms.TextBox Zrot_v;
+        private System.Windows.Forms.TextBox Zpos_v;
         private System.Windows.Forms.Label label9;
         private System.Windows.Forms.Label label10;
         private System.Windows.Forms.Label label11;
@@ -691,9 +652,9 @@
         private System.Windows.Forms.Label label14;
         private System.Windows.Forms.ToolStripMenuItem saveAsToolStripMenuItem;
         private System.Windows.Forms.Label label15;
-        private System.Windows.Forms.NumericUpDown ZScale_v;
-        private System.Windows.Forms.NumericUpDown YScale_v;
-        private System.Windows.Forms.NumericUpDown XScale_v;
+        private System.Windows.Forms.TextBox ZScale_v;
+        private System.Windows.Forms.TextBox YScale_v;
+        private System.Windows.Forms.TextBox XScale_v;
         private System.Windows.Forms.ComboBox value_v2_cb;
         private System.Windows.Forms.TextBox Search_TB;
         private System.Windows.Forms.Button Search;

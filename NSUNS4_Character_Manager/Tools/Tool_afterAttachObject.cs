@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.IO;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -16,10 +17,36 @@ namespace NSUNS4_Character_Manager.Tools
         public Tool_afterAttachObject()
         {
             InitializeComponent();
-            for (int x = 0; x < Program.TypeList.Length; x++) type_combobox.Items.Add(Program.TypeList[x]);
-            for (int x = 0; x < Program.StateList.Length; x++) State_combobox.Items.Add(Program.StateList[x]);
-            for (int x = 0; x < Program.AppearingList.Length; x++) value_v2_cb.Items.Add(Program.AppearingList[x]);
+
         }
+        public List<float> materialOverrideList = new List<float>();
+        // Includes the reserved +0x24 word and original null-pointer markers.
+        public List<byte[]> recordBytesList = new List<byte[]>();
+        private AttachBinaryDocument binaryDocument;
+        private TextBox[] floatEditors { get { return new[] { Xpos_v, Ypos_v, Zpos_v, Xrot_v, Yrot_v, Zrot_v, XScale_v, YScale_v, ZScale_v }; } }
+
+        private List<float>[] FloatLists()
+        {
+            return new[] { XPosList, YPosList, ZPosList, XRotList, YRotList, ZRotList, XScaleList, YScaleList, ZScaleList };
+        }
+
+        private static bool TryValue(string text, out int value)
+        {
+            string numeric = text.Split(new[] { " - " }, StringSplitOptions.None)[0].Trim();
+            return int.TryParse(numeric, NumberStyles.Integer, CultureInfo.InvariantCulture, out value);
+        }
+
+        private static void SelectValue(ComboBox combo, int value)
+        {
+            foreach (object item in combo.Items)
+            {
+                int candidate;
+                if (TryValue(item.ToString(), out candidate) && candidate == value) { combo.SelectedItem = item; return; }
+            }
+            combo.SelectedIndex = -1;
+            combo.Text = value.ToString(CultureInfo.InvariantCulture);
+        }
+
         public bool FileOpen = false;
         public string FilePath = "";
         public byte[] FileBytes = new byte[0];
@@ -69,136 +96,26 @@ namespace NSUNS4_Character_Manager.Tools
             {
                 return;
             }
+            // Validate the complete input before replacing the open document.
+            var document = AttachBinaryDocument.Read(File.ReadAllBytes(o.FileName));
             ClearFile();
-            FileOpen = true;
+            binaryDocument = document;
             FilePath = o.FileName;
             FileBytes = File.ReadAllBytes(FilePath);
-            EntryCount = FileBytes[0x12C] + FileBytes[0x12D] * 256 + FileBytes[0x12E] * 65536 + FileBytes[0x12F] * 16777216;
-
-            for (int x2 = 0; x2 < EntryCount; x2++)
+            FileOpen = true;
+            EntryCount = document.Records.Count;
+            foreach (var record in document.Records)
             {
-                long _ptr = 0x138 + 0x68 * x2;
-                string Characode1 = "";
-                long _ptrCharacter3 = FileBytes[_ptr] + FileBytes[_ptr + 1] * 0x100 + FileBytes[_ptr + 2] * 0x10000 + FileBytes[_ptr + 3] * 0x1000000;
-                for (int a = 0; a < 8; a++)
-                {
-                    if (FileBytes[_ptr + _ptrCharacter3 + a] != 0)
-                    {
-                        string str3 = Characode1;
-                        char c = (char)FileBytes[_ptr + _ptrCharacter3 + a];
-                        Characode1 = str3 + c;
-                    }
-                    else
-                    {
-                        a = 8;
-                    }
-                }
-                string Characode2 = "";
-                _ptrCharacter3 = FileBytes[_ptr+8] + FileBytes[_ptr + 9] * 0x100 + FileBytes[_ptr + 10] * 0x10000 + FileBytes[_ptr + 11] * 0x1000000;
-                for (int a = 0; a < 8; a++)
-                {
-                    if (FileBytes[_ptr +8 + _ptrCharacter3 + a] != 0)
-                    {
-                        string str3 = Characode2;
-                        char c = (char)FileBytes[_ptr +8+ _ptrCharacter3 + a];
-                        Characode2 = str3 + c;
-                    }
-                    else
-                    {
-                        a = 8;
-                    }
-                }
-                string bone1 = "";
-                _ptrCharacter3 = FileBytes[_ptr + 0x10] + FileBytes[_ptr + 0x11] * 0x100 + FileBytes[_ptr + 0x12] * 0x10000 + FileBytes[_ptr + 0x13] * 0x1000000;
-                for (int a = 0; a < 40; a++)
-                {
-                    if (FileBytes[_ptr +0x10+ _ptrCharacter3 + a] != 0)
-                    {
-                        string str3 = bone1;
-                        char c = (char)FileBytes[_ptr + 0x10+_ptrCharacter3 + a];
-                        bone1 = str3 + c;
-                    }
-                    else
-                    {
-                        a = 40;
-                    }
-                }
-                string path = "";
-                _ptrCharacter3 = FileBytes[_ptr + 0x18] + FileBytes[_ptr + 0x19] * 0x100 + FileBytes[_ptr + 0x1A] * 0x10000 + FileBytes[_ptr + 0x1B] * 0x1000000;
-                for (int a = 0; a < 40; a++)
-                {
-                    if (FileBytes[_ptr + _ptrCharacter3 + 0x18+ a] != 0)
-                    {
-                        string str3 = path;
-                        char c = (char)FileBytes[_ptr +0x18+ _ptrCharacter3 + a];
-                        path = str3 + c;
-                    }
-                    else
-                    {
-                        a = 40;
-                    }
-                }
-                string mesh = "";
-                _ptrCharacter3 = FileBytes[_ptr + 0x28] + FileBytes[_ptr + 0x29] * 0x100 + FileBytes[_ptr + 0x2A] * 0x10000 + FileBytes[_ptr + 0x2B] * 0x1000000;
-                for (int a = 0; a < 40; a++)
-                {
-                    if (FileBytes[_ptr + 0x28+ _ptrCharacter3 + a] != 0)
-                    {
-                        string str3 = mesh;
-                        char c = (char)FileBytes[_ptr +0x28+ _ptrCharacter3 + a];
-                        mesh = str3 + c;
-                    }
-                    else
-                    {
-                        a = 40;
-                    }
-                }
-                string bone2 = "";
-                _ptrCharacter3 = FileBytes[_ptr + 0x30] + FileBytes[_ptr + 0x31] * 0x100 + FileBytes[_ptr + 0x32] * 0x10000 + FileBytes[_ptr + 0x33] * 0x1000000;
-                for (int a = 0; a < 40; a++)
-                {
-                    if (FileBytes[_ptr + 0x30+_ptrCharacter3 + a] != 0)
-                    {
-                        string str3 = bone2;
-                        char c = (char)FileBytes[_ptr +0x30+ _ptrCharacter3 + a];
-                        bone2 = str3 + c;
-                    }
-                    else
-                    {
-                        a = 40;
-                    }
-                }
-                int value1 = FileBytes[(int)_ptr + 0x20];
-                int value2 = FileBytes[(int)_ptr + 0x60];
-                int value3 = FileBytes[(int)_ptr + 0x64];
-                float XPos = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x38);
-                float YPos = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x3C);
-                float ZPos = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x40);
-                float XRot = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x44);
-                float YRot = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x48);
-                float ZRot = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x4C);
-                float XScale = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x50);
-                float YScale = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x54);
-                float ZScale = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x58);
-                characode1List.Add(Characode1);
-                characode2List.Add(Characode2);
-                meshList.Add(mesh);
-                pathList.Add(path);
-                bone1List.Add(bone1);
-                bone2List.Add(bone2);
-                value1List.Add(value1);
-                value2List.Add(value2);
-                value3List.Add(value3);
-                XPosList.Add(XPos);
-                YPosList.Add(YPos);
-                ZPosList.Add(ZPos);
-                XRotList.Add(XRot);
-                YRotList.Add(YRot);
-                ZRotList.Add(ZRot);
-                XScaleList.Add(XScale);
-                YScaleList.Add(YScale);
-                ZScaleList.Add(ZScale);
-
+                recordBytesList.Add((byte[])record.Data.Clone());
+                characode1List.Add(record.Strings[0]); characode2List.Add(record.Strings[1]);
+                bone1List.Add(record.Strings[2]); pathList.Add(record.Strings[3]);
+                meshList.Add(record.Strings[4]); bone2List.Add(record.Strings[5]);
+                value1List.Add(BitConverter.ToInt32(record.Data, 0x20));
+                value2List.Add(BitConverter.ToInt32(record.Data, 0x60));
+                value3List.Add(BitConverter.ToInt32(record.Data, 0x64));
+                materialOverrideList.Add(BitConverter.ToSingle(record.Data, 0x5C));
+                var lists = FloatLists();
+                for (int i = 0; i < lists.Length; i++) lists[i].Add(BitConverter.ToSingle(record.Data, 0x38 + i * 4));
             }
             for (int x = 0; x < EntryCount; x++)
             {
@@ -218,60 +135,13 @@ namespace NSUNS4_Character_Manager.Tools
                 mesh_tb.Text = meshList[x];
                 bone1_tb.Text = bone1List[x];
                 bone2_tb.Text = bone2List[x];
-                Xpos_v.Value = (decimal)XPosList[x];
-                Ypos_v.Value = (decimal)YPosList[x];
-                Zpos_v.Value = (decimal)ZPosList[x];
-                Xrot_v.Value = (decimal)XRotList[x];
-                Yrot_v.Value = (decimal)YRotList[x];
-                Zrot_v.Value = (decimal)ZRotList[x];
-                XScale_v.Value = (decimal)XScaleList[x];
-                YScale_v.Value = (decimal)YScaleList[x];
-                ZScale_v.Value = (decimal)ZScaleList[x];
-                if (value1List[x] == 0)
-                {
-                    type_combobox.SelectedIndex = 0;
-                }
-                else
-                {
-                    type_combobox.SelectedIndex = 1;
-                }
-                if (value2List[x] == 0)
-                {
-                    value_v2_cb.SelectedIndex = 0;
-                }
-                else if (value2List[x] == 1)
-                {
-                    value_v2_cb.SelectedIndex = 1;
-                }
-                else if (value2List[x] == 2)
-                {
-                    value_v2_cb.SelectedIndex = 2;
-                }
-
-                if (value3List[x] == 0)
-                {
-                    State_combobox.SelectedIndex = 0;
-                }
-                else if (value3List[x] == 1)
-                {
-                    State_combobox.SelectedIndex = 1;
-                }
-                else if (value3List[x] == 2)
-                {
-                    State_combobox.SelectedIndex = 2;
-                }
-                else if (value3List[x] == 3)
-                {
-                    State_combobox.SelectedIndex = 3;
-                }
-                else if (value3List[x] == 6)
-                {
-                    State_combobox.SelectedIndex = 4;
-                }
-                else if (value3List[x] == 7)
-                {
-                    State_combobox.SelectedIndex = 5;
-                }
+                var lists = FloatLists();
+                for (int i = 0; i < lists.Length; i++) floatEditors[i].Text = lists[i][x].ToString("R", CultureInfo.InvariantCulture);
+                materialOverrideEditor.Text = materialOverrideList[x].ToString("R", CultureInfo.InvariantCulture);
+                paddingEditor.Text = BitConverter.ToUInt32(recordBytesList[x], 0x24).ToString("X8");
+                SelectValue(type_combobox, value1List[x]);
+                SelectValue(value_v2_cb, value2List[x]);
+                SelectValue(State_combobox, value3List[x]);
             }
 
         }
@@ -309,7 +179,7 @@ namespace NSUNS4_Character_Manager.Tools
             string path = pathList[x];
             string mesh = meshList[x];
             string bone1 = bone1List[x];
-            string bone2 = bone1List[x];
+            string bone2 = bone2List[x];
             int value1 = value1List[x];
             int value2 = value2List[x];
             int value3 = value3List[x];
@@ -340,12 +210,14 @@ namespace NSUNS4_Character_Manager.Tools
             XScaleList.Add(XScale);
             YScaleList.Add(YScale);
             ZScaleList.Add(ZScale);
+            materialOverrideList.Add(materialOverrideList[x]);
+            recordBytesList.Add((byte[])recordBytesList[x].Clone());
             int x2 = EntryCount;
             string NewItem = "Characode: " + characode1List[x2] + ", Costume: " + characode2List[x2];
             listBox1.Items.Add(NewItem);
             EntryCount++;
             listBox1.SelectedIndex = listBox1.Items.Count - 1;
-            MessageBox.Show("New entry added");
+            if (Visible) MessageBox.Show("New entry added");
         }
 
         private void button3_Click(object sender, EventArgs e)
@@ -372,68 +244,33 @@ namespace NSUNS4_Character_Manager.Tools
             int x = listBox1.SelectedIndex;
             if (x > -1)
             {
+                float[] values = new float[10];
+                int type, condition, state;
+                uint padding;
+                if (!TryValue(type_combobox.Text, out type) || !TryValue(value_v2_cb.Text, out condition) ||
+                    !TryValue(State_combobox.Text, out state) ||
+                    !uint.TryParse(paddingEditor.Text, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out padding))
+                { MessageBox.Show("Enter a signed 32-bit option value and eight hexadecimal digits for reserved bytes."); return; }
+                for (int i = 0; i < 10; i++)
+                    if (!float.TryParse(i == 9 ? materialOverrideEditor.Text : floatEditors[i].Text,
+                        NumberStyles.Float, CultureInfo.InvariantCulture, out values[i]))
+                    { MessageBox.Show("Enter valid float values using a decimal point."); return; }
                 characode1List[x] = Characode1_tb.Text;
                 characode2List[x] = Characode2_tb.Text;
                 pathList[x] = path_tb.Text;
                 meshList[x] = mesh_tb.Text;
                 bone1List[x] = bone1_tb.Text;
                 bone2List[x] = bone2_tb.Text;
-                XPosList[x] = (float)Xpos_v.Value;
-                YPosList[x] = (float)Ypos_v.Value;
-                ZPosList[x] = (float)Zpos_v.Value;
-                XRotList[x] = (float)Xrot_v.Value;
-                YRotList[x] = (float)Yrot_v.Value;
-                ZRotList[x] = (float)Zrot_v.Value;
-                XScaleList[x] = (float)XScale_v.Value;
-                YScaleList[x] = (float)YScale_v.Value;
-                ZScaleList[x] = (float)ZScale_v.Value;
-                if (type_combobox.SelectedIndex == 0)
-                {
-                    value1List[x] = 0;
-                }
-                else
-                {
-                    value1List[x] = 1;
-                }
-                if (value_v2_cb.SelectedIndex == 0)
-                {
-                    value2List[x] = 0;
-                }
-                else if (value_v2_cb.SelectedIndex == 1)
-                {
-                    value2List[x] = 1;
-                }
-                else if (value_v2_cb.SelectedIndex == 2)
-                {
-                    value2List[x] = 2;
-                }
-                if (State_combobox.SelectedIndex == 0)
-                {
-                    value3List[x] = 0;
-                }
-                else if (State_combobox.SelectedIndex == 1)
-                {
-                    value3List[x] = 1;
-                }
-                else if (State_combobox.SelectedIndex == 2)
-                {
-                    value3List[x] = 2;
-                }
-                else if (State_combobox.SelectedIndex == 3)
-                {
-                    value3List[x] = 3;
-                }
-                else if (State_combobox.SelectedIndex == 4)
-                {
-                    value3List[x] = 6;
-                }
-                else if (State_combobox.SelectedIndex == 5)
-                {
-                    value3List[x] = 7;
-                }
+                var lists = FloatLists();
+                for (int i = 0; i < lists.Length; i++)
+                    if (floatEditors[i].Text != lists[i][x].ToString("R", CultureInfo.InvariantCulture)) lists[i][x] = values[i];
+                if (materialOverrideEditor.Text != materialOverrideList[x].ToString("R", CultureInfo.InvariantCulture))
+                    materialOverrideList[x] = values[9];
+                Buffer.BlockCopy(BitConverter.GetBytes(padding), 0, recordBytesList[x], 0x24, 4);
+                value1List[x] = type; value2List[x] = condition; value3List[x] = state;
                 string NewItem = "Characode: " + characode1List[x] + ", Costume: " + characode2List[x];
                 listBox1.Items[x] = NewItem;
-                MessageBox.Show("Entry saved");
+                if (Visible) MessageBox.Show("Entry saved");
             }
             else
             {
@@ -482,6 +319,8 @@ namespace NSUNS4_Character_Manager.Tools
                 value1List.RemoveAt(Index);
                 value2List.RemoveAt(Index);
                 value3List.RemoveAt(Index);
+                materialOverrideList.RemoveAt(Index);
+                recordBytesList.RemoveAt(Index);
                 XPosList.RemoveAt(Index);
                 YPosList.RemoveAt(Index);
                 ZPosList.RemoveAt(Index);
@@ -493,7 +332,7 @@ namespace NSUNS4_Character_Manager.Tools
                 ZScaleList.RemoveAt(Index);
                 listBox1.Items.RemoveAt(Index);
                 EntryCount--;
-                MessageBox.Show("Entry deleted");
+                if (Visible) MessageBox.Show("Entry deleted");
             }
             else
             {
@@ -524,6 +363,9 @@ namespace NSUNS4_Character_Manager.Tools
         }
         public void ClearFile()
         {
+            binaryDocument = null;
+            materialOverrideList.Clear();
+            recordBytesList.Clear();
             FileBytes = new byte[0];
             EntryCount = 0;
             characode1List = new List<string>();
@@ -574,12 +416,13 @@ namespace NSUNS4_Character_Manager.Tools
         {
             if (FilePath != "")
             {
+                byte[] output = ConvertToFile();
                 if (File.Exists(FilePath + ".backup"))
                 {
                     File.Delete(FilePath + ".backup");
                 }
                 File.Copy(FilePath, FilePath + ".backup");
-                File.WriteAllBytes(FilePath, ConvertToFile());
+                File.WriteAllBytes(FilePath, output);
                 if (this.Visible) MessageBox.Show("File saved to " + FilePath + ".");
             }
             else
@@ -603,6 +446,7 @@ namespace NSUNS4_Character_Manager.Tools
             {
                 return;
             }
+            byte[] output = ConvertToFile();
             if (s.FileName == FilePath)
             {
                 if (File.Exists(FilePath + ".backup"))
@@ -615,394 +459,27 @@ namespace NSUNS4_Character_Manager.Tools
             {
                 FilePath = s.FileName;
             }
-            File.WriteAllBytes(FilePath, ConvertToFile());
+            File.WriteAllBytes(FilePath, output);
             if (basepath == "")
                 MessageBox.Show("File saved to " + FilePath + ".");
         }
         public byte[] ConvertToFile()
         {
-            List<byte> file = new List<byte>();
-            byte[] header = new byte[312]
+            if (binaryDocument == null) throw new InvalidOperationException("No attachment file loaded.");
+            var records = new List<AttachBinaryDocument.Record>();
+            var strings = new[] { characode1List, characode2List, bone1List, pathList, meshList, bone2List };
+            var floats = FloatLists();
+            for (int i = 0; i < EntryCount; i++)
             {
-                0x4E,0x55,0x43,0x43,0x00,0x00,0x00,0x79,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0xE4,0x00,0x00,0x00,0x03,0x00,0x79,0x00,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x3B,0x00,0x00,0x00,0x02,0x00,0x00,0x00,0x22,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x1F,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x30,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x00,0x6E,0x75,0x63,0x63,0x43,0x68,0x75,0x6E,0x6B,0x4E,0x75,0x6C,0x6C,0x00,0x6E,0x75,0x63,0x63,0x43,0x68,0x75,0x6E,0x6B,0x42,0x69,0x6E,0x61,0x72,0x79,0x00,0x6E,0x75,0x63,0x63,0x43,0x68,0x75,0x6E,0x6B,0x50,0x61,0x67,0x65,0x00,0x6E,0x75,0x63,0x63,0x43,0x68,0x75,0x6E,0x6B,0x49,0x6E,0x64,0x65,0x78,0x00,0x00,0x62,0x69,0x6E,0x5F,0x6C,0x65,0x2F,0x78,0x36,0x34,0x2F,0x61,0x66,0x74,0x65,0x72,0x41,0x74,0x74,0x61,0x63,0x68,0x4F,0x62,0x6A,0x65,0x63,0x74,0x2E,0x62,0x69,0x6E,0x00,0x00,0x61,0x66,0x74,0x65,0x72,0x41,0x74,0x74,0x61,0x63,0x68,0x4F,0x62,0x6A,0x65,0x63,0x74,0x00,0x50,0x61,0x67,0x65,0x30,0x00,0x69,0x6E,0x64,0x65,0x78,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x02,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x02,0x00,0x00,0x00,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x01,0x00,0x00,0x00,0x02,0x00,0x00,0x00,0x03,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x79,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x00,0x79,0x00,0x00,0x00,0x00,0x4A,0x14,0x00,0x00,0x00,0x01,0x00,0x79,0x00,0x00,0x00,0x00,0x4A,0x10,0xE9,0x03,0x00,0x00,0x6A,0x00,0x00,0x00,0x08,0x00,0x00,0x00,0x00,0x00,0x00,0x00
-            };
-            for (int x4 = 0; x4 < header.Length; x4++)
-            {
-                file.Add(header[x4]);
+                var data = (byte[])recordBytesList[i].Clone();
+                Buffer.BlockCopy(BitConverter.GetBytes(value1List[i]), 0, data, 0x20, 4);
+                Buffer.BlockCopy(BitConverter.GetBytes(value2List[i]), 0, data, 0x60, 4);
+                Buffer.BlockCopy(BitConverter.GetBytes(value3List[i]), 0, data, 0x64, 4);
+                Buffer.BlockCopy(BitConverter.GetBytes(materialOverrideList[i]), 0, data, 0x5C, 4);
+                for (int j = 0; j < floats.Length; j++) Buffer.BlockCopy(BitConverter.GetBytes(floats[j][i]), 0, data, 0x38 + j * 4, 4);
+                records.Add(new AttachBinaryDocument.Record { Data = data, Strings = strings.Select(list => list[i]).ToArray() });
             }
-            for (int x3 = 0; x3 < EntryCount * 0x68; x3++)
-            {
-                file.Add(0);
-            }
-            List<int> CharacodePointer = new List<int>();
-            List<int> CostumePointer = new List<int>();
-            List<int> pathPointer = new List<int>();
-            List<int> meshPointer = new List<int>();
-            List<int> bone1Pointer = new List<int>();
-            List<int> bone2Pointer = new List<int>();
-
-            for (int x2 = 0; x2 < EntryCount; x2++)
-            {
-                CharacodePointer.Add(file.Count);
-                int nameLength3 = characode1List[x2].Length;
-                if (characode1List[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int a17 = 0; a17 < nameLength3; a17++)
-                    {
-                        file.Add((byte)characode1List[x2][a17]);
-                    }
-                    for (int a16 = nameLength3; a16 < 8; a16++)
-                    {
-                        file.Add(0);
-                    }
-                }
-                bone1Pointer.Add(file.Count);
-                nameLength3 = bone1List[x2].Length;
-                if (meshList[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int c15 = 0; c15 < nameLength3; c15++)
-                    {
-                        file.Add((byte)bone1List[x2][c15]);
-                    }
-                    for (int c14 = nameLength3; c14 < nameLength3+4; c14++)
-                    {
-                        file.Add(0);
-                    }
-                }
-                CostumePointer.Add(file.Count);
-                nameLength3 = characode2List[x2].Length;
-                if (characode2List[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int a17 = 0; a17 < nameLength3; a17++)
-                    {
-                        file.Add((byte)characode2List[x2][a17]);
-                    }
-                    for (int a16 = nameLength3; a16 < 8; a16++)
-                    {
-                        file.Add(0);
-                    }
-                }
-
-                pathPointer.Add(file.Count);
-                nameLength3 = pathList[x2].Length;
-                if (pathList[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int b15 = 0; b15 < nameLength3; b15++)
-                    {
-                        file.Add((byte)pathList[x2][b15]);
-                    }
-                    for (int b14 = nameLength3; b14 < pathList[x2].Length + 4; b14++)
-                    {
-                        file.Add(0);
-                    }
-                }
-
-                meshPointer.Add(file.Count);
-                nameLength3 = meshList[x2].Length;
-                if (meshList[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int c15 = 0; c15 < nameLength3; c15++)
-                    {
-                        file.Add((byte)meshList[x2][c15]);
-                    }
-                    for (int c14 = nameLength3; c14 < meshList[x2].Length + 4; c14++)
-                    {
-                        file.Add(0);
-                    }
-                }
-               
-                bone2Pointer.Add(file.Count);
-                nameLength3 = bone2List[x2].Length;
-                if (meshList[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int c15 = 0; c15 < nameLength3; c15++)
-                    {
-                        file.Add((byte)bone2List[x2][c15]);
-                    }
-                    for (int c14 = nameLength3; c14 < bone2List[x2].Length + 4; c14++)
-                    {
-                        file.Add(0);
-                    }
-                }
-                int newPointer3 = CharacodePointer[x2] - 312 - 0x68 * x2 - 0;
-                byte[] ptrBytes3 = BitConverter.GetBytes(newPointer3);
-
-                if (characode1List[x2] == "")
-                {
-
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0 + a7] = 0;
-                    }
-                }
-                else
-                {
-                    newPointer3 = CharacodePointer[x2] - 312 - 0x68 * x2 - 0;
-                    ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0 + a7] = ptrBytes3[a7];
-                    }
-                }
-                newPointer3 = CostumePointer[x2] - 312 - 0x68 * x2 - 0x8;
-                ptrBytes3 = BitConverter.GetBytes(newPointer3);
-
-                if (characode2List[x2] == "")
-                {
-
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x8 + a7] = 0;
-                    }
-                }
-                else
-                {
-                    newPointer3 = CostumePointer[x2] - 312 - 0x68 * x2 - 0x8;
-                    ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x8 + a7] = ptrBytes3[a7];
-                    }
-                }
-                newPointer3 = bone1Pointer[x2] - 312 - 0x68 * x2 - 0x10;
-                ptrBytes3 = BitConverter.GetBytes(newPointer3);
-
-                if (bone1List[x2] == "")
-                {
-
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x10 + a7] = 0;
-                    }
-                }
-                else
-                {
-                    newPointer3 = bone1Pointer[x2] - 312 - 0x68 * x2 - 0x10;
-                    ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x10 + a7] = ptrBytes3[a7];
-                    }
-                }
-                newPointer3 = pathPointer[x2] - 312 - 0x68 * x2 - 0x18;
-                ptrBytes3 = BitConverter.GetBytes(newPointer3);
-
-                if (pathList[x2] == "")
-                {
-
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x18 + a7] = 0;
-                    }
-                }
-                else
-                {
-                    newPointer3 = pathPointer[x2] - 312 - 0x68 * x2 - 0x18;
-                    ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x18 + a7] = ptrBytes3[a7];
-                    }
-                }
-                newPointer3 = pathPointer[x2] - 312 - 0x68 * x2 - 0x18;
-                ptrBytes3 = BitConverter.GetBytes(newPointer3);
-
-                if (pathList[x2] == "")
-                {
-
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x18 + a7] = 0;
-                    }
-                }
-                else
-                {
-                    newPointer3 = pathPointer[x2] - 312 - 0x68 * x2 - 0x18;
-                    ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x18 + a7] = ptrBytes3[a7];
-                    }
-                }
-                newPointer3 = meshPointer[x2] - 312 - 0x68 * x2 - 0x28;
-                ptrBytes3 = BitConverter.GetBytes(newPointer3);
-
-                if (meshList[x2] == "")
-                {
-
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x28 + a7] = 0;
-                    }
-                }
-                else
-                {
-                    newPointer3 = meshPointer[x2] - 312 - 0x68 * x2 - 0x28;
-                    ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x28 + a7] = ptrBytes3[a7];
-                    }
-                }
-                newPointer3 = bone2Pointer[x2] - 312 - 0x68 * x2 - 0x30;
-                ptrBytes3 = BitConverter.GetBytes(newPointer3);
-
-                if (bone2List[x2] == "")
-                {
-
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x30 + a7] = 0;
-                    }
-                }
-                else
-                {
-                    newPointer3 = bone2Pointer[x2] - 312 - 0x68 * x2 - 0x30;
-                    ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[312 + 0x68 * x2 + 0x30 + a7] = ptrBytes3[a7];
-                    }
-                }
-                // VALUES
-                byte[] value1_byte = new byte[4]
-                {
-                    Convert.ToByte(value1List[x2]),
-                    0x00,
-                    0x00,
-                    0x00
-                };
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x20 + a8] = value1_byte[a8];
-                }
-                byte[] XPos_byte = BitConverter.GetBytes(XPosList[x2]);
-
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x38 + a8] = XPos_byte[a8];
-                }
-                byte[] YPos_byte = BitConverter.GetBytes(YPosList[x2]);
-
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x3C + a8] = YPos_byte[a8];
-                }
-                byte[] ZPos_byte = BitConverter.GetBytes(ZPosList[x2]);
-
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x40 + a8] = ZPos_byte[a8];
-                }
-                byte[] XRot_byte = BitConverter.GetBytes(XRotList[x2]);
-
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x44 + a8] = XRot_byte[a8];
-                }
-                byte[] YRot_byte = BitConverter.GetBytes(YRotList[x2]);
-
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x48 + a8] = YRot_byte[a8];
-                }
-                byte[] ZRot_byte = BitConverter.GetBytes(ZRotList[x2]);
-
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x4C + a8] = ZRot_byte[a8];
-                }
-                byte[] XScale_byte = BitConverter.GetBytes(XScaleList[x2]);
-
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x50 + a8] = XScale_byte[a8];
-                }
-                byte[] YScale_byte = BitConverter.GetBytes(YScaleList[x2]);
-
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x54 + a8] = YScale_byte[a8];
-                }
-                byte[] ZScale_byte = BitConverter.GetBytes(ZScaleList[x2]);
-
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[312 + 0x68 * x2 + 0x58 + a8] = ZScale_byte[a8];
-                }
-                byte[] value2_byte = new byte[4]
-                {
-                    Convert.ToByte(value2List[x2]),
-                    0x00,
-                    0x00,
-                    0x00
-                };
-                for (int a6 = 0; a6 < 4; a6++)
-                {
-                    file[312 + 0x68 * x2 + 0x60 + a6] = value2_byte[a6];
-                }
-                byte[] value3_byte = new byte[4]
-                {
-                    Convert.ToByte(value3List[x2]),
-                    0x00,
-                    0x00,
-                    0x00
-                };
-                for (int a6 = 0; a6 < 4; a6++)
-                {
-                    file[312 + 0x68 * x2 + 0x64 + a6] = value3_byte[a6];
-                }
-            }
-            int FileSize3 = file.Count - 296;
-            byte[] sizeBytes3 = BitConverter.GetBytes(FileSize3);
-            int FileSize2 = file.Count - 296 + 4;
-            byte[] sizeBytes2 = BitConverter.GetBytes(FileSize3 + 4);
-            for (int a20 = 0; a20 < 4; a20++)
-            {
-                file[292 + a20] = sizeBytes3[3 - a20];
-            }
-            for (int a19 = 0; a19 < 4; a19++)
-            {
-                file[280 + a19] = sizeBytes2[3 - a19];
-            }
-            byte[] countBytes = BitConverter.GetBytes(EntryCount);
-            for (int a18 = 0; a18 < 4; a18++)
-            {
-                file[300 + a18] = countBytes[a18];
-            }
-            byte[] finalBytes = new byte[20]
-            {
-                0x00,0x00,0x00,0x08,0x00,0x00,0x00,0x02,0x00,0x79,0x18,0x00,0x00,0x00,0x00,0x04,0x00,0x00,0x00,0x00
-            };
-            for (int x = 0; x < finalBytes.Length; x++)
-            {
-                file.Add(finalBytes[x]);
-            }
-            return file.ToArray();
+            return binaryDocument.Write(records);
         }
 
         private void fileToolStripMenuItem_Click(object sender, EventArgs e)
@@ -1053,6 +530,148 @@ namespace NSUNS4_Character_Manager.Tools
 
         private void label9_Click(object sender, EventArgs e) {
 
+        }
+    }
+}
+
+namespace NSUNS4_Character_Manager.Tools
+{
+    // PC little-endian x64 layout, verified against S4 1406BBED4 and Connections 14081B380.
+    // Container discovery follows XFBIN chunk maps, rather than a fixed absolute offset.
+    internal sealed class AttachBinaryDocument
+    {
+        internal sealed class Record { public byte[] Data; public string[] Strings; }
+        internal readonly List<Record> Records = new List<Record>();
+        private static readonly int[] StringOffsets = { 0, 8, 0x10, 0x18, 0x28, 0x30 };
+        private static readonly Encoding ByteText = Encoding.GetEncoding(28591, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+        private byte[] original, payload;
+        private int chunkOffset, chunkSize, recordBase;
+
+        private static void Check(byte[] bytes, int offset, int size)
+        {
+            if (offset < 0 || size < 0 || offset > bytes.Length - size) throw new InvalidDataException("Truncated or invalid afterAttachObject data.");
+        }
+        private static int BE(byte[] bytes, int offset)
+        {
+            Check(bytes, offset, 4);
+            return checked((int)((uint)bytes[offset] << 24 | (uint)bytes[offset + 1] << 16 | (uint)bytes[offset + 2] << 8 | bytes[offset + 3]));
+        }
+        private static void PutBE(byte[] bytes, int offset, int value)
+        {
+            for (int i = 0; i < 4; i++) bytes[offset + i] = (byte)((uint)value >> (24 - i * 8));
+        }
+        private static string[] Table(byte[] bytes, int offset, int size)
+        {
+            Check(bytes, offset, size);
+            return Encoding.UTF8.GetString(bytes, offset, size).Split('\0');
+        }
+        private static string ReadString(byte[] bytes, int field)
+        {
+            long relative = BitConverter.ToInt64(bytes, field);
+            if (relative == 0) return "";
+            int start = checked((int)(field + relative));
+            Check(bytes, start, 1);
+            int end = Array.IndexOf(bytes, (byte)0, start);
+            if (end < 0) throw new InvalidDataException("Unterminated attachment string.");
+            return ByteText.GetString(bytes, start, end - start);
+        }
+
+        internal static AttachBinaryDocument Read(byte[] bytes)
+        {
+            Check(bytes, 0, 0x44);
+            if (Encoding.ASCII.GetString(bytes, 0, 4) != "NUCC") throw new InvalidDataException("Expected an XFBIN file.");
+            int typeSize = BE(bytes, 0x20), pathSize = BE(bytes, 0x28), nameSize = BE(bytes, 0x30);
+            string[] types = Table(bytes, 0x44, typeSize);
+            string[] names = Table(bytes, checked(0x44 + typeSize + pathSize), nameSize);
+            int maps = checked((0x44 + typeSize + pathSize + nameSize + 3) & ~3);
+            int indices = checked(maps + BE(bytes, 0x38) + checked(BE(bytes, 0x40) * 8));
+            int indexCount = BE(bytes, 0x3C), mapCount = BE(bytes, 0x34);
+            Check(bytes, maps, checked(mapCount * 12)); Check(bytes, indices, checked(indexCount * 4));
+            int offset = checked(indices + indexCount * 4), pageStart = 0;
+            var result = new AttachBinaryDocument { original = (byte[])bytes.Clone(), chunkOffset = -1 };
+            while (offset < bytes.Length)
+            {
+                Check(bytes, offset, 12);
+                int size = BE(bytes, offset), index = checked(pageStart + BE(bytes, offset + 4));
+                Check(bytes, offset + 12, size);
+                if (index < 0 || index >= indexCount) throw new InvalidDataException("Invalid XFBIN chunk index.");
+                int map = BE(bytes, indices + index * 4);
+                if (map >= mapCount) throw new InvalidDataException("Invalid XFBIN chunk map.");
+                int type = BE(bytes, maps + map * 12), name = BE(bytes, maps + map * 12 + 8);
+                if (type >= types.Length || name >= names.Length) throw new InvalidDataException("Invalid XFBIN name/type index.");
+                if (types[type] == "nuccChunkBinary" && names[name] == "afterAttachObject")
+                {
+                    if (result.chunkOffset >= 0) throw new InvalidDataException("Multiple afterAttachObject chunks are not supported.");
+                    if (size < 20 || BE(bytes, offset + 12) != size - 4) throw new InvalidDataException("Invalid binary chunk size.");
+                    result.chunkOffset = offset; result.chunkSize = size;
+                    result.payload = bytes.Skip(offset + 16).Take(size - 4).ToArray();
+                }
+                if (types[type] == "nuccChunkPage")
+                {
+                    if (size < 4) throw new InvalidDataException("Invalid XFBIN page.");
+                    pageStart = checked(pageStart + BE(bytes, offset + 12));
+                }
+                offset = checked(offset + 12 + size);
+            }
+            if (result.chunkOffset < 0) throw new InvalidDataException("No afterAttachObject binary chunk found.");
+            byte[] data = result.payload;
+            int count = BitConverter.ToInt32(data, 4);
+            long relativeBase = BitConverter.ToInt64(data, 8);
+            result.recordBase = relativeBase == 0 && count == 0 ? 16 : checked((int)(8 + relativeBase));
+            if (count < 0 || result.recordBase < 16) throw new InvalidDataException("Unsupported attachment record table.");
+            Check(data, result.recordBase, checked(count * 0x68));
+            for (int i = 0; i < count; i++)
+            {
+                int start = result.recordBase + i * 0x68;
+                result.Records.Add(new Record { Data = data.Skip(start).Take(0x68).ToArray(),
+                    Strings = StringOffsets.Select(field => ReadString(data, start + field)).ToArray() });
+            }
+            return result;
+        }
+
+        internal byte[] Write(List<Record> records)
+        {
+            if (records.Count == Records.Count && records.Zip(Records, (a, b) => a.Data.SequenceEqual(b.Data) && a.Strings.SequenceEqual(b.Strings)).All(equal => equal))
+                return (byte[])original.Clone();
+            using (var stream = new MemoryStream())
+            using (var writer = new BinaryWriter(stream, ByteText))
+            {
+                writer.Write(payload, 0, recordBase);
+                foreach (var record in records) writer.Write(record.Data);
+                var pool = new Dictionary<string, long>();
+                for (int i = 0; i < records.Count; i++)
+                {
+                    Record record = records[i];
+                    for (int j = 0; j < StringOffsets.Length; j++)
+                    {
+                        string text = record.Strings[j] ?? "";
+                        if (text.IndexOf('\0') >= 0) throw new InvalidDataException("Attachment strings cannot contain NUL characters.");
+                        int field = recordBase + i * 0x68 + StringOffsets[j];
+                        if (text.Length == 0 && BitConverter.ToInt64(record.Data, StringOffsets[j]) == 0)
+                        { stream.Position = field; writer.Write(0L); continue; }
+                        long target;
+                        if (!pool.TryGetValue(text, out target))
+                        {
+                            stream.Position = stream.Length; target = stream.Position;
+                            writer.Write(ByteText.GetBytes(text)); writer.Write((byte)0);
+                            pool.Add(text, target);
+                        }
+                        stream.Position = field; writer.Write(target - field);
+                    }
+                }
+                stream.Position = stream.Length;
+                while ((stream.Length & 7) != 0) writer.Write((byte)0);
+                stream.Position = 4; writer.Write(records.Count);
+                stream.Position = 8; writer.Write((long)recordBase - 8);
+                byte[] body = stream.ToArray();
+                int suffix = chunkOffset + 12 + chunkSize;
+                byte[] output = new byte[checked(chunkOffset + 16 + body.Length + original.Length - suffix)];
+                Buffer.BlockCopy(original, 0, output, 0, chunkOffset + 16);
+                Buffer.BlockCopy(body, 0, output, chunkOffset + 16, body.Length);
+                Buffer.BlockCopy(original, suffix, output, chunkOffset + 16 + body.Length, original.Length - suffix);
+                PutBE(output, chunkOffset, body.Length + 4); PutBE(output, chunkOffset + 12, body.Length);
+                return output;
+            }
         }
     }
 }

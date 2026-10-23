@@ -117,7 +117,96 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <metadata name="menuStrip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+  <metadata name="fieldTips.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
     <value>17, 17</value>
+  </metadata>
+  <data name="NameSec_tb.ToolTip" xml:space="preserve">
+    <value>+0x08: CollectionKey
+Key format: OUGIFINISH_{character}_{C}_{U}_{F} (uppercase).
+C = CostumeSlotId; U = DefaultSpSkillId from ccPlayerSettingParam;
+F = requested finish slot (1..4), NOT an unlock-condition number.
+Resolver 0x1404B8804 tries, in this exact order:
+1. character_C_U_F     exact costume and default ultimate
+2. character_XX_U_F    costume-independent fallback, same ultimate
+3. character_XX_XX_F   costume/ultimate-independent fallback
+There is NO character_C_XX_F probe and no fallback to another F.
+Examples:
+XX_00_01: finish 1, default ultimate 0; used if exact C_00_01 is absent.
+00_00_04: finish 4, costume slot 0, default ultimate 0; exact probe.
+XX_XX_02: finish 2; used only if both more-specific probes are absent.
+XX is a literal fallback token, not a general wildcard matcher.
+Lookup tests collection type 9/key existence, NOT unlock state or files:
+a locked exact entry still shadows the fallback entries.
+Customization UI treats finish 1 as unlocked; slots 2..4 check the
+selected key's saved unlock state. Gallery playback bypasses this lookup.
+Before lookup: costume IDs 0x170/0x171 map to 0x19/0x7E; the player
+setting redirect at +0x34 is followed once, when positive.
+Character aliases: 3guy-&gt;2guy, 3klb-&gt;2klb, 6skr-&gt;2skr,
+6hnt-&gt;2hnt, 7nrt-&gt;6nrt, 7ssk-&gt;6ssk. See SUFFIX_LOOKUP.md for evidence.
++08: character_C_U_F; C=costume slot, U=default ultimate, F=finish 1-4. Priority: exact &gt; XX_U_F &gt; XX_XX_F; existence test, independent of unlock state</value>
+  </data>
+  <data name="sect_v1.ToolTip" xml:space="preserve">
+    <value>+0x3C: OpenConditionId
+OpenConditionId indexes external openConditionParam metadata and a
+persistent save bit. It is NOT the suffix F and is NOT itself a boolean.
+Save-bit read: 0x14052DACC, byte[save+0xD08+(id&gt;&gt;3)] &amp; (1&lt;&lt;(id&amp;7)).
+Initialization 0x14052DE4C sets IDs 0 and 1 enabled by default.
+Requests are queued then committed; an enabled condition does not by
+itself mean this collection item has been bought/unlocked. AcquisitionMode
+and the item's own saved unlock state also participate.
+Verified character/costume triggers in supplied entries (0x14052B684):
+277=3kks00, 283=5obt00, 284=5mdr00, 289=4rin00,
+290=6nrt00, 291=5kgy00, 292=6ssk00, 295=5nrt00,
+296=5ssk00, 297=6hnb00, 298=2obx00,
+471=7mtk00, 472=7sln00, 473=7brn00, 475=7nrn00,
+476=7ssx00, 479=4mnr00, 480=7brx01.
+Each model code is converted to a costume ID; its character-unlock save
+bit must be set before this routine requests the corresponding condition.
+DLC-related IDs in supplied entries:
+367: requested by DLC slot 7 update branch (0x1406E6650).
+Availability helper 0x140861FB4 checks slot 7 and version &gt;=5.
+465: requested for version &gt;=1 with DLC slot 0 (0x1406E59EC),
+or DLC slot 9 with IsEnableR2bContents (0x1406E6650).
+DLC slot/version numbers are internal; product names are not established.
+491,492: exist in extracted version-1001 openConditionParam (493 rows),
+but their enabling events are UNRESOLVED. Do not label as always on.
+Both use message key collect_infocard_068, which is display metadata,
+not proof of the condition trigger.
+Build caveat: researched Storm 4 request routine 0x14052CE10 accepts
+only IDs 0..489. The newer metadata alone cannot establish newer triggers.
+Keep this field numeric: IDs and external metadata can change by version.
++3C -&gt; runtime +24. Persistent external unlock-condition ID; 0/1 start enabled. Character/DLC triggers documented above; 491/492 triggers unresolved</value>
+  </data>
+  <data name="type_cb.ToolTip" xml:space="preserve">
+    <value>+0x40: AcquisitionMode
++40: 0 enters shop; 1 auto-unlock condition route; 2 enters shop only with nonzero SecondaryCost
+0 = shop; 1 = automatic condition route; 2 = shop only with nonzero secondary cost. Unknown uint values are preserved.</value>
+  </data>
+  <data name="Flag48_UnconfirmedEdit.ToolTip" xml:space="preserve">
+    <value>+0x48: Flag48_Unconfirmed
+SetInfo 0x14052AC74 converts serialized +0x48 to (value != 0), storing
+the result at runtime +0x70. The enum labels express only this conversion.
+Supplied file: 411 paid entries have 1; 137 free entries have 0.
+This is correlation only: no consuming gameplay check has been proven.
+Do NOT interpret as PurchaseRequired, IsLocked, or an OpenCondition flag.
++48 -&gt; runtime +70. Zero=false, any nonzero=true. Paid/free correlation observed; gameplay purpose and consumer remain unresolved</value>
+  </data>
+  <data name="Flag48_UnconfirmedLabel.ToolTip" xml:space="preserve">
+    <value>+0x48: Flag48_Unconfirmed
+SetInfo 0x14052AC74 converts serialized +0x48 to (value != 0), storing
+the result at runtime +0x70. The enum labels express only this conversion.
+Supplied file: 411 paid entries have 1; 137 free entries have 0.
+This is correlation only: no consuming gameplay check has been proven.
+Do NOT interpret as PurchaseRequired, IsLocked, or an OpenCondition flag.
++48 -&gt; runtime +70. Zero=false, any nonzero=true. Paid/free correlation observed; gameplay purpose and consumer remain unresolved</value>
+  </data>
+  <metadata name="openDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>115, 17</value>
+  </metadata>
+  <metadata name="saveDialog.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>230, 17</value>
+  </metadata>
+  <metadata name="menuStrip1.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>341, 17</value>
   </metadata>
 </root>

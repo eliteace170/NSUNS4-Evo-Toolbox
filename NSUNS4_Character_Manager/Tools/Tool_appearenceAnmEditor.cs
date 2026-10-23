@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 
@@ -35,8 +36,16 @@ namespace NSUNS4_Character_Manager.Tools
 		public List<bool> EnableDisableArmorBreakList = new List<bool>();
 		public List<int> TimingAwakeList = new List<int>();
 		public List<float> TransparenceList = new List<float>();
+		public List<int> SpSkillIndexList = new List<int>();
+		public List<int> PairSpSkillIndexList = new List<int>();
+		public List<int> DisableEyeLightList = new List<int>();
+		public List<bool> OverrideBoneOpacityList = new List<bool>();
+		public List<float> BoneOpacityList = new List<float>();
+		public List<int> Reserved04List = new List<int>();
 		public int EntryCount = 0;
 		private bool isUpdatingSelection = false;
+		private readonly List<int> visibleEntryIndices = new List<int>();
+		private int? searchCharacode;
 
 		public Tool_appearenceAnmEditor()
         {
@@ -46,32 +55,43 @@ namespace NSUNS4_Character_Manager.Tools
 
 		private string BuildListItem(int index)
 		{
-			string typeLabel = TypeSectionList[index] ? "Material" : "Mesh";
-			return "Characode: " + CharacodeList[index][0].ToString("X2") + " " + CharacodeList[index][1].ToString("X2") + ", Mesh/Material: " + MeshList[index] + ", Type: " + typeLabel;
+			return "Characode: " + Main.b_byteArrayToInt(CharacodeList[index]).ToString("X4")
+				+ ", Target: " + MeshList[index]
+				+ (TypeSectionList[index] ? ", Material blend" : "")
+				+ (OverrideBoneOpacityList[index] ? ", Bone opacity" : "");
+		}
+
+		private int SelectedEntryIndex
+		{
+			get
+			{
+				int row = listBox1.SelectedIndex;
+				return row >= 0 && row < visibleEntryIndices.Count ? visibleEntryIndices[row] : -1;
+			}
 		}
 
 		private void RefreshEntryList(int selectedIndex = -1)
 		{
-			listBox1.Items.Clear();
-			sortToolStripButton.Enabled = false;
-			for (int x = 0; x < EntryCount; x++)
+			listBox1.BeginUpdate();
+			try
 			{
-				listBox1.Items.Add(BuildListItem(x));
+				listBox1.Items.Clear();
+				visibleEntryIndices.Clear();
+				sortToolStripButton.Enabled = FileOpen && EntryCount > 0;
+				for (int x = 0; x < EntryCount; x++)
+				{
+					if (searchCharacode.HasValue && Main.b_byteArrayToInt(CharacodeList[x]) != searchCharacode.Value)
+						continue;
+					visibleEntryIndices.Add(x);
+					listBox1.Items.Add(BuildListItem(x));
+				}
+				int row = visibleEntryIndices.IndexOf(selectedIndex);
+				listBox1.SelectedIndex = row >= 0 ? row : (visibleEntryIndices.Count > 0 ? 0 : -1);
 			}
-
-			if (EntryCount <= 0)
+			finally
 			{
-				return;
+				listBox1.EndUpdate();
 			}
-
-			sortToolStripButton.Enabled = true;
-
-			if (selectedIndex < 0 || selectedIndex >= EntryCount)
-			{
-				selectedIndex = 0;
-			}
-
-			listBox1.SelectedIndex = selectedIndex;
 		}
 
 		private void ReorderList<T>(List<T> list, List<int> order)
@@ -93,7 +113,7 @@ namespace NSUNS4_Character_Manager.Tools
 				return;
 			}
 
-			int selectedIndex = listBox1.SelectedIndex;
+			int selectedIndex = SelectedEntryIndex;
 			List<int> order = new List<int>();
 			for (int i = 0; i < EntryCount; i++)
 			{
@@ -104,7 +124,9 @@ namespace NSUNS4_Character_Manager.Tools
 			{
 				int leftCode = Main.b_byteArrayToInt(CharacodeList[left]);
 				int rightCode = Main.b_byteArrayToInt(CharacodeList[right]);
-				return leftCode.CompareTo(rightCode);
+				int comparison = leftCode.CompareTo(rightCode);
+				// Entries for the same character execute in file order.
+				return comparison != 0 ? comparison : left.CompareTo(right);
 			});
 
 			int newSelectedIndex = selectedIndex >= 0 ? order.IndexOf(selectedIndex) : -1;
@@ -123,6 +145,12 @@ namespace NSUNS4_Character_Manager.Tools
 			ReorderList(EnableDisableArmorBreakList, order);
 			ReorderList(TimingAwakeList, order);
 			ReorderList(TransparenceList, order);
+			ReorderList(SpSkillIndexList, order);
+			ReorderList(PairSpSkillIndexList, order);
+			ReorderList(DisableEyeLightList, order);
+			ReorderList(OverrideBoneOpacityList, order);
+			ReorderList(BoneOpacityList, order);
+			ReorderList(Reserved04List, order);
 
 			RefreshEntryList(newSelectedIndex);
 		}
@@ -151,8 +179,17 @@ namespace NSUNS4_Character_Manager.Tools
 			EnableDisableArmorBreakList = new List<bool>();
 			TimingAwakeList = new List<int>();
 			TransparenceList = new List<float>();
+			SpSkillIndexList = new List<int>();
+			PairSpSkillIndexList = new List<int>();
+			DisableEyeLightList = new List<int>();
+			OverrideBoneOpacityList = new List<bool>();
+			BoneOpacityList = new List<float>();
+			Reserved04List = new List<int>();
 			isUpdatingSelection = false;
+			EntryCount = 0;
+			searchCharacode = null;
 			listBox1.Items.Clear();
+			visibleEntryIndices.Clear();
 		}
 
 		private bool HasValidEntryIndex(int index)
@@ -160,11 +197,35 @@ namespace NSUNS4_Character_Manager.Tools
 			return FileOpen && index >= 0 && index < EntryCount;
 		}
 
-		private void SaveEntryFromUi(int index)
+		private bool TryReadAppearanceValues(out float materialBlendRate, out float boneOpacity)
+		{
+			if (!float.TryParse(Transparence_v.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out materialBlendRate))
+			{
+				boneOpacity = 0;
+				MessageBox.Show("Enter a valid material blend amount (use a decimal point or scientific notation).");
+				Transparence_v.Focus();
+				return false;
+			}
+			if (!float.TryParse(BoneOpacity_v.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out boneOpacity))
+			{
+				MessageBox.Show("Enter a valid bone opacity (use a decimal point or scientific notation).");
+				BoneOpacity_v.Focus();
+				return false;
+			}
+			return true;
+		}
+
+		private bool SaveEntryFromUi(int index)
 		{
 			if (!HasValidEntryIndex(index))
 			{
-				return;
+				return false;
+			}
+			float materialBlendRate;
+			float boneOpacity;
+			if (!TryReadAppearanceValues(out materialBlendRate, out boneOpacity))
+			{
+				return false;
 			}
 
 			CharacodeList[index] = BitConverter.GetBytes((int)Characode_v1.Value);
@@ -196,6 +257,7 @@ namespace NSUNS4_Character_Manager.Tools
 			bool isMaterial = Type_cb.SelectedIndex == 1;
 			TypeSectionList[index] = isMaterial;
 			EnableDisableList[index] = checkBox23.Checked;
+			NormalStateList[index] = ApplyWhenNormal_v.Checked;
 			AwakeningStateList[index] = ComposeAwakeningStateFlagsForCurrentSelection(AwakeningStateList[index]);
 			ReverseSectionList[index] = Reverse_v.Checked;
 			EnableDisableCutNCList[index] = CutNC_v.Checked;
@@ -203,17 +265,20 @@ namespace NSUNS4_Character_Manager.Tools
 			EnableDisableWinList[index] = Win_v.Checked;
 			EnableDisableArmorBreakList[index] = ArmorBreak_v.Checked;
 			TimingAwakeList[index] = (int)Timing_v.Value;
-			TransparenceList[index] = isMaterial ? (float)Transparence_v.Value : 0f;
+			TransparenceList[index] = materialBlendRate;
+			SpSkillIndexList[index] = (int)SpSkillIndex_v.Value;
+			PairSpSkillIndexList[index] = (int)PairSpSkillIndex_v.Value;
+			DisableEyeLightList[index] = DisableEyeLight_v.Checked ? (DisableEyeLightList[index] != 0 ? DisableEyeLightList[index] : 1) : 0;
+			OverrideBoneOpacityList[index] = OverrideBoneOpacity_v.Checked;
+			BoneOpacityList[index] = boneOpacity;
 
-			if (index < listBox1.Items.Count)
-			{
-				listBox1.Items[index] = BuildListItem(index);
-			}
+			RefreshEntryList(index);
+			return true;
 		}
 
-		private void SaveSelectedEntryFromUi()
+		private bool SaveSelectedEntryFromUi()
 		{
-			SaveEntryFromUi(listBox1.SelectedIndex);
+			return SaveEntryFromUi(SelectedEntryIndex);
 		}
 
 		private void LoadEntryToUi(int index)
@@ -238,7 +303,13 @@ namespace NSUNS4_Character_Manager.Tools
 					Type_cb.SelectedIndex = 1;
 					Transparence_v.Enabled = true;
 				}
-				Transparence_v.Value = (decimal)TransparenceList[index];
+				Transparence_v.Text = TransparenceList[index].ToString("R", CultureInfo.InvariantCulture);
+				OverrideBoneOpacity_v.Checked = OverrideBoneOpacityList[index];
+				BoneOpacity_v.Text = BoneOpacityList[index].ToString("R", CultureInfo.InvariantCulture);
+				ApplyWhenNormal_v.Checked = NormalStateList[index];
+				SpSkillIndex_v.Value = SpSkillIndexList[index];
+				PairSpSkillIndex_v.Value = PairSpSkillIndexList[index];
+				DisableEyeLight_v.Checked = DisableEyeLightList[index] != 0;
 				Slot_1_cb.Checked = SlotList[index][0];
 				Slot_2_cb.Checked = SlotList[index][1];
 				Slot_3_cb.Checked = SlotList[index][2];
@@ -356,8 +427,8 @@ namespace NSUNS4_Character_Manager.Tools
 				{
 					FileBytes[_ptr],
 					FileBytes[_ptr + 1],
-					0,
-					0
+					FileBytes[_ptr + 2],
+					FileBytes[_ptr + 3]
 				};
 				bool EnableDisableBool =Convert.ToBoolean(Main.b_ReadInt(FileBytes, (int)_ptr + 0x10));
 				bool EnableDisableNormalStateBool = Convert.ToBoolean(Main.b_ReadInt(FileBytes, (int)_ptr + 0x14));
@@ -371,18 +442,18 @@ namespace NSUNS4_Character_Manager.Tools
 				bool EnableDisableWinBool = Convert.ToBoolean(Main.b_ReadInt(FileBytes, (int)_ptr + 0x3C));
 				bool EnableDisableArmorBreakBool = Convert.ToBoolean(Main.b_ReadInt(FileBytes, (int)_ptr + 0x4C));
 				string MeshMaterialName = "";
-				long _ptrCharacter3 = FileBytes[_ptr + 8] + FileBytes[_ptr + 9] * 0x100 + FileBytes[_ptr + 10] * 0x10000 + FileBytes[_ptr + 11] * 0x1000000;
-				for (int a3 = 0; a3 < 80; a3++)
+				long _ptrCharacter3 = BitConverter.ToInt64(FileBytes, (int)_ptr + 8);
+				for (long a3 = _ptr + 8 + _ptrCharacter3; a3 >= 0 && a3 < FileBytes.Length; a3++)
 				{
-					if (FileBytes[_ptr + 8 + _ptrCharacter3 + a3] != 0)
+					if (FileBytes[a3] != 0)
 					{
 						string str = MeshMaterialName;
-						char c = (char)FileBytes[_ptr + 8 + _ptrCharacter3 + a3];
+						char c = (char)FileBytes[a3];
 						MeshMaterialName = str + c;
 					}
 					else
 					{
-						a3 = 80;
+						break;
 					}
 				}
 				OneSlotList = new List<bool>();
@@ -405,6 +476,12 @@ namespace NSUNS4_Character_Manager.Tools
 				EnableDisableArmorBreakList.Add(EnableDisableArmorBreakBool);
 				TimingAwakeList.Add(Timing);
 				TransparenceList.Add(Transparence);
+				SpSkillIndexList.Add(Main.b_ReadInt(FileBytes, (int)_ptr + 0x2C));
+				PairSpSkillIndexList.Add(Main.b_ReadInt(FileBytes, (int)_ptr + 0x30));
+				DisableEyeLightList.Add(Main.b_ReadInt(FileBytes, (int)_ptr + 0x48));
+				OverrideBoneOpacityList.Add(Main.b_ReadInt(FileBytes, (int)_ptr + 0x40) != 0);
+				BoneOpacityList.Add(Main.b_ReadFloat(FileBytes, (int)_ptr + 0x44));
+				Reserved04List.Add(Main.b_ReadInt(FileBytes, (int)_ptr + 0x04));
 			}
 			RefreshEntryList();
 		}
@@ -433,30 +510,19 @@ namespace NSUNS4_Character_Manager.Tools
 				return;
 			}
 
-			int x = listBox1.SelectedIndex;
+			int x = SelectedEntryIndex;
 			if (!HasValidEntryIndex(x))
 			{
 				return;
 			}
 
-			if (Type_cb.SelectedIndex == 0)
-            {
-				Transparence_v.Enabled = false;
-				Transparence_v.Value = 0;
-			}
-			else if (Type_cb.SelectedIndex == 1)
-            {
-				Transparence_v.Enabled = true;
-				if (Transparence_v.Value == 0)
-				{
-					Transparence_v.Value = 1;
-				}
-			}
+			// The switch controls application; retain the stored blend amount.
+			Transparence_v.Enabled = Type_cb.SelectedIndex == 1;
         }
 
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
-			int x = listBox1.SelectedIndex;
+			int x = SelectedEntryIndex;
 			if (isUpdatingSelection)
 			{
 				return;
@@ -476,8 +542,8 @@ namespace NSUNS4_Character_Manager.Tools
 			{
 				if (listBox1.SelectedIndex != -1)
 				{
-					SaveSelectedEntryFromUi();
-					MessageBox.Show("Entry saved.");
+					if (SaveSelectedEntryFromUi())
+						MessageBox.Show("Entry saved.");
 				}
 				else
 				{
@@ -497,7 +563,11 @@ namespace NSUNS4_Character_Manager.Tools
             {
 				if (listBox1.SelectedIndex != -1)
 				{
-					int i = listBox1.SelectedIndex;
+					int i = SelectedEntryIndex;
+					float materialBlendRate;
+					float boneOpacity;
+					if (!TryReadAppearanceValues(out materialBlendRate, out boneOpacity))
+						return;
 
 					byte[] Characode_new = BitConverter.GetBytes((int)Characode_v1.Value);
 					bool[] Slot_new = new bool[20];
@@ -515,7 +585,7 @@ namespace NSUNS4_Character_Manager.Tools
 					else
 						TypeSectionList.Add(true);
 					EnableDisableList.Add(checkBox23.Checked);
-					NormalStateList.Add(NormalStateList[i]);
+					NormalStateList.Add(ApplyWhenNormal_v.Checked);
 					AwakeningStateList.Add(ComposeAwakeningStateFlagsForCurrentSelection(AwakeningStateList[i]));
 					ReverseSectionList.Add(Reverse_v.Checked);
 					EnableDisableCutNCList.Add(CutNC_v.Checked);
@@ -523,10 +593,15 @@ namespace NSUNS4_Character_Manager.Tools
 					EnableDisableWinList.Add(Win_v.Checked);
 					EnableDisableArmorBreakList.Add(ArmorBreak_v.Checked);
 					TimingAwakeList.Add((int)Timing_v.Value);
-					TransparenceList.Add((float)Transparence_v.Value);
-					listBox1.Items.Add(BuildListItem(EntryCount));
+					TransparenceList.Add(materialBlendRate);
+					SpSkillIndexList.Add((int)SpSkillIndex_v.Value);
+					PairSpSkillIndexList.Add((int)PairSpSkillIndex_v.Value);
+					DisableEyeLightList.Add(DisableEyeLight_v.Checked ? (DisableEyeLightList[i] != 0 ? DisableEyeLightList[i] : 1) : 0);
+					OverrideBoneOpacityList.Add(OverrideBoneOpacity_v.Checked);
+					BoneOpacityList.Add(boneOpacity);
+					Reserved04List.Add(Reserved04List[i]);
 					EntryCount++;
-					listBox1.SelectedIndex = listBox1.Items.Count - 1;
+					RefreshEntryList(EntryCount - 1);
 					MessageBox.Show("Entry added.");
 				}
 				else
@@ -545,7 +620,7 @@ namespace NSUNS4_Character_Manager.Tools
         {
 			if (FileOpen)
 			{
-				RemoveID(listBox1.SelectedIndex);
+				RemoveID(SelectedEntryIndex);
 			}
 			else
 			{
@@ -555,17 +630,8 @@ namespace NSUNS4_Character_Manager.Tools
 
 		private void RemoveID(int Index)
         {
-			if (listBox1.Items.Count > Index)
+			if (HasValidEntryIndex(Index))
 			{
-				if (listBox1.SelectedIndex > 0)
-				{
-					listBox1.SelectedIndex--;
-				}
-				else
-				{
-					listBox1.ClearSelected();
-				}
-
 				CharacodeList.RemoveAt(Index);
 				MeshList.RemoveAt(Index);
 				SlotList.RemoveAt(Index);
@@ -580,8 +646,14 @@ namespace NSUNS4_Character_Manager.Tools
 				EnableDisableArmorBreakList.RemoveAt(Index);
 				TimingAwakeList.RemoveAt(Index);
 				TransparenceList.RemoveAt(Index);
-				listBox1.Items.RemoveAt(Index);
+				SpSkillIndexList.RemoveAt(Index);
+				PairSpSkillIndexList.RemoveAt(Index);
+				DisableEyeLightList.RemoveAt(Index);
+				OverrideBoneOpacityList.RemoveAt(Index);
+				BoneOpacityList.RemoveAt(Index);
+				Reserved04List.RemoveAt(Index);
 				EntryCount--;
+				RefreshEntryList(Math.Min(Index, EntryCount - 1));
 
 				MessageBox.Show("Entry deleted.");
 			}
@@ -783,9 +855,11 @@ namespace NSUNS4_Character_Manager.Tools
 				}
 				// VALUES
 				byte[] o_a = CharacodeList[x2];
+				byte[] reserved04 = BitConverter.GetBytes(Reserved04List[x2]);
 				for (int a8 = 0; a8 < 4; a8++)
 				{
 					file[304 + 160 * x2 + a8] = o_a[a8];
+					file[304 + 160 * x2 + 0x04 + a8] = reserved04[a8];
 				}
 				
 
@@ -800,11 +874,14 @@ namespace NSUNS4_Character_Manager.Tools
 				}
  				o_c = AwakeningStateList[x2];
 				file[304 + 160 * x2 + 28] = o_c;
-				byte[] o_h = new byte[4] { 0xFF, 0xFF, 0xFF, 0xFF };
+				byte[] spSkillIndex = BitConverter.GetBytes(SpSkillIndexList[x2]);
+				byte[] pairSpSkillIndex = BitConverter.GetBytes(PairSpSkillIndexList[x2]);
+				byte[] disableEyeLight = BitConverter.GetBytes(DisableEyeLightList[x2]);
 				for (int a8 = 0; a8 < 4; a8++)
 				{
-					file[304 + 160 * x2 + 44 + a8] = o_h[a8];
-					file[304 + 160 * x2 + 48 + a8] = o_h[a8];
+					file[304 + 160 * x2 + 0x2C + a8] = spSkillIndex[a8];
+					file[304 + 160 * x2 + 0x30 + a8] = pairSpSkillIndex[a8];
+					file[304 + 160 * x2 + 0x48 + a8] = disableEyeLight[a8];
 				}
 				o_c = Convert.ToByte(ReverseSectionList[x2]);
 				file[304 + 160 * x2 + 32] = o_c;
@@ -821,6 +898,12 @@ namespace NSUNS4_Character_Manager.Tools
 				}
 				o_c = Convert.ToByte(EnableDisableWinList[x2]);
 				file[304 + 160 * x2 + 60] = o_c;
+				file[304 + 160 * x2 + 0x40] = Convert.ToByte(OverrideBoneOpacityList[x2]);
+				byte[] boneOpacity = BitConverter.GetBytes(BoneOpacityList[x2]);
+				for (int a8 = 0; a8 < 4; a8++)
+				{
+					file[304 + 160 * x2 + 0x44 + a8] = boneOpacity[a8];
+				}
 				o_c = Convert.ToByte(EnableDisableArmorBreakList[x2]);
 				file[304 + 160 * x2 + 76] = o_c;
 				byte[] o_b;
@@ -900,16 +983,22 @@ namespace NSUNS4_Character_Manager.Tools
 			}
 			return value;
 		}
-		private void button6_Click(object sender, EventArgs e) {
-			if (FileOpen) {
-				if (SearchSlotIndex(CharacodeList, (int)Characode1_cb.Value, EntryCount) != -1) {
-					listBox1.SelectedIndex = SearchSlotIndex(CharacodeList, (int)Characode1_cb.Value, EntryCount);
-				} else {
-					MessageBox.Show("Section with that position slot doesn't exist in file");
-				}
-			} else {
-				MessageBox.Show("Open file before trying to search section");
-			}
+		private void Characode1_cb_TextChanged(object sender, EventArgs e)
+		{
+			if (!FileOpen)
+				return;
+
+			string input = Characode1_cb.Text.Trim();
+			int code;
+			if (input.Length == 0)
+				searchCharacode = null;
+			else if (int.TryParse(input, System.Globalization.NumberStyles.HexNumber,
+				System.Globalization.CultureInfo.InvariantCulture, out code))
+				searchCharacode = code;
+			else
+				return;
+
+			RefreshEntryList(SelectedEntryIndex);
 		}
 
 		private void checkBox25_CheckedChanged(object sender, EventArgs e)

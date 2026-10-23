@@ -106,15 +106,18 @@
     </Reference>
     <Reference Include="System.ServiceProcess" />
     <Reference Include="System.Windows.Forms">
+      <Private>false</Private>
       <HintPath>C:\Windows\Microsoft.NET\assembly\GAC_MSIL\System.Windows.Forms\v4.0_4.0.0.0__b77a5c561934e089\System.Windows.Forms.dll</HintPath>
     </Reference>
     <Reference Include="System">
+      <Private>false</Private>
       <HintPath>C:\Windows\Microsoft.Net\assembly\GAC_MSIL\System\v4.0_4.0.0.0__b77a5c561934e089\System.dll</HintPath>
     </Reference>
     <Reference Include="System.Core">
       <HintPath>C:\Windows\Microsoft.Net\assembly\GAC_MSIL\System.Core\v4.0_4.0.0.0__b77a5c561934e089\System.Core.dll</HintPath>
     </Reference>
     <Reference Include="System.Drawing">
+      <Private>false</Private>
       <HintPath>C:\Windows\Microsoft.NET\assembly\GAC_MSIL\System.Drawing\v4.0_4.0.0.0__b03f5f7f11d50a3a\System.Drawing.dll</HintPath>
     </Reference>
     <Reference Include="System.Xml" />
@@ -244,7 +247,12 @@
     <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CommandListCloneDialog.Designer.cs">
       <DependentUpon>Tool_CommandListCloneDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\CpuParamCodec.cs" />
+    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDoubleEffectParamEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDoubleEffectParamEditor.Designer.cs">
+      <DependentUpon>Tool_PlayerDoubleEffectParamEditor.cs</DependentUpon>
+    </Compile>
     <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CpuParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -344,7 +352,6 @@
     <Compile Include="NSUNS4_Character_Manager\Tools\Tool_OugiFinishParamEditor.Designer.cs">
       <DependentUpon>Tool_OugiFinishParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\ParticleChunkCodec.cs" />
     <Compile Include="NSUNS4_Character_Manager\Tools\Tool_ParticleEditor.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -427,8 +434,6 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="XfbinParser.cs" />
-    <Compile Include="NSUNS4_Character_Manager\Tools\EvoCustomParamCodec.cs" />
-    <Compile Include="NSUNS4_Character_Manager\Tools\PrivateCameraCodec.cs" />
     <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PrivateCameraEditor.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -441,6 +446,7 @@
     <Compile Include="NSUNS4_Character_Manager\Tools\Tool_EvoCustomParamEditor.Designer.cs">
       <DependentUpon>Tool_EvoCustomParamEditor.cs</DependentUpon>
     </Compile>
+    <Compile Include="NSUNS4_Character_Manager\XfbinContainer.cs" />
     <Compile Include="NSUNS4_Character_Manager\XfbinParserBackend.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
@@ -512,6 +518,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_CpuParamEditor.resx">
       <DependentUpon>Tool_CpuParamEditor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDoubleEffectParamEditor.resx">
+      <DependentUpon>Tool_PlayerDoubleEffectParamEditor.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_damageeffEditor.resx">
       <DependentUpon>Tool_damageeffEditor.cs</DependentUpon>
@@ -617,6 +626,8 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
+    <None Include="01 editor templates\playerDoubleEffectParam.bt" />
+    <None Include="docs\PlayerDoubleEffectParamEditor.md" />
     <None Include="packages.config" />
     <None Include="Properties\app.manifest" />
     <None Include="Resources\black.png" />
@@ -632,9 +643,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="841951499398414356.ico" />
-    <Content Include="dependencies\xfbin_parser.exe">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="dependencies\**\*.*" Exclude="dependencies\xfbin_parser.exe">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
@@ -665,16 +673,34 @@
       <IsDataFile>true</IsDataFile>
     </None>
   </ItemGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <GenerateManifests>false</GenerateManifests>
+    <SignManifests>false</SignManifests>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <BootstrapperEnabled>false</BootstrapperEnabled>
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>none</DebugType>
+    <AllowedReferenceRelatedFileExtensions>.dll</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+  <Target Name="CleanReleaseArtifacts" AfterTargets="OrganizeDependencies"
+          Condition="'$(Configuration)' == 'Release' and '$(TargetDir)' == '$(MSBuildProjectDirectory)\bin\Release\'">
+    <ItemGroup>
+      <ReleaseBuildArtifacts Include="$(TargetDir)*.pdb;$(TargetDir)*.xml;$(TargetDir)*.application;$(TargetDir)$(TargetFileName).manifest;$(TargetDir)dependencies\*.pdb;$(TargetDir)dependencies\*.xml;$(TargetDir)dependencies\System.dll;$(TargetDir)dependencies\System.Drawing.dll;$(TargetDir)dependencies\System.Windows.Forms.dll" />
+    </ItemGroup>
+    <Delete Files="@(ReleaseBuildArtifacts)" />
+    <RemoveDir Directories="$(TargetDir)app.publish" />
+  </Target>
   <Target Name="OrganizeDependencies" AfterTargets="Build">
     <MakeDir Directories="$(OutputPath)dependencies" />
     <ItemGroup>
       <ManagedDependencyFiles Include="$(OutputPath)*.dll" />
-      <ManagedDependencyFiles Include="$(OutputPath)xfbin_parser.exe" Condition="Exists('$(OutputPath)xfbin_parser.exe')" />
       <ManagedDependencyFiles Include="$(OutputPath)Newtonsoft.Json.xml" Condition="Exists('$(OutputPath)Newtonsoft.Json.xml')" />
       <ManagedDependencyFiles Include="$(OutputPath)*.pdb" Exclude="$(OutputPath)NSUNS4Evo Toolbox.pdb" />
     </ItemGroup>
     <Copy SourceFiles="@(ManagedDependencyFiles)" DestinationFolder="$(OutputPath)dependencies" SkipUnchangedFiles="true" Condition="'@(ManagedDependencyFiles)' != ''" />
     <Delete Files="@(ManagedDependencyFiles)" Condition="'@(ManagedDependencyFiles)' != ''" />
+    <!-- Remove only obsolete parser copies from this build's output directory. -->
+    <Delete Files="$(TargetDir)xfbin_parser.exe;$(TargetDir)dependencies\xfbin_parser.exe" Condition="'$(TargetDir)' != '' and '$(TargetDir)' != '$(MSBuildProjectDirectory)\'" />
   </Target>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

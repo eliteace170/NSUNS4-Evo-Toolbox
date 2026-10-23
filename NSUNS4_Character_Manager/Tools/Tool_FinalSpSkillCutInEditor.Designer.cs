@@ -205,6 +205,30 @@ namespace NSUNS4_Character_Manager
             this.displayModeButton.Text = "Dec";
             this.displayModeButton.Click += new System.EventHandler(this.displayModeButton_Click);
             // 
+            // copyEntryButton
+            // 
+            this.copyEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.copyEntryButton.Enabled = false;
+            this.copyEntryButton.Location = new System.Drawing.Point(10, 536);
+            this.copyEntryButton.Name = "copyEntryButton";
+            this.copyEntryButton.Size = new System.Drawing.Size(94, 24);
+            this.copyEntryButton.TabIndex = 7;
+            this.copyEntryButton.Text = "Copy";
+            this.copyEntryButton.UseVisualStyleBackColor = true;
+            this.copyEntryButton.Click += new System.EventHandler(this.copyEntryButton_Click);
+            // 
+            // pasteEntryButton
+            // 
+            this.pasteEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.pasteEntryButton.Enabled = false;
+            this.pasteEntryButton.Location = new System.Drawing.Point(109, 536);
+            this.pasteEntryButton.Name = "pasteEntryButton";
+            this.pasteEntryButton.Size = new System.Drawing.Size(94, 24);
+            this.pasteEntryButton.TabIndex = 8;
+            this.pasteEntryButton.Text = "Paste";
+            this.pasteEntryButton.UseVisualStyleBackColor = true;
+            this.pasteEntryButton.Click += new System.EventHandler(this.pasteEntryButton_Click);
+            // 
             // entryListBox
             // 
             this.entryListBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
@@ -271,30 +295,6 @@ namespace NSUNS4_Character_Manager
             this.saveSelectedButton.UseVisualStyleBackColor = true;
             this.saveSelectedButton.Click += new System.EventHandler(this.saveSelectedButton_Click);
             // 
-            // copyEntryButton
-            //
-            this.copyEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.copyEntryButton.Enabled = false;
-            this.copyEntryButton.Location = new System.Drawing.Point(10, 536);
-            this.copyEntryButton.Name = "copyEntryButton";
-            this.copyEntryButton.Size = new System.Drawing.Size(94, 24);
-            this.copyEntryButton.TabIndex = 7;
-            this.copyEntryButton.Text = "Copy";
-            this.copyEntryButton.UseVisualStyleBackColor = true;
-            this.copyEntryButton.Click += new System.EventHandler(this.copyEntryButton_Click);
-            //
-            // pasteEntryButton
-            //
-            this.pasteEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.pasteEntryButton.Enabled = false;
-            this.pasteEntryButton.Location = new System.Drawing.Point(109, 536);
-            this.pasteEntryButton.Name = "pasteEntryButton";
-            this.pasteEntryButton.Size = new System.Drawing.Size(94, 24);
-            this.pasteEntryButton.TabIndex = 8;
-            this.pasteEntryButton.Text = "Paste";
-            this.pasteEntryButton.UseVisualStyleBackColor = true;
-            this.pasteEntryButton.Click += new System.EventHandler(this.pasteEntryButton_Click);
-            //
             // entryPanel
             // 
             this.entryPanel.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
@@ -416,9 +416,9 @@ namespace NSUNS4_Character_Manager
             this.costumeSlotLabel.AutoSize = true;
             this.costumeSlotLabel.Location = new System.Drawing.Point(323, 53);
             this.costumeSlotLabel.Name = "costumeSlotLabel";
-            this.costumeSlotLabel.Size = new System.Drawing.Size(72, 13);
+            this.costumeSlotLabel.Size = new System.Drawing.Size(69, 13);
             this.costumeSlotLabel.TabIndex = 3;
-            this.costumeSlotLabel.Text = "Costume Slot:";
+            this.costumeSlotLabel.Text = "Ultimate Slot:";
             // 
             // playerSettingIdLabel
             // 
@@ -470,7 +470,7 @@ namespace NSUNS4_Character_Manager
             this.victimPanel.TabIndex = 9;
             // 
             // label2
-            //
+            // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(254)));
             this.label2.Location = new System.Drawing.Point(115, 9);
@@ -478,7 +478,7 @@ namespace NSUNS4_Character_Manager
             this.label2.Size = new System.Drawing.Size(104, 20);
             this.label2.TabIndex = 11;
             this.label2.Text = "Victims Panel";
-            //
+            // 
             // deleteVictimButton
             // 
             this.deleteVictimButton.Location = new System.Drawing.Point(126, 172);
@@ -589,7 +589,7 @@ namespace NSUNS4_Character_Manager
             this.duplicateVictimPanel.TabIndex = 10;
             // 
             // label1
-            //
+            // 
             this.label1.AutoSize = true;
             this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(254)));
             this.label1.Location = new System.Drawing.Point(111, 8);
@@ -597,7 +597,7 @@ namespace NSUNS4_Character_Manager
             this.label1.Size = new System.Drawing.Size(132, 20);
             this.label1.TabIndex = 5;
             this.label1.Text = "Duplication Panel";
-            //
+            // 
             // duplicateVictimAcrossEntriesButton
             // 
             this.duplicateVictimAcrossEntriesButton.Location = new System.Drawing.Point(13, 104);

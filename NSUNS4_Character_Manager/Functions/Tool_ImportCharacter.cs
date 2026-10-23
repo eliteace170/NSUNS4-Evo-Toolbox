@@ -1204,6 +1204,12 @@ namespace NSUNS4_Character_Manager.Functions {
                                     AppearanceOriginalFile.EnableDisableArmorBreakList.RemoveAt(c);
                                     AppearanceOriginalFile.TimingAwakeList.RemoveAt(c);
                                     AppearanceOriginalFile.TransparenceList.RemoveAt(c);
+                                    AppearanceOriginalFile.SpSkillIndexList.RemoveAt(c);
+                                    AppearanceOriginalFile.PairSpSkillIndexList.RemoveAt(c);
+                                    AppearanceOriginalFile.DisableEyeLightList.RemoveAt(c);
+                                    AppearanceOriginalFile.OverrideBoneOpacityList.RemoveAt(c);
+                                    AppearanceOriginalFile.BoneOpacityList.RemoveAt(c);
+                                    AppearanceOriginalFile.Reserved04List.RemoveAt(c);
                                     AppearanceOriginalFile.EntryCount--;
                                     c--;
                                 }
@@ -1224,6 +1230,12 @@ namespace NSUNS4_Character_Manager.Functions {
                                     AppearanceOriginalFile.EnableDisableArmorBreakList.Add(AppearanceModFile.EnableDisableArmorBreakList[c]);
                                     AppearanceOriginalFile.TimingAwakeList.Add(AppearanceModFile.TimingAwakeList[c]);
                                     AppearanceOriginalFile.TransparenceList.Add(AppearanceModFile.TransparenceList[c]);
+                                    AppearanceOriginalFile.SpSkillIndexList.Add(AppearanceModFile.SpSkillIndexList[c]);
+                                    AppearanceOriginalFile.PairSpSkillIndexList.Add(AppearanceModFile.PairSpSkillIndexList[c]);
+                                    AppearanceOriginalFile.DisableEyeLightList.Add(AppearanceModFile.DisableEyeLightList[c]);
+                                    AppearanceOriginalFile.OverrideBoneOpacityList.Add(AppearanceModFile.OverrideBoneOpacityList[c]);
+                                    AppearanceOriginalFile.BoneOpacityList.Add(AppearanceModFile.BoneOpacityList[c]);
+                                    AppearanceOriginalFile.Reserved04List.Add(AppearanceModFile.Reserved04List[c]);
                                     AppearanceOriginalFile.EntryCount++;
                                 }
 
@@ -1253,6 +1265,8 @@ namespace NSUNS4_Character_Manager.Functions {
                                     afterAttachObjectOriginalFile.value1List.RemoveAt(c);
                                     afterAttachObjectOriginalFile.value2List.RemoveAt(c);
                                     afterAttachObjectOriginalFile.value3List.RemoveAt(c);
+                                    afterAttachObjectOriginalFile.materialOverrideList.RemoveAt(c);
+                                    afterAttachObjectOriginalFile.recordBytesList.RemoveAt(c);
                                     afterAttachObjectOriginalFile.XPosList.RemoveAt(c);
                                     afterAttachObjectOriginalFile.YPosList.RemoveAt(c);
                                     afterAttachObjectOriginalFile.ZPosList.RemoveAt(c);
@@ -1277,6 +1291,8 @@ namespace NSUNS4_Character_Manager.Functions {
                                     afterAttachObjectOriginalFile.value1List.Add(afterAttachObjectModFile.value1List[c]);
                                     afterAttachObjectOriginalFile.value2List.Add(afterAttachObjectModFile.value2List[c]);
                                     afterAttachObjectOriginalFile.value3List.Add(afterAttachObjectModFile.value3List[c]);
+                                    afterAttachObjectOriginalFile.materialOverrideList.Add(afterAttachObjectModFile.materialOverrideList[c]);
+                                    afterAttachObjectOriginalFile.recordBytesList.Add((byte[])afterAttachObjectModFile.recordBytesList[c].Clone());
                                     afterAttachObjectOriginalFile.XPosList.Add(afterAttachObjectModFile.XPosList[c]);
                                     afterAttachObjectOriginalFile.YPosList.Add(afterAttachObjectModFile.YPosList[c]);
                                     afterAttachObjectOriginalFile.ZPosList.Add(afterAttachObjectModFile.ZPosList[c]);
