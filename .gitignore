@@ -19,3 +19,5 @@ tmp_*
 _codex_write_test.tmp
 
 Backport-CommandListParamConnections.ps1
+/tests
+/docs

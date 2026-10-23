@@ -44,6 +44,62 @@ namespace NSUNS4_Character_Manager
         private const int LOAD_JUTSU6 = 0x2000;
         private const string ClipboardPrefix = "PRMLOAD_ENTRY_V1";
         private bool syncingConditionControls = false;
+        private bool movingEntry = false;
+
+        private void UpdateMoveButtons()
+        {
+            int index = listBox1.SelectedIndex;
+            buttonMoveUp.Enabled = fileOpen && index > 0;
+            buttonMoveDown.Enabled = fileOpen && index >= 0 && index < listBox1.Items.Count - 1;
+        }
+
+        private static void SwapEntries<T>(List<T> entries, int source, int target)
+        {
+            T entry = entries[source];
+            entries[source] = entries[target];
+            entries[target] = entry;
+        }
+
+        private void MoveSelectedEntry(int direction)
+        {
+            int source = listBox1.SelectedIndex;
+            int target = source + direction;
+            if (!fileOpen || source < 0 || target < 0 || target >= listBox1.Items.Count)
+                return;
+
+            // Keep all entry fields together in memory; only the File menu writes to disk.
+            SwapEntries(pathList, source, target);
+            SwapEntries(nameList, source, target);
+            SwapEntries(typeList, source, target);
+            SwapEntries(costumeIndexList, source, target);
+            SwapEntries(loadcondList, source, target);
+
+            movingEntry = true;
+            listBox1.BeginUpdate();
+            try
+            {
+                object entry = listBox1.Items[source];
+                listBox1.Items[source] = listBox1.Items[target];
+                listBox1.Items[target] = entry;
+                listBox1.SelectedIndex = target;
+            }
+            finally
+            {
+                listBox1.EndUpdate();
+                movingEntry = false;
+                UpdateMoveButtons();
+            }
+        }
+
+        private void buttonMoveUp_Click(object sender, EventArgs e)
+        {
+            MoveSelectedEntry(-1);
+        }
+
+        private void buttonMoveDown_Click(object sender, EventArgs e)
+        {
+            MoveSelectedEntry(1);
+        }
 
         private void UpdateConditionFlagsFromValue(int condition)
         {
@@ -312,6 +368,8 @@ namespace NSUNS4_Character_Manager
 
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
+            if (movingEntry) return;
+            UpdateMoveButtons();
             if (fileOpen == false) return;
 
             if(listBox1.SelectedIndex == -1)
@@ -371,6 +429,7 @@ namespace NSUNS4_Character_Manager
                 listBox1.Items.RemoveAt(x);
                 listBox1.SelectedIndex = x;
             }
+            UpdateMoveButtons();
         }
 
         // Save entry

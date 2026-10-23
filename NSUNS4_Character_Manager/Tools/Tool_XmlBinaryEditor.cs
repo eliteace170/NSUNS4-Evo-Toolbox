@@ -79,6 +79,8 @@ namespace NSUNS4_Character_Manager
         private bool highlightingXml;
         private bool suppressSuggestionPopup;
         private bool suggestionValueNeedsQuotes;
+        private readonly Timer suggestionTimer = new Timer { Interval = 120 };
+        private int suggestionCaret = -1;
         private int suggestionReplaceStart;
         private int suggestionReplaceLength;
         private int loadedEntryIndex = -1;
@@ -87,6 +89,30 @@ namespace NSUNS4_Character_Manager
 
         [DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        [DllImport("user32.dll", EntryPoint = "SendMessageW")]
+        private static extern IntPtr SendScrollMessage(IntPtr handle, int message, IntPtr wParam, ref Point point);
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct CharacterRange { public int Start; public int End; }
+
+        [StructLayout(LayoutKind.Sequential)]
+        private struct TextRange { public CharacterRange Range; public IntPtr Text; }
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, EntryPoint = "SendMessageW")]
+        private static extern IntPtr SendTextRange(IntPtr handle, int message, IntPtr wParam, ref TextRange range);
+
+        private string ReadEditorRange(int start, int end)
+        {
+            IntPtr buffer = Marshal.AllocHGlobal((end - start + 1) * 2);
+            try
+            {
+                TextRange range = new TextRange { Range = new CharacterRange { Start = start, End = end }, Text = buffer };
+                int length = SendTextRange(xmlTextBox.Handle, 0x044B, IntPtr.Zero, ref range).ToInt32(); // EM_GETTEXTRANGE
+                return Marshal.PtrToStringUni(buffer, length);
+            }
+            finally { Marshal.FreeHGlobal(buffer); }
+        }
 
         private sealed class XmlBinaryChunkEntry
         {
@@ -117,6 +143,27 @@ namespace NSUNS4_Character_Manager
         public Tool_XmlBinaryEditor()
         {
             InitializeComponent();
+            suggestionTimer.Tick += delegate { suggestionTimer.Stop(); UpdateSuggestionPopup(); };
+            Disposed += delegate { suggestionTimer.Dispose(); };
+            xmlTextBox.SelectionChanged += delegate
+            {
+                if (!highlightingXml && !loadingEditor && !suppressSuggestionPopup)
+                {
+                    bool pending = suggestionTimer.Enabled;
+                    HideSuggestionPopup();
+                    if (pending) suggestionTimer.Start();
+                }
+            };
+            xmlTextBox.VScroll += dismissSuggestionPopup_Event;
+            xmlTextBox.HScroll += dismissSuggestionPopup_Event;
+            xmlTextBox.Leave += delegate
+            {
+                suggestionTimer.Stop();
+                if (IsHandleCreated && !Disposing)
+                    BeginInvoke((Action)(() => { if (!IsDisposed && !suggestionListBox.Focused) HideSuggestionPopup(); }));
+            };
+            Deactivate += dismissSuggestionPopup_Event;
+            Resize += dismissSuggestionPopup_Event;
             chunkNameTextBox.TextChanged += editorField_TextChanged;
             chunkPathTextBox.TextChanged += editorField_TextChanged;
             chunkNameTextBox.Enter += dismissSuggestionPopup_Event;
@@ -312,6 +359,8 @@ namespace NSUNS4_Character_Manager
 
                 chunkNameTextBox.Text = entry.ChunkName ?? "";
                 chunkPathTextBox.Text = entry.ChunkPath ?? "";
+                xmlTextBox.Clear();
+                xmlTextBox.SelectionColor = Color.Black;
                 xmlTextBox.Text = entry.XmlText ?? "";
                 loadedEntryIndex = chunkListBox.SelectedIndex;
                 editorDirty = false;
@@ -324,6 +373,8 @@ namespace NSUNS4_Character_Manager
             }
 
             HighlightXmlSyntax();
+            xmlTextBox.ClearUndo();
+            xmlTextBox.Modified = false;
         }
 
         private bool ApplyEditorToSelectedEntry()
@@ -360,8 +411,13 @@ namespace NSUNS4_Character_Manager
             entry.ChunkName = chunkName;
             entry.ChunkPath = chunkPath;
             entry.XmlText = xmlText;
-            if (loadedEntryIndex < chunkListBox.Items.Count)
-                chunkListBox.Items[loadedEntryIndex] = BuildChunkLabel(entry);
+            loadingEditor = true;
+            try
+            {
+                if (loadedEntryIndex < chunkListBox.Items.Count)
+                    chunkListBox.Items[loadedEntryIndex] = BuildChunkLabel(entry);
+            }
+            finally { loadingEditor = false; }
             editorDirty = false;
             if (changed)
                 fileDirty = true;
@@ -569,11 +625,8 @@ namespace NSUNS4_Character_Manager
                 return false;
             }
 
-            if (editorDirty)
-            {
-                MessageBox.Show("The selected entry has unsaved changes. Click the entry Save button before saving the XFBIN.");
+            if (editorDirty && !ApplyEditorToSelectedEntry())
                 return false;
-            }
 
             string errorMessage;
             if (!ValidateEntries(out errorMessage))
@@ -652,10 +705,7 @@ namespace NSUNS4_Character_Manager
             if (!fileState.FileOpen)
                 return true;
 
-            if (!ConfirmDiscardEditorChanges(true))
-                return false;
-
-            if (!fileDirty)
+            if (!fileDirty && !editorDirty)
                 return true;
 
             DialogResult result = MessageBox.Show(
@@ -972,6 +1022,8 @@ namespace NSUNS4_Character_Manager
 
             HideSuggestionPopup();
             int requestedIndex = chunkListBox.SelectedIndex;
+            if (requestedIndex == loadedEntryIndex)
+                return;
             if (requestedIndex != loadedEntryIndex && !ConfirmDiscardEditorChanges(false))
             {
                 loadingEditor = true;
@@ -1032,12 +1084,33 @@ namespace NSUNS4_Character_Manager
             if (!loadingEditor)
                 editorDirty = true;
 
-            if (!loadingEditor && !suppressSuggestionPopup)
-                UpdateSuggestionPopup();
+            HideSuggestionPopup();
+            if (!loadingEditor && !suppressSuggestionPopup && xmlTextBox.Focused)
+                suggestionTimer.Start();
         }
 
         private void xmlTextBox_KeyDown(object sender, KeyEventArgs e)
         {
+            if (e.KeyCode == Keys.Escape)
+            {
+                HideSuggestionPopup();
+                e.SuppressKeyPress = true;
+                return;
+            }
+            if (e.Control && e.KeyCode == Keys.S)
+            {
+                HideSuggestionPopup();
+                SaveFile(e.Shift);
+                e.SuppressKeyPress = true;
+                return;
+            }
+            if (e.Control && e.KeyCode == Keys.Space)
+            {
+                suggestionTimer.Stop();
+                UpdateSuggestionPopup();
+                e.SuppressKeyPress = true;
+                return;
+            }
             if (!suggestionListBox.Visible)
                 return;
 
@@ -1058,11 +1131,6 @@ namespace NSUNS4_Character_Manager
                 InsertSelectedSuggestion();
                 e.SuppressKeyPress = true;
             }
-            else if (e.KeyCode == Keys.Escape)
-            {
-                HideSuggestionPopup();
-                e.SuppressKeyPress = true;
-            }
         }
 
         private void xmlTextBox_KeyUp(object sender, KeyEventArgs e)
@@ -1076,8 +1144,7 @@ namespace NSUNS4_Character_Manager
             if (!movedCaret)
                 return;
 
-            if (!loadingEditor && !suppressSuggestionPopup)
-                UpdateSuggestionPopup();
+            HideSuggestionPopup();
         }
 
         private void suggestionListBox_DoubleClick(object sender, EventArgs e)
@@ -1087,8 +1154,16 @@ namespace NSUNS4_Character_Manager
 
         private void UpdateSuggestionPopup()
         {
-            string text = xmlTextBox.Text ?? "";
-            int caret = xmlTextBox.SelectionStart;
+            if (loadingEditor || suppressSuggestionPopup || !xmlTextBox.Focused || xmlTextBox.SelectionLength != 0)
+            {
+                HideSuggestionPopup();
+                return;
+            }
+            // Read only the surrounding context from RichEdit, not a copy of the document.
+            int documentCaret = xmlTextBox.SelectionStart;
+            int contextStart = Math.Max(0, documentCaret - 2048);
+            string text = ReadEditorRange(contextStart, Math.Min(xmlTextBox.TextLength, documentCaret + 256));
+            int caret = documentCaret - contextStart;
             if (caret < 0 || caret > text.Length)
             {
                 HideSuggestionPopup();
@@ -1098,12 +1173,6 @@ namespace NSUNS4_Character_Manager
             string prefix;
             IEnumerable<string> sourceSuggestions = GetSuggestionSource(text, caret, out prefix);
             if (sourceSuggestions == null)
-            {
-                HideSuggestionPopup();
-                return;
-            }
-
-            if (prefix.Length < 2 && !IsInsideQuotedSuggestionValue(text, caret) && !suggestionValueNeedsQuotes)
             {
                 HideSuggestionPopup();
                 return;
@@ -1119,6 +1188,8 @@ namespace NSUNS4_Character_Manager
                 HideSuggestionPopup();
                 return;
             }
+            suggestionReplaceStart += contextStart;
+            suggestionCaret = documentCaret;
 
             suggestionListBox.BeginUpdate();
             suggestionListBox.Items.Clear();
@@ -1128,7 +1199,7 @@ namespace NSUNS4_Character_Manager
             suggestionListBox.Height = Math.Min(160, 4 + (matches.Count * suggestionListBox.ItemHeight));
             suggestionListBox.EndUpdate();
 
-            System.Drawing.Point caretPoint = xmlTextBox.GetPositionFromCharIndex(caret);
+            System.Drawing.Point caretPoint = xmlTextBox.GetPositionFromCharIndex(documentCaret);
             int x = xmlTextBox.Left + caretPoint.X;
             int y = xmlTextBox.Top + caretPoint.Y + (int)Math.Ceiling(xmlTextBox.Font.GetHeight()) + 4;
             x = Math.Max(0, Math.Min(x, editorPanel.ClientSize.Width - suggestionListBox.Width - 4));
@@ -1140,57 +1211,39 @@ namespace NSUNS4_Character_Manager
 
         private IEnumerable<string> GetSuggestionSource(string text, int caret, out string prefix)
         {
-            int start = caret;
-            while (start > 0 && IsSuggestionCharacter(text[start - 1]))
-                start--;
-
-            prefix = text.Substring(start, caret - start);
-            suggestionReplaceStart = start;
-            suggestionReplaceLength = caret - start;
+            prefix = "";
             suggestionValueNeedsQuotes = false;
-
-            string beforeCaret = text.Substring(0, caret);
-            Match commandMatch = Regex.Match(beforeCaret, "command\\s*=\\s*(\"?)([A-Z0-9_]*)$", RegexOptions.IgnoreCase);
-            if (commandMatch.Success)
+            // Parse the attribute immediately before the caret, with exact name matching.
+            // This also works while the opening tag is outside our bounded context.
+            int start = caret;
+            while (start > 0 && IsSuggestionCharacter(text[start - 1])) start--;
+            int valueStart = start;
+            char quote = start > 0 && (text[start - 1] == '\"' || text[start - 1] == '\'')
+                ? text[--start] : '\0';
+            while (start > 0 && char.IsWhiteSpace(text[start - 1])) start--;
+            if (start == 0 || text[--start] != '=') return null;
+            while (start > 0 && char.IsWhiteSpace(text[start - 1])) start--;
+            int nameEnd = start;
+            while (start > 0 && (IsSuggestionCharacter(text[start - 1]) || text[start - 1] == ':' || text[start - 1] == '-' || text[start - 1] == '.')) start--;
+            string name = text.Substring(start, nameEnd - start);
+            IEnumerable<string> source;
+            switch (name)
             {
-                prefix = commandMatch.Groups[2].Value;
-                suggestionReplaceStart = caret - prefix.Length;
-                suggestionReplaceLength = prefix.Length;
-                suggestionValueNeedsQuotes = commandMatch.Groups[1].Value.Length == 0;
-                return CommandSuggestions;
+                case "command": source = CommandSuggestions; break;
+                case "priorityCategory": source = PriorityCategorySuggestions; break;
+                case "skillAttributeType": source = SkillAttributeTypeSuggestions; break;
+                case "type": source = TypeSuggestions; break;
+                default: return null;
             }
-
-            Match priorityCategoryMatch = Regex.Match(beforeCaret, "priorityCategory\\s*=\\s*(\"?)([A-Z0-9_]*)$", RegexOptions.IgnoreCase);
-            if (priorityCategoryMatch.Success)
-            {
-                prefix = priorityCategoryMatch.Groups[2].Value;
-                suggestionReplaceStart = caret - prefix.Length;
-                suggestionReplaceLength = prefix.Length;
-                suggestionValueNeedsQuotes = priorityCategoryMatch.Groups[1].Value.Length == 0;
-                return PriorityCategorySuggestions;
-            }
-
-            Match skillAttributeTypeMatch = Regex.Match(beforeCaret, "skillAttributeType\\s*=\\s*(\"?)([A-Z0-9_]*)$", RegexOptions.IgnoreCase);
-            if (skillAttributeTypeMatch.Success)
-            {
-                prefix = skillAttributeTypeMatch.Groups[2].Value;
-                suggestionReplaceStart = caret - prefix.Length;
-                suggestionReplaceLength = prefix.Length;
-                suggestionValueNeedsQuotes = skillAttributeTypeMatch.Groups[1].Value.Length == 0;
-                return SkillAttributeTypeSuggestions;
-            }
-
-            Match typeMatch = Regex.Match(beforeCaret, "type\\s*=\\s*(\"?)([A-Z0-9_]*)$", RegexOptions.IgnoreCase);
-            if (typeMatch.Success)
-            {
-                prefix = typeMatch.Groups[2].Value;
-                suggestionReplaceStart = caret - prefix.Length;
-                suggestionReplaceLength = prefix.Length;
-                suggestionValueNeedsQuotes = typeMatch.Groups[1].Value.Length == 0;
-                return TypeSuggestions;
-            }
-
-            return null;
+            int end = caret;
+            while (end < text.Length && IsSuggestionCharacter(text[end])) end++;
+            // Do not partially replace tokens longer than the context window.
+            if (end == text.Length && end - caret >= 256) return null;
+            prefix = text.Substring(valueStart, caret - valueStart);
+            suggestionReplaceStart = valueStart;
+            suggestionReplaceLength = end - valueStart;
+            suggestionValueNeedsQuotes = quote == '\0';
+            return source;
         }
 
         private static bool IsSuggestionCharacter(char value)
@@ -1198,36 +1251,26 @@ namespace NSUNS4_Character_Manager
             return char.IsLetterOrDigit(value) || value == '_';
         }
 
-        private static bool IsInsideQuotedSuggestionValue(string text, int caret)
-        {
-            int previousLessThan = text.LastIndexOf('<', Math.Max(0, caret - 1));
-            int previousGreaterThan = text.LastIndexOf('>', Math.Max(0, caret - 1));
-            if (previousLessThan < 0 || previousGreaterThan > previousLessThan)
-                return false;
-
-            int quoteCount = 0;
-            for (int i = previousLessThan; i < caret; i++)
-            {
-                if (text[i] == '"')
-                    quoteCount++;
-            }
-
-            return (quoteCount % 2) == 1;
-        }
-
         private void InsertSelectedSuggestion()
         {
             if (!suggestionListBox.Visible || suggestionListBox.SelectedItem == null)
                 return;
+            if (xmlTextBox.SelectionStart != suggestionCaret || xmlTextBox.SelectionLength != 0)
+            {
+                HideSuggestionPopup();
+                return;
+            }
 
             string value = suggestionListBox.SelectedItem.ToString();
             string insertedValue = suggestionValueNeedsQuotes ? "\"" + value + "\"" : value;
             suppressSuggestionPopup = true;
+            int replaceStart = suggestionReplaceStart;
+            int replaceLength = suggestionReplaceLength;
             try
             {
-                xmlTextBox.Select(suggestionReplaceStart, suggestionReplaceLength);
+                xmlTextBox.Select(replaceStart, replaceLength);
                 xmlTextBox.SelectedText = insertedValue;
-                xmlTextBox.SelectionStart = suggestionReplaceStart + insertedValue.Length;
+                xmlTextBox.SelectionStart = replaceStart + insertedValue.Length;
             }
             finally
             {
@@ -1239,6 +1282,8 @@ namespace NSUNS4_Character_Manager
 
         private void HideSuggestionPopup()
         {
+            suggestionTimer.Stop();
+            suggestionCaret = -1;
             suggestionListBox.Visible = false;
             suggestionListBox.Items.Clear();
             suggestionValueNeedsQuotes = false;
@@ -1249,12 +1294,19 @@ namespace NSUNS4_Character_Manager
         private void HighlightXmlSyntax()
         {
             string text = xmlTextBox.Text ?? "";
-            if (text.Length == 0 || text.Length > 500000)
+            // Native formatting is expensive per token. Large chunks stay plain text.
+            if (text.Length == 0 || text.Length > 64000)
+                return;
+
+            MatchCollection tokens = Regex.Matches(text, "<!--[\\s\\S]*?-->|<!\\[CDATA\\[[\\s\\S]*?\\]\\]>|<(?:\"[^\"]*\"|'[^']*'|[^'\">])+>");
+            if (tokens.Count > 1000)
                 return;
 
             highlightingXml = true;
             int selectionStart = xmlTextBox.SelectionStart;
             int selectionLength = xmlTextBox.SelectionLength;
+            Point scrollPosition = new Point();
+            SendScrollMessage(xmlTextBox.Handle, 0x04DD, IntPtr.Zero, ref scrollPosition); // EM_GETSCROLLPOS
 
             SendMessage(xmlTextBox.Handle, WmSetRedraw, IntPtr.Zero, IntPtr.Zero);
             try
@@ -1262,7 +1314,7 @@ namespace NSUNS4_Character_Manager
                 xmlTextBox.SelectAll();
                 xmlTextBox.SelectionColor = Color.Black;
 
-                foreach (Match match in Regex.Matches(text, "<!--[\\s\\S]*?-->|<!\\[CDATA\\[[\\s\\S]*?\\]\\]>|<[^>]+>"))
+                foreach (Match match in tokens)
                 {
                     string token = match.Value;
                     if (token.StartsWith("<!--", StringComparison.Ordinal) ||
@@ -1283,6 +1335,7 @@ namespace NSUNS4_Character_Manager
                 int safeStart = Math.Min(selectionStart, xmlTextBox.TextLength);
                 int safeLength = Math.Min(selectionLength, xmlTextBox.TextLength - safeStart);
                 xmlTextBox.Select(safeStart, safeLength);
+                SendScrollMessage(xmlTextBox.Handle, 0x04DE, IntPtr.Zero, ref scrollPosition); // EM_SETSCROLLPOS
                 SendMessage(xmlTextBox.Handle, WmSetRedraw, new IntPtr(1), IntPtr.Zero);
                 xmlTextBox.Invalidate();
                 highlightingXml = false;
@@ -1292,10 +1345,6 @@ namespace NSUNS4_Character_Manager
         private void ApplyTagHighlight(int tagStart, string tagText)
         {
             ApplyXmlSyntaxColor(tagStart, tagText.Length, Color.FromArgb(0, 0, 180));
-
-            Match tagNameMatch = Regex.Match(tagText, "^<\\s*[!?/]?\\s*([A-Za-z_][A-Za-z0-9_.:-]*)");
-            if (tagNameMatch.Success)
-                ApplyXmlSyntaxColor(tagStart + tagNameMatch.Groups[1].Index, tagNameMatch.Groups[1].Length, Color.FromArgb(0, 0, 180));
 
             foreach (Match attributeMatch in Regex.Matches(tagText, "([A-Za-z_][A-Za-z0-9_.:-]*)(\\s*=\\s*)(\"[^\"]*\"|'[^']*')"))
             {
