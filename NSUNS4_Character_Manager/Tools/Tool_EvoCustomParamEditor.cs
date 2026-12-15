@@ -17,10 +17,11 @@ namespace NSUNS4_Character_Manager.Tools
         private bool dirty;
         private EvoCustomParamEntry currentEntry;
         private uint draftCostumeFlags;
+        private uint draftCostumeFlags2;
         private string nameFilter = string.Empty;
         private bool HasPendingEntryChanges
         {
-            get { return currentEntry != null && (characterCodeTextBox.Text != currentEntry.CharacterCode || draftCostumeFlags != currentEntry.CostumeFlags); }
+            get { return currentEntry != null && (characterCodeTextBox.Text != currentEntry.CharacterCode || draftCostumeFlags != currentEntry.CostumeFlags || draftCostumeFlags2 != currentEntry.CostumeFlags2); }
         }
 
         public Tool_EvoCustomParamEditor()
@@ -197,8 +198,11 @@ namespace NSUNS4_Character_Manager.Tools
             currentEntry = entryListBox.SelectedItem as EvoCustomParamEntry;
             characterCodeTextBox.Text = currentEntry == null ? "" : currentEntry.CharacterCode;
             draftCostumeFlags = currentEntry == null ? 0 : currentEntry.CostumeFlags;
+            draftCostumeFlags2 = currentEntry == null ? 0 : currentEntry.CostumeFlags2;
             for (int i = 0; i < costumeFlagsCheckedListBox.Items.Count; i++)
                 costumeFlagsCheckedListBox.SetItemChecked(i, (draftCostumeFlags & (1u << i)) != 0);
+            for (int i = 0; i < costumeFlagsCheckedListBox.Items.Count; i++)
+                costumeFlags2CheckedListBox.SetItemChecked(i, (draftCostumeFlags2 & (1u << i)) != 0);
             updating = false;
             UpdateStatus();
         }
@@ -216,6 +220,15 @@ namespace NSUNS4_Character_Manager.Tools
             UpdateStatus();
         }
 
+        private void costumeFlags2CheckedListBox_ItemCheck(object sender, ItemCheckEventArgs e)
+        {
+            if (updating || currentEntry == null) return;
+            uint bit = 1u << e.Index;
+            draftCostumeFlags2 = e.NewValue == CheckState.Checked ? draftCostumeFlags2 | bit : draftCostumeFlags2 & ~bit;
+            UpdateStatus();
+        }
+
+
         private void SaveEntryButton_Click(object sender, EventArgs e) { RunAction(SaveEntry); }
 
         private void SaveEntry()
@@ -225,6 +238,7 @@ namespace NSUNS4_Character_Manager.Tools
             var savedEntry = currentEntry.Clone();
             savedEntry.CharacterCode = characterCodeTextBox.Text;
             savedEntry.CostumeFlags = draftCostumeFlags;
+            savedEntry.CostumeFlags2 = draftCostumeFlags2;
             int index = entries.IndexOf(currentEntry);
             entries[index] = savedEntry;
             dirty = true;
@@ -259,7 +273,7 @@ namespace NSUNS4_Character_Manager.Tools
             Text = "Evo Custom Param" + (dirty ? " *" : "") + (HasPendingEntryChanges ? " (entry edits pending)" : "") +
                 (filePath == null ? "" : " - " + System.IO.Path.GetFileName(filePath));
             saveMenuItem.Enabled = saveAsMenuItem.Enabled = addEntryButton.Enabled = filePath != null;
-            characterCodeTextBox.Enabled = costumeFlagsCheckedListBox.Enabled = copyEntryButton.Enabled = duplicateEntryButton.Enabled = deleteEntryButton.Enabled = currentEntry != null;
+            characterCodeTextBox.Enabled = costumeFlagsCheckedListBox.Enabled = costumeFlags2CheckedListBox.Enabled = copyEntryButton.Enabled = duplicateEntryButton.Enabled = deleteEntryButton.Enabled = currentEntry != null;
             saveEntryButton.Enabled = HasPendingEntryChanges;
             searchTextBox.Enabled = filePath != null && !HasPendingEntryChanges;
             sortByNameButton.Enabled = filePath != null && entries.Count > 1 && !HasPendingEntryChanges;
@@ -297,6 +311,8 @@ namespace NSUNS4_Character_Manager.Tools
                 Buffer.BlockCopy(entries[i].GetBytes(), 0, data, 4 + i * EvoCustomParamEntry.Size, EvoCustomParamEntry.Size);
             return data;
         }
+
+
     }
 
     // evocustompatam.bt: BE byte count, followed by 0x200-byte LE entries.
@@ -335,6 +351,17 @@ namespace NSUNS4_Character_Manager.Tools
                 for (int i = 0; i < 4; i++) bytes[8 + i] = (byte)(value >> (8 * i));
             }
         }
+
+        public uint CostumeFlags2
+        {
+            get { return (uint)(bytes[12] | bytes[13] << 8 | bytes[14] << 16 | bytes[15] << 24); }
+            set
+            {
+                for (int i = 0; i < 4; i++) bytes[12 + i] = (byte)(value >> (8 * i));
+            }
+        }
+
+
 
         public EvoCustomParamEntry Clone() { return new EvoCustomParamEntry(bytes); }
         internal byte[] GetBytes() { return (byte[])bytes.Clone(); }

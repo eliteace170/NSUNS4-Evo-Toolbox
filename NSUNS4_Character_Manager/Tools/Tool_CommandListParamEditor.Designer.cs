@@ -76,6 +76,7 @@ namespace NSUNS4_Character_Manager
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -94,6 +95,9 @@ namespace NSUNS4_Character_Manager
             this.searchTextBox = new System.Windows.Forms.TextBox();
             this.entriesGroupBox = new System.Windows.Forms.GroupBox();
             this.entryListBox = new System.Windows.Forms.ListBox();
+            this.contextMenuStrip1 = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.toolStripMenuItemCopy = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolStripMenuPaste = new System.Windows.Forms.ToolStripMenuItem();
             this.addEntryButton = new System.Windows.Forms.Button();
             this.duplicateEntryButton = new System.Windows.Forms.Button();
             this.deleteEntryButton = new System.Windows.Forms.Button();
@@ -145,6 +149,7 @@ namespace NSUNS4_Character_Manager
             this.mainSplitContainer.Panel2.SuspendLayout();
             this.mainSplitContainer.SuspendLayout();
             this.entriesGroupBox.SuspendLayout();
+            this.contextMenuStrip1.SuspendLayout();
             this.entryEditorPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.commandListIndexNumericUpDown)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.costumeIndexNumericUpDown)).BeginInit();
@@ -153,6 +158,7 @@ namespace NSUNS4_Character_Manager
             // 
             // menuStrip1
             // 
+            this.menuStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.fileToolStripMenuItem,
             this.referencesToolStripMenuItem,
@@ -161,7 +167,7 @@ namespace NSUNS4_Character_Manager
             this.sortToolStripButton});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(1303, 26);
+            this.menuStrip1.Size = new System.Drawing.Size(1305, 31);
             this.menuStrip1.TabIndex = 0;
             // 
             // fileToolStripMenuItem
@@ -173,14 +179,14 @@ namespace NSUNS4_Character_Manager
             this.fileToolStripSeparator,
             this.closeToolStripMenuItem});
             this.fileToolStripMenuItem.Name = "fileToolStripMenuItem";
-            this.fileToolStripMenuItem.Size = new System.Drawing.Size(37, 22);
+            this.fileToolStripMenuItem.Size = new System.Drawing.Size(46, 27);
             this.fileToolStripMenuItem.Text = "File";
             // 
             // openToolStripMenuItem
             // 
             this.openToolStripMenuItem.Name = "openToolStripMenuItem";
             this.openToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O)));
-            this.openToolStripMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.openToolStripMenuItem.Size = new System.Drawing.Size(242, 26);
             this.openToolStripMenuItem.Text = "Open...";
             this.openToolStripMenuItem.Click += new System.EventHandler(this.openToolStripMenuItem_Click);
             // 
@@ -188,7 +194,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.saveToolStripMenuItem.Name = "saveToolStripMenuItem";
             this.saveToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S)));
-            this.saveToolStripMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.saveToolStripMenuItem.Size = new System.Drawing.Size(242, 26);
             this.saveToolStripMenuItem.Text = "Save";
             this.saveToolStripMenuItem.Click += new System.EventHandler(this.saveToolStripMenuItem_Click);
             // 
@@ -197,19 +203,19 @@ namespace NSUNS4_Character_Manager
             this.saveAsToolStripMenuItem.Name = "saveAsToolStripMenuItem";
             this.saveAsToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
             | System.Windows.Forms.Keys.S)));
-            this.saveAsToolStripMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.saveAsToolStripMenuItem.Size = new System.Drawing.Size(242, 26);
             this.saveAsToolStripMenuItem.Text = "Save As...";
             this.saveAsToolStripMenuItem.Click += new System.EventHandler(this.saveAsToolStripMenuItem_Click);
             // 
             // fileToolStripSeparator
             // 
             this.fileToolStripSeparator.Name = "fileToolStripSeparator";
-            this.fileToolStripSeparator.Size = new System.Drawing.Size(192, 6);
+            this.fileToolStripSeparator.Size = new System.Drawing.Size(239, 6);
             // 
             // closeToolStripMenuItem
             // 
             this.closeToolStripMenuItem.Name = "closeToolStripMenuItem";
-            this.closeToolStripMenuItem.Size = new System.Drawing.Size(195, 22);
+            this.closeToolStripMenuItem.Size = new System.Drawing.Size(242, 26);
             this.closeToolStripMenuItem.Text = "Close";
             this.closeToolStripMenuItem.Click += new System.EventHandler(this.closeToolStripMenuItem_Click);
             // 
@@ -219,34 +225,34 @@ namespace NSUNS4_Character_Manager
             this.loadCharacodeToolStripMenuItem,
             this.loadMessageInfoToolStripMenuItem});
             this.referencesToolStripMenuItem.Name = "referencesToolStripMenuItem";
-            this.referencesToolStripMenuItem.Size = new System.Drawing.Size(76, 22);
+            this.referencesToolStripMenuItem.Size = new System.Drawing.Size(95, 27);
             this.referencesToolStripMenuItem.Text = "References";
             // 
             // loadCharacodeToolStripMenuItem
             // 
             this.loadCharacodeToolStripMenuItem.Name = "loadCharacodeToolStripMenuItem";
-            this.loadCharacodeToolStripMenuItem.Size = new System.Drawing.Size(179, 22);
+            this.loadCharacodeToolStripMenuItem.Size = new System.Drawing.Size(222, 26);
             this.loadCharacodeToolStripMenuItem.Text = "Load characode...";
             this.loadCharacodeToolStripMenuItem.Click += new System.EventHandler(this.loadCharacodeToolStripMenuItem_Click);
             // 
             // loadMessageInfoToolStripMenuItem
             // 
             this.loadMessageInfoToolStripMenuItem.Name = "loadMessageInfoToolStripMenuItem";
-            this.loadMessageInfoToolStripMenuItem.Size = new System.Drawing.Size(179, 22);
+            this.loadMessageInfoToolStripMenuItem.Size = new System.Drawing.Size(222, 26);
             this.loadMessageInfoToolStripMenuItem.Text = "Load messageInfo...";
             this.loadMessageInfoToolStripMenuItem.Click += new System.EventHandler(this.loadMessageInfoToolStripMenuItem_Click);
             // 
             // cloneToolStripMenuItem
             // 
             this.cloneToolStripMenuItem.Name = "cloneToolStripMenuItem";
-            this.cloneToolStripMenuItem.Size = new System.Drawing.Size(50, 22);
+            this.cloneToolStripMenuItem.Size = new System.Drawing.Size(61, 27);
             this.cloneToolStripMenuItem.Text = "Clone";
             this.cloneToolStripMenuItem.Click += new System.EventHandler(this.cloneToolStripMenuItem_Click);
             // 
             // costumesToolStripMenuItem
             // 
             this.costumesToolStripMenuItem.Name = "costumesToolStripMenuItem";
-            this.costumesToolStripMenuItem.Size = new System.Drawing.Size(72, 22);
+            this.costumesToolStripMenuItem.Size = new System.Drawing.Size(87, 27);
             this.costumesToolStripMenuItem.Text = "Costumes";
             this.costumesToolStripMenuItem.Click += new System.EventHandler(this.costumesToolStripMenuItem_Click);
             // 
@@ -255,16 +261,18 @@ namespace NSUNS4_Character_Manager
             this.sortToolStripButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
             this.sortToolStripButton.Enabled = false;
             this.sortToolStripButton.Name = "sortToolStripButton";
-            this.sortToolStripButton.Size = new System.Drawing.Size(32, 19);
+            this.sortToolStripButton.Size = new System.Drawing.Size(40, 24);
             this.sortToolStripButton.Text = "Sort";
             this.sortToolStripButton.ToolTipText = "Disabled because command entries must remain in their required order.";
             // 
             // mainSplitContainer
             // 
-            this.mainSplitContainer.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.mainSplitContainer.FixedPanel = System.Windows.Forms.FixedPanel.Panel1;
+            this.mainSplitContainer.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.mainSplitContainer.FixedPanel = System.Windows.Forms.FixedPanel.Panel2;
             this.mainSplitContainer.IsSplitterFixed = true;
-            this.mainSplitContainer.Location = new System.Drawing.Point(0, 26);
+            this.mainSplitContainer.Location = new System.Drawing.Point(0, 31);
             this.mainSplitContainer.Name = "mainSplitContainer";
             // 
             // mainSplitContainer.Panel1
@@ -276,16 +284,16 @@ namespace NSUNS4_Character_Manager
             // mainSplitContainer.Panel2
             // 
             this.mainSplitContainer.Panel2.Controls.Add(this.entryEditorPanel);
-            this.mainSplitContainer.Size = new System.Drawing.Size(1303, 587);
+            this.mainSplitContainer.Size = new System.Drawing.Size(1303, 578);
             this.mainSplitContainer.SplitterDistance = 602;
             this.mainSplitContainer.TabIndex = 2;
             // 
             // searchButton
             // 
-            this.searchButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.searchButton.Location = new System.Drawing.Point(495, 549);
+            this.searchButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.searchButton.Location = new System.Drawing.Point(494, 543);
             this.searchButton.Name = "searchButton";
-            this.searchButton.Size = new System.Drawing.Size(94, 23);
+            this.searchButton.Size = new System.Drawing.Size(94, 25);
             this.searchButton.TabIndex = 1;
             this.searchButton.Text = "Search";
             this.searchButton.UseVisualStyleBackColor = true;
@@ -293,11 +301,10 @@ namespace NSUNS4_Character_Manager
             // 
             // searchTextBox
             // 
-            this.searchTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.searchTextBox.Location = new System.Drawing.Point(13, 549);
+            this.searchTextBox.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.searchTextBox.Location = new System.Drawing.Point(12, 544);
             this.searchTextBox.Name = "searchTextBox";
-            this.searchTextBox.Size = new System.Drawing.Size(476, 23);
+            this.searchTextBox.Size = new System.Drawing.Size(476, 27);
             this.searchTextBox.TabIndex = 0;
             // 
             // entriesGroupBox
@@ -312,7 +319,7 @@ namespace NSUNS4_Character_Manager
             this.entriesGroupBox.Controls.Add(this.saveEntryButton);
             this.entriesGroupBox.Location = new System.Drawing.Point(3, 3);
             this.entriesGroupBox.Name = "entriesGroupBox";
-            this.entriesGroupBox.Size = new System.Drawing.Size(596, 544);
+            this.entriesGroupBox.Size = new System.Drawing.Size(596, 535);
             this.entriesGroupBox.TabIndex = 0;
             this.entriesGroupBox.TabStop = false;
             // 
@@ -321,21 +328,48 @@ namespace NSUNS4_Character_Manager
             this.entryListBox.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
+            this.entryListBox.ContextMenuStrip = this.contextMenuStrip1;
             this.entryListBox.FormattingEnabled = true;
             this.entryListBox.IntegralHeight = false;
-            this.entryListBox.ItemHeight = 15;
+            this.entryListBox.ItemHeight = 20;
             this.entryListBox.Location = new System.Drawing.Point(10, 22);
             this.entryListBox.Name = "entryListBox";
-            this.entryListBox.Size = new System.Drawing.Size(576, 477);
+            this.entryListBox.Size = new System.Drawing.Size(576, 468);
             this.entryListBox.TabIndex = 1;
             this.entryListBox.SelectedIndexChanged += new System.EventHandler(this.entryListBox_SelectedIndexChanged);
+            this.entryListBox.MouseDown += new System.Windows.Forms.MouseEventHandler(this.entryListBox_MouseDown);
+            // 
+            // contextMenuStrip1
+            // 
+            this.contextMenuStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
+            this.contextMenuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.toolStripMenuItemCopy,
+            this.toolStripMenuPaste});
+            this.contextMenuStrip1.Name = "contextMenuStrip1";
+            this.contextMenuStrip1.Size = new System.Drawing.Size(186, 52);
+            this.contextMenuStrip1.Opening += new System.ComponentModel.CancelEventHandler(this.contextMenuStrip1_Opening);
+            // 
+            // toolStripMenuItemCopy
+            // 
+            this.toolStripMenuItemCopy.Name = "toolStripMenuItemCopy";
+            this.toolStripMenuItemCopy.Size = new System.Drawing.Size(185, 24);
+            this.toolStripMenuItemCopy.Text = "Copy Entry Data";
+            this.toolStripMenuItemCopy.Click += new System.EventHandler(this.toolStripMenuItemCopy_Click);
+            // 
+            // toolStripMenuPaste
+            // 
+            this.toolStripMenuPaste.Enabled = false;
+            this.toolStripMenuPaste.Name = "toolStripMenuPaste";
+            this.toolStripMenuPaste.Size = new System.Drawing.Size(185, 24);
+            this.toolStripMenuPaste.Text = "Paste Entry Data";
+            this.toolStripMenuPaste.Click += new System.EventHandler(this.toolStripMenuPaste_Click);
             // 
             // addEntryButton
             // 
             this.addEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.addEntryButton.Location = new System.Drawing.Point(10, 505);
+            this.addEntryButton.Location = new System.Drawing.Point(10, 496);
             this.addEntryButton.Name = "addEntryButton";
-            this.addEntryButton.Size = new System.Drawing.Size(92, 30);
+            this.addEntryButton.Size = new System.Drawing.Size(95, 30);
             this.addEntryButton.TabIndex = 1;
             this.addEntryButton.Text = "Add";
             this.addEntryButton.UseVisualStyleBackColor = true;
@@ -343,10 +377,10 @@ namespace NSUNS4_Character_Manager
             // 
             // duplicateEntryButton
             // 
-            this.duplicateEntryButton.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-            this.duplicateEntryButton.Location = new System.Drawing.Point(111, 505);
+            this.duplicateEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.duplicateEntryButton.Location = new System.Drawing.Point(111, 496);
             this.duplicateEntryButton.Name = "duplicateEntryButton";
-            this.duplicateEntryButton.Size = new System.Drawing.Size(92, 30);
+            this.duplicateEntryButton.Size = new System.Drawing.Size(95, 30);
             this.duplicateEntryButton.TabIndex = 2;
             this.duplicateEntryButton.Text = "Duplicate";
             this.duplicateEntryButton.UseVisualStyleBackColor = true;
@@ -354,10 +388,10 @@ namespace NSUNS4_Character_Manager
             // 
             // deleteEntryButton
             // 
-            this.deleteEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.deleteEntryButton.Location = new System.Drawing.Point(211, 505);
+            this.deleteEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.deleteEntryButton.Location = new System.Drawing.Point(212, 496);
             this.deleteEntryButton.Name = "deleteEntryButton";
-            this.deleteEntryButton.Size = new System.Drawing.Size(92, 30);
+            this.deleteEntryButton.Size = new System.Drawing.Size(95, 30);
             this.deleteEntryButton.TabIndex = 3;
             this.deleteEntryButton.Text = "Delete";
             this.deleteEntryButton.UseVisualStyleBackColor = true;
@@ -365,10 +399,10 @@ namespace NSUNS4_Character_Manager
             // 
             // saveEntryButton
             // 
-            this.saveEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
-            this.saveEntryButton.Location = new System.Drawing.Point(309, 505);
+            this.saveEntryButton.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.saveEntryButton.Location = new System.Drawing.Point(319, 496);
             this.saveEntryButton.Name = "saveEntryButton";
-            this.saveEntryButton.Size = new System.Drawing.Size(123, 30);
+            this.saveEntryButton.Size = new System.Drawing.Size(138, 30);
             this.saveEntryButton.TabIndex = 13;
             this.saveEntryButton.Text = "Save";
             this.saveEntryButton.UseVisualStyleBackColor = true;
@@ -419,7 +453,7 @@ namespace NSUNS4_Character_Manager
             this.entryEditorPanel.Controls.Add(this.hashHelpLabel);
             this.entryEditorPanel.Location = new System.Drawing.Point(3, 3);
             this.entryEditorPanel.Name = "entryEditorPanel";
-            this.entryEditorPanel.Size = new System.Drawing.Size(682, 572);
+            this.entryEditorPanel.Size = new System.Drawing.Size(682, 563);
             this.entryEditorPanel.TabIndex = 0;
             this.entryEditorPanel.TabStop = false;
             this.entryEditorPanel.Text = "Selected entry ";
@@ -429,7 +463,7 @@ namespace NSUNS4_Character_Manager
             this.commandLinkLabel.AutoSize = true;
             this.commandLinkLabel.Location = new System.Drawing.Point(12, 32);
             this.commandLinkLabel.Name = "commandLinkLabel";
-            this.commandLinkLabel.Size = new System.Drawing.Size(89, 15);
+            this.commandLinkLabel.Size = new System.Drawing.Size(108, 20);
             this.commandLinkLabel.TabIndex = 0;
             this.commandLinkLabel.Text = "Command Link";
             // 
@@ -437,7 +471,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.commandLinkTextBox.Location = new System.Drawing.Point(150, 29);
             this.commandLinkTextBox.Name = "commandLinkTextBox";
-            this.commandLinkTextBox.Size = new System.Drawing.Size(170, 23);
+            this.commandLinkTextBox.Size = new System.Drawing.Size(170, 27);
             this.commandLinkTextBox.TabIndex = 0;
             // 
             // commandListIndexLabel
@@ -445,7 +479,7 @@ namespace NSUNS4_Character_Manager
             this.commandListIndexLabel.AutoSize = true;
             this.commandListIndexLabel.Location = new System.Drawing.Point(12, 60);
             this.commandListIndexLabel.Name = "commandListIndexLabel";
-            this.commandListIndexLabel.Size = new System.Drawing.Size(117, 15);
+            this.commandListIndexLabel.Size = new System.Drawing.Size(100, 20);
             this.commandListIndexLabel.TabIndex = 1;
             this.commandListIndexLabel.Text = "Display Order";
             // 
@@ -453,7 +487,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.commandListIndexNumericUpDown.Location = new System.Drawing.Point(150, 58);
             this.commandListIndexNumericUpDown.Name = "commandListIndexNumericUpDown";
-            this.commandListIndexNumericUpDown.Size = new System.Drawing.Size(170, 23);
+            this.commandListIndexNumericUpDown.Size = new System.Drawing.Size(170, 27);
             this.commandListIndexNumericUpDown.TabIndex = 1;
             // 
             // characterNameLabel
@@ -461,7 +495,7 @@ namespace NSUNS4_Character_Manager
             this.characterNameLabel.AutoSize = true;
             this.characterNameLabel.Location = new System.Drawing.Point(14, 90);
             this.characterNameLabel.Name = "characterNameLabel";
-            this.characterNameLabel.Size = new System.Drawing.Size(93, 15);
+            this.characterNameLabel.Size = new System.Drawing.Size(116, 20);
             this.characterNameLabel.TabIndex = 2;
             this.characterNameLabel.Text = "Character Name";
             // 
@@ -469,7 +503,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.characterNameTextBox.Location = new System.Drawing.Point(150, 87);
             this.characterNameTextBox.Name = "characterNameTextBox";
-            this.characterNameTextBox.Size = new System.Drawing.Size(170, 23);
+            this.characterNameTextBox.Size = new System.Drawing.Size(170, 27);
             this.characterNameTextBox.TabIndex = 2;
             // 
             // characodeLabel
@@ -477,7 +511,7 @@ namespace NSUNS4_Character_Manager
             this.characodeLabel.AutoSize = true;
             this.characodeLabel.Location = new System.Drawing.Point(14, 148);
             this.characodeLabel.Name = "characodeLabel";
-            this.characodeLabel.Size = new System.Drawing.Size(64, 15);
+            this.characodeLabel.Size = new System.Drawing.Size(80, 20);
             this.characodeLabel.TabIndex = 3;
             this.characodeLabel.Text = "Characode";
             // 
@@ -485,7 +519,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.characodeTextBox.Location = new System.Drawing.Point(150, 145);
             this.characodeTextBox.Name = "characodeTextBox";
-            this.characodeTextBox.Size = new System.Drawing.Size(170, 23);
+            this.characodeTextBox.Size = new System.Drawing.Size(170, 27);
             this.characodeTextBox.TabIndex = 3;
             // 
             // costumeIndexLabel
@@ -493,7 +527,7 @@ namespace NSUNS4_Character_Manager
             this.costumeIndexLabel.AutoSize = true;
             this.costumeIndexLabel.Location = new System.Drawing.Point(14, 118);
             this.costumeIndexLabel.Name = "costumeIndexLabel";
-            this.costumeIndexLabel.Size = new System.Drawing.Size(87, 15);
+            this.costumeIndexLabel.Size = new System.Drawing.Size(107, 20);
             this.costumeIndexLabel.TabIndex = 4;
             this.costumeIndexLabel.Text = "Costume Index";
             // 
@@ -501,7 +535,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.costumeIndexNumericUpDown.Location = new System.Drawing.Point(150, 116);
             this.costumeIndexNumericUpDown.Name = "costumeIndexNumericUpDown";
-            this.costumeIndexNumericUpDown.Size = new System.Drawing.Size(170, 23);
+            this.costumeIndexNumericUpDown.Size = new System.Drawing.Size(170, 27);
             this.costumeIndexNumericUpDown.TabIndex = 4;
             // 
             // attackNameLabel
@@ -509,7 +543,7 @@ namespace NSUNS4_Character_Manager
             this.attackNameLabel.AutoSize = true;
             this.attackNameLabel.Location = new System.Drawing.Point(17, 206);
             this.attackNameLabel.Name = "attackNameLabel";
-            this.attackNameLabel.Size = new System.Drawing.Size(102, 15);
+            this.attackNameLabel.Size = new System.Drawing.Size(114, 20);
             this.attackNameLabel.TabIndex = 5;
             this.attackNameLabel.Text = "Title Hash Bytes";
             // 
@@ -519,7 +553,7 @@ namespace NSUNS4_Character_Manager
             this.attackNameHashTextBox.Location = new System.Drawing.Point(148, 203);
             this.attackNameHashTextBox.MaxLength = 8;
             this.attackNameHashTextBox.Name = "attackNameHashTextBox";
-            this.attackNameHashTextBox.Size = new System.Drawing.Size(79, 23);
+            this.attackNameHashTextBox.Size = new System.Drawing.Size(79, 27);
             this.attackNameHashTextBox.TabIndex = 5;
             // 
             // attackNameTextBox
@@ -527,7 +561,7 @@ namespace NSUNS4_Character_Manager
             this.attackNameTextBox.Location = new System.Drawing.Point(233, 203);
             this.attackNameTextBox.Name = "attackNameTextBox";
             this.attackNameTextBox.ReadOnly = true;
-            this.attackNameTextBox.Size = new System.Drawing.Size(443, 23);
+            this.attackNameTextBox.Size = new System.Drawing.Size(443, 27);
             this.attackNameTextBox.TabIndex = 6;
             // 
             // buttonPressLabel
@@ -535,7 +569,7 @@ namespace NSUNS4_Character_Manager
             this.buttonPressLabel.AutoSize = true;
             this.buttonPressLabel.Location = new System.Drawing.Point(17, 235);
             this.buttonPressLabel.Name = "buttonPressLabel";
-            this.buttonPressLabel.Size = new System.Drawing.Size(104, 15);
+            this.buttonPressLabel.Size = new System.Drawing.Size(119, 20);
             this.buttonPressLabel.TabIndex = 7;
             this.buttonPressLabel.Text = "Input Hash Bytes";
             // 
@@ -545,7 +579,7 @@ namespace NSUNS4_Character_Manager
             this.buttonPressHashTextBox.Location = new System.Drawing.Point(148, 235);
             this.buttonPressHashTextBox.MaxLength = 8;
             this.buttonPressHashTextBox.Name = "buttonPressHashTextBox";
-            this.buttonPressHashTextBox.Size = new System.Drawing.Size(79, 23);
+            this.buttonPressHashTextBox.Size = new System.Drawing.Size(79, 27);
             this.buttonPressHashTextBox.TabIndex = 7;
             // 
             // buttonPressTextBox
@@ -553,7 +587,7 @@ namespace NSUNS4_Character_Manager
             this.buttonPressTextBox.Location = new System.Drawing.Point(233, 235);
             this.buttonPressTextBox.Name = "buttonPressTextBox";
             this.buttonPressTextBox.ReadOnly = true;
-            this.buttonPressTextBox.Size = new System.Drawing.Size(443, 23);
+            this.buttonPressTextBox.Size = new System.Drawing.Size(443, 27);
             this.buttonPressTextBox.TabIndex = 8;
             // 
             // buttonFormulaLabel
@@ -561,7 +595,7 @@ namespace NSUNS4_Character_Manager
             this.buttonFormulaLabel.AutoSize = true;
             this.buttonFormulaLabel.Location = new System.Drawing.Point(17, 274);
             this.buttonFormulaLabel.Name = "buttonFormulaLabel";
-            this.buttonFormulaLabel.Size = new System.Drawing.Size(60, 15);
+            this.buttonFormulaLabel.Size = new System.Drawing.Size(75, 20);
             this.buttonFormulaLabel.TabIndex = 14;
             this.buttonFormulaLabel.Text = "Add Input";
             // 
@@ -571,7 +605,7 @@ namespace NSUNS4_Character_Manager
             this.buttonFormulaInputComboBox.FormattingEnabled = true;
             this.buttonFormulaInputComboBox.Location = new System.Drawing.Point(148, 271);
             this.buttonFormulaInputComboBox.Name = "buttonFormulaInputComboBox";
-            this.buttonFormulaInputComboBox.Size = new System.Drawing.Size(210, 23);
+            this.buttonFormulaInputComboBox.Size = new System.Drawing.Size(210, 28);
             this.buttonFormulaInputComboBox.TabIndex = 14;
             // 
             // buttonFormulaAddButton
@@ -632,7 +666,7 @@ namespace NSUNS4_Character_Manager
             this.buttonFormulaResultLabel.AutoSize = true;
             this.buttonFormulaResultLabel.Location = new System.Drawing.Point(17, 375);
             this.buttonFormulaResultLabel.Name = "buttonFormulaResultLabel";
-            this.buttonFormulaResultLabel.Size = new System.Drawing.Size(71, 15);
+            this.buttonFormulaResultLabel.Size = new System.Drawing.Size(87, 20);
             this.buttonFormulaResultLabel.TabIndex = 20;
             this.buttonFormulaResultLabel.Text = "Hash Match";
             // 
@@ -645,7 +679,7 @@ namespace NSUNS4_Character_Manager
             this.buttonFormulaResultsComboBox.FormattingEnabled = true;
             this.buttonFormulaResultsComboBox.Location = new System.Drawing.Point(148, 371);
             this.buttonFormulaResultsComboBox.Name = "buttonFormulaResultsComboBox";
-            this.buttonFormulaResultsComboBox.Size = new System.Drawing.Size(528, 23);
+            this.buttonFormulaResultsComboBox.Size = new System.Drawing.Size(528, 28);
             this.buttonFormulaResultsComboBox.TabIndex = 20;
             this.buttonFormulaResultsComboBox.SelectedIndexChanged += new System.EventHandler(this.buttonFormulaResultsComboBox_SelectedIndexChanged);
             // 
@@ -654,7 +688,7 @@ namespace NSUNS4_Character_Manager
             this.commandType1Label.AutoSize = true;
             this.commandType1Label.Location = new System.Drawing.Point(338, 26);
             this.commandType1Label.Name = "commandType1Label";
-            this.commandType1Label.Size = new System.Drawing.Size(100, 15);
+            this.commandType1Label.Size = new System.Drawing.Size(81, 20);
             this.commandType1Label.TabIndex = 7;
             this.commandType1Label.Text = "Menu Type";
             // 
@@ -663,7 +697,7 @@ namespace NSUNS4_Character_Manager
             this.commandType1ComboBox.FormattingEnabled = true;
             this.commandType1ComboBox.Location = new System.Drawing.Point(488, 23);
             this.commandType1ComboBox.Name = "commandType1ComboBox";
-            this.commandType1ComboBox.Size = new System.Drawing.Size(188, 23);
+            this.commandType1ComboBox.Size = new System.Drawing.Size(188, 28);
             this.commandType1ComboBox.TabIndex = 7;
             // 
             // commandTypeSkillLabel
@@ -671,7 +705,7 @@ namespace NSUNS4_Character_Manager
             this.commandTypeSkillLabel.AutoSize = true;
             this.commandTypeSkillLabel.Location = new System.Drawing.Point(338, 55);
             this.commandTypeSkillLabel.Name = "commandTypeSkillLabel";
-            this.commandTypeSkillLabel.Size = new System.Drawing.Size(115, 15);
+            this.commandTypeSkillLabel.Size = new System.Drawing.Size(71, 20);
             this.commandTypeSkillLabel.TabIndex = 8;
             this.commandTypeSkillLabel.Text = "Skill Type";
             // 
@@ -680,7 +714,7 @@ namespace NSUNS4_Character_Manager
             this.commandTypeSkillComboBox.FormattingEnabled = true;
             this.commandTypeSkillComboBox.Location = new System.Drawing.Point(488, 52);
             this.commandTypeSkillComboBox.Name = "commandTypeSkillComboBox";
-            this.commandTypeSkillComboBox.Size = new System.Drawing.Size(188, 23);
+            this.commandTypeSkillComboBox.Size = new System.Drawing.Size(188, 28);
             this.commandTypeSkillComboBox.TabIndex = 8;
             // 
             // commandTypeAwakeLabel
@@ -688,7 +722,7 @@ namespace NSUNS4_Character_Manager
             this.commandTypeAwakeLabel.AutoSize = true;
             this.commandTypeAwakeLabel.Location = new System.Drawing.Point(338, 84);
             this.commandTypeAwakeLabel.Name = "commandTypeAwakeLabel";
-            this.commandTypeAwakeLabel.Size = new System.Drawing.Size(129, 15);
+            this.commandTypeAwakeLabel.Size = new System.Drawing.Size(88, 20);
             this.commandTypeAwakeLabel.TabIndex = 9;
             this.commandTypeAwakeLabel.Text = "Awake Type";
             // 
@@ -697,7 +731,7 @@ namespace NSUNS4_Character_Manager
             this.commandTypeAwakeComboBox.FormattingEnabled = true;
             this.commandTypeAwakeComboBox.Location = new System.Drawing.Point(488, 81);
             this.commandTypeAwakeComboBox.Name = "commandTypeAwakeComboBox";
-            this.commandTypeAwakeComboBox.Size = new System.Drawing.Size(188, 23);
+            this.commandTypeAwakeComboBox.Size = new System.Drawing.Size(188, 28);
             this.commandTypeAwakeComboBox.TabIndex = 9;
             // 
             // commandTypeTeamLabel
@@ -705,7 +739,7 @@ namespace NSUNS4_Character_Manager
             this.commandTypeTeamLabel.AutoSize = true;
             this.commandTypeTeamLabel.Location = new System.Drawing.Point(338, 113);
             this.commandTypeTeamLabel.Name = "commandTypeTeamLabel";
-            this.commandTypeTeamLabel.Size = new System.Drawing.Size(122, 15);
+            this.commandTypeTeamLabel.Size = new System.Drawing.Size(80, 20);
             this.commandTypeTeamLabel.TabIndex = 10;
             this.commandTypeTeamLabel.Text = "Team Type";
             // 
@@ -714,7 +748,7 @@ namespace NSUNS4_Character_Manager
             this.commandTypeTeamComboBox.FormattingEnabled = true;
             this.commandTypeTeamComboBox.Location = new System.Drawing.Point(488, 110);
             this.commandTypeTeamComboBox.Name = "commandTypeTeamComboBox";
-            this.commandTypeTeamComboBox.Size = new System.Drawing.Size(188, 23);
+            this.commandTypeTeamComboBox.Size = new System.Drawing.Size(188, 28);
             this.commandTypeTeamComboBox.TabIndex = 10;
             // 
             // commandType5Label
@@ -722,7 +756,7 @@ namespace NSUNS4_Character_Manager
             this.commandType5Label.AutoSize = true;
             this.commandType5Label.Location = new System.Drawing.Point(338, 142);
             this.commandType5Label.Name = "commandType5Label";
-            this.commandType5Label.Size = new System.Drawing.Size(100, 15);
+            this.commandType5Label.Size = new System.Drawing.Size(77, 20);
             this.commandType5Label.TabIndex = 11;
             this.commandType5Label.Text = "Extra Type";
             // 
@@ -731,7 +765,7 @@ namespace NSUNS4_Character_Manager
             this.commandType5ComboBox.FormattingEnabled = true;
             this.commandType5ComboBox.Location = new System.Drawing.Point(488, 139);
             this.commandType5ComboBox.Name = "commandType5ComboBox";
-            this.commandType5ComboBox.Size = new System.Drawing.Size(188, 23);
+            this.commandType5ComboBox.Size = new System.Drawing.Size(188, 28);
             this.commandType5ComboBox.TabIndex = 11;
             // 
             // commandType6Label
@@ -739,7 +773,7 @@ namespace NSUNS4_Character_Manager
             this.commandType6Label.AutoSize = true;
             this.commandType6Label.Location = new System.Drawing.Point(338, 173);
             this.commandType6Label.Name = "commandType6Label";
-            this.commandType6Label.Size = new System.Drawing.Size(100, 15);
+            this.commandType6Label.Size = new System.Drawing.Size(93, 20);
             this.commandType6Label.TabIndex = 12;
             this.commandType6Label.Text = "Scene Group";
             // 
@@ -747,14 +781,14 @@ namespace NSUNS4_Character_Manager
             // 
             this.sceneGroupComboBox.Location = new System.Drawing.Point(488, 171);
             this.sceneGroupComboBox.Name = "sceneGroupComboBox";
-            this.sceneGroupComboBox.Size = new System.Drawing.Size(188, 23);
+            this.sceneGroupComboBox.Size = new System.Drawing.Size(188, 28);
             this.sceneGroupComboBox.TabIndex = 12;
             // 
             // hashHelpLabel
             // 
             this.hashHelpLabel.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.hashHelpLabel.Location = new System.Drawing.Point(12, 500);
+            this.hashHelpLabel.Location = new System.Drawing.Point(12, 491);
             this.hashHelpLabel.Name = "hashHelpLabel";
             this.hashHelpLabel.Size = new System.Drawing.Size(670, 69);
             this.hashHelpLabel.TabIndex = 13;
@@ -764,35 +798,37 @@ namespace NSUNS4_Character_Manager
             // 
             // statusStrip1
             // 
+            this.statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.statusLabel});
-            this.statusStrip1.Location = new System.Drawing.Point(0, 613);
+            this.statusStrip1.Location = new System.Drawing.Point(0, 617);
             this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Size = new System.Drawing.Size(1303, 22);
+            this.statusStrip1.Size = new System.Drawing.Size(1305, 26);
             this.statusStrip1.TabIndex = 3;
             // 
             // statusLabel
             // 
             this.statusLabel.Name = "statusLabel";
-            this.statusLabel.Size = new System.Drawing.Size(39, 17);
+            this.statusLabel.Size = new System.Drawing.Size(50, 20);
             this.statusLabel.Text = "Ready";
             // 
             // Tool_CommandListParamEditor
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1303, 635);
+            this.ClientSize = new System.Drawing.Size(1305, 643);
             this.Controls.Add(this.mainSplitContainer);
             this.Controls.Add(this.statusStrip1);
             this.Controls.Add(this.menuStrip1);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
+            this.MinimumSize = new System.Drawing.Size(1321, 682);
             this.Name = "Tool_CommandListParamEditor";
             this.SizeGripStyle = System.Windows.Forms.SizeGripStyle.Hide;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Command List Param Editor";
+            this.Text = "Command List Param Editor [MODIFIED]";
+            this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Tool_CommandListParamEditor_FormClosed);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.mainSplitContainer.Panel1.ResumeLayout(false);
@@ -801,6 +837,7 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.mainSplitContainer)).EndInit();
             this.mainSplitContainer.ResumeLayout(false);
             this.entriesGroupBox.ResumeLayout(false);
+            this.contextMenuStrip1.ResumeLayout(false);
             this.entryEditorPanel.ResumeLayout(false);
             this.entryEditorPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.commandListIndexNumericUpDown)).EndInit();
@@ -811,5 +848,8 @@ namespace NSUNS4_Character_Manager
             this.PerformLayout();
 
         }
+        private System.Windows.Forms.ContextMenuStrip contextMenuStrip1;
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemCopy;
+        private System.Windows.Forms.ToolStripMenuItem toolStripMenuPaste;
     }
 }

@@ -16,7 +16,7 @@ namespace NSUNS4_Character_Manager
         private const int WmSetRedraw = 0x000B;
         private const string MessageInfoFileName = "messageInfo.bin.xfbin";
         private const string EnglishLanguageDirectory = "eng";
-
+        private const string ClipboardHeader = "Tool_CommandListParamEditor.CommandListParamEntry.v1";
         [DllImport("user32.dll")]
         private static extern IntPtr SendMessage(IntPtr windowHandle, int message, IntPtr wordParameter, IntPtr longParameter);
 
@@ -170,6 +170,82 @@ namespace NSUNS4_Character_Manager
             "{0}_{1:D2}_command_",
             "{0}_x_{1:D2}_command_"
         };
+
+        private static string EncodeParamEntry(CommandListParamEntry p)
+        {
+            string[] fields =
+            {
+        p.CommandLink.ToString(CultureInfo.InvariantCulture),
+        Uri.EscapeDataString(p.CommandLinkName ?? ""),
+        p.CommandListIndex.ToString(CultureInfo.InvariantCulture),
+        p.CharacterName.ToString(CultureInfo.InvariantCulture),
+        Uri.EscapeDataString(p.CharacterNameText ?? ""),
+        p.Characode.ToString(CultureInfo.InvariantCulture),
+        Uri.EscapeDataString(p.CharacodeName ?? ""),
+        p.CostumeIndex.ToString(CultureInfo.InvariantCulture),
+        p.AttackName.ToString(CultureInfo.InvariantCulture),
+        Uri.EscapeDataString(p.AttackNameText ?? ""),
+        p.ButtonPress.ToString(CultureInfo.InvariantCulture),
+        Uri.EscapeDataString(p.ButtonPressText ?? ""),
+        p.CommandType1.ToString(CultureInfo.InvariantCulture),
+        p.CommandTypeSkill.ToString(CultureInfo.InvariantCulture),
+        p.CommandTypeAwake.ToString(CultureInfo.InvariantCulture),
+        p.CommandTypeTeam.ToString(CultureInfo.InvariantCulture),
+        p.CommandType5.ToString(CultureInfo.InvariantCulture),
+        p.CommandType6.ToString(CultureInfo.InvariantCulture)
+            };
+
+            return ClipboardHeader + Environment.NewLine +
+                   string.Join("\t", fields);
+        }
+
+        private static CommandListParamEntry DecodeParamEntry(string text)
+        {
+            string prefix = ClipboardHeader + Environment.NewLine;
+
+            if (!text.StartsWith(prefix, StringComparison.Ordinal))
+                return null;
+
+            string[] f = text.Substring(prefix.Length).Split('\t');
+
+            if (f.Length != 18)
+                return null;
+
+            try
+            {
+                return new CommandListParamEntry
+                {
+                    CommandLink = uint.Parse(f[0], CultureInfo.InvariantCulture),
+                    CommandLinkName = Uri.UnescapeDataString(f[1]),
+                    CommandListIndex = int.Parse(f[2], CultureInfo.InvariantCulture),
+                    CharacterName = uint.Parse(f[3], CultureInfo.InvariantCulture),
+                    CharacterNameText = Uri.UnescapeDataString(f[4]),
+                    Characode = uint.Parse(f[5], CultureInfo.InvariantCulture),
+                    CharacodeName = Uri.UnescapeDataString(f[6]),
+                    CostumeIndex = int.Parse(f[7], CultureInfo.InvariantCulture),
+                    AttackName = uint.Parse(f[8], CultureInfo.InvariantCulture),
+                    AttackNameText = Uri.UnescapeDataString(f[9]),
+                    ButtonPress = uint.Parse(f[10], CultureInfo.InvariantCulture),
+                    ButtonPressText = Uri.UnescapeDataString(f[11]),
+                    CommandType1 = int.Parse(f[12], CultureInfo.InvariantCulture),
+                    CommandTypeSkill = int.Parse(f[13], CultureInfo.InvariantCulture),
+                    CommandTypeAwake = int.Parse(f[14], CultureInfo.InvariantCulture),
+                    CommandTypeTeam = int.Parse(f[15], CultureInfo.InvariantCulture),
+                    CommandType5 = int.Parse(f[16], CultureInfo.InvariantCulture),
+                    CommandType6 = int.Parse(f[17], CultureInfo.InvariantCulture)
+                };
+            }
+            catch (FormatException)
+            {
+                return null;
+            }
+            catch (OverflowException)
+            {
+                return null;
+            }
+        }
+
+
         private const int MaximumCostumeNumber = 20;
         private string sourceFilePath = string.Empty;
         private string characodeReferencePath = string.Empty;
@@ -1221,6 +1297,7 @@ NSUNS4_107.i64: loader 14072585C; command consumer 140652C2C; combo consumer 140
             entryListBox.BeginUpdate();
             try
             {
+                int newSelectedListIndex = entryListBox.SelectedIndex - 1;
                 entryListBox.Items.Clear();
                 visibleEntryIndices.Clear();
                 loadedEntryIndex = -1;
@@ -1239,7 +1316,16 @@ NSUNS4_107.i64: loader 14072585C; command consumer 140652C2C; combo consumer 140
 
                     if (visibleEntryIndices.Count > 0)
                     {
+
+                        
                         int selectedListIndex = visibleEntryIndices.IndexOf(selectedEntryIndex);
+                        if (selectedListIndex == -1 && visibleEntryIndices.Count > newSelectedListIndex)
+                        {
+                            selectedListIndex = newSelectedListIndex;
+                        }
+
+
+
                         entryListBox.SelectedIndex = selectedListIndex >= 0 ? selectedListIndex : 0;
                     }
                 }
@@ -2119,5 +2205,142 @@ NSUNS4_107.i64: loader 14072585C; command consumer 140652C2C; combo consumer 140
             }
         }
 
+        private void copyEntryButton_Click(object sender, EventArgs e)
+
+
+        {
+            if (loadedEntryIndex < 0)
+                return;
+
+            Clipboard.SetText(EncodeParamEntry(fileState.Document.Entries[loadedEntryIndex]));
+
+            statusLabel.Text = "Entry values copied to clipboard.";
+        }
+
+        private void pasteEntryButton_Click(object sender, EventArgs e)
+        {
+            if (loadedEntryIndex < 0 || !Clipboard.ContainsText())
+                return;
+
+            CommandListParamEntry entry_src = DecodeParamEntry(Clipboard.GetText());
+
+            if (entry_src == null)
+            {
+                statusLabel.Text = "Failed to paste due to invalid entry data in clipboard.";
+                return;
+            }
+
+            CommandListParamEntry entry_dest = fileState.Document.Entries[loadedEntryIndex];
+
+            entry_dest.CommandLink = entry_src.CommandLink;
+            entry_dest.CommandLinkName = entry_src.CommandLinkName;
+            entry_dest.CommandListIndex = entry_src.CommandListIndex;            
+            entry_dest.CharacterName = entry_src.CharacterName;
+            entry_dest.CharacterNameText = entry_src.CharacterNameText;
+            entry_dest.Characode = entry_src.Characode;
+            entry_dest.CharacodeName = entry_src.CharacodeName;
+            entry_dest.CostumeIndex = entry_src.CostumeIndex;
+            entry_dest.AttackName = entry_src.AttackName;
+            entry_dest.AttackNameText = entry_src.AttackNameText;
+            entry_dest.ButtonPress = entry_src.ButtonPress;
+            entry_dest.ButtonPressText = entry_src.ButtonPressText;
+            entry_dest.CommandType1 = entry_src.CommandType1;
+            entry_dest.CommandTypeSkill = entry_src.CommandTypeSkill;
+            entry_dest.CommandTypeAwake = entry_src.CommandTypeAwake;
+            entry_dest.CommandTypeTeam = entry_src.CommandTypeTeam;
+            entry_dest.CommandType5 = entry_src.CommandType5;
+            entry_dest.CommandType6 = entry_src.CommandType6;
+
+            RefreshEntryList(loadedEntryIndex);
+            statusLabel.Text = "Entry values pasted from clipboard.";
+        }
+
+        private void Tool_CommandListParamEditor_FormClosed(object sender, FormClosedEventArgs e)
+        {
+           // Application.Exit();
+        }
+
+        private void toolStripMenuItemCopy_Click(object sender, EventArgs e)
+        {
+            if (loadedEntryIndex < 0)
+                return;
+
+            Clipboard.SetText(EncodeParamEntry(fileState.Document.Entries[loadedEntryIndex]));
+
+            statusLabel.Text = "Entry values copied to clipboard.";
+        }
+
+        private void toolStripMenuPaste_Click(object sender, EventArgs e)
+        {
+            if (loadedEntryIndex < 0 || !Clipboard.ContainsText())
+                return;
+
+            CommandListParamEntry entry_src = DecodeParamEntry(Clipboard.GetText());
+
+            if (entry_src == null)
+            {
+                statusLabel.Text = "Failed to paste due to invalid entry data in clipboard.";
+                return;
+            }
+
+            CommandListParamEntry entry_dest = fileState.Document.Entries[loadedEntryIndex];
+
+            entry_dest.CommandLink = entry_src.CommandLink;
+            entry_dest.CommandLinkName = entry_src.CommandLinkName;
+            entry_dest.CommandListIndex = entry_src.CommandListIndex;
+            entry_dest.CharacterName = entry_src.CharacterName;
+            entry_dest.CharacterNameText = entry_src.CharacterNameText;
+            entry_dest.Characode = entry_src.Characode;
+            entry_dest.CharacodeName = entry_src.CharacodeName;
+            entry_dest.CostumeIndex = entry_src.CostumeIndex;
+            entry_dest.AttackName = entry_src.AttackName;
+            entry_dest.AttackNameText = entry_src.AttackNameText;
+            entry_dest.ButtonPress = entry_src.ButtonPress;
+            entry_dest.ButtonPressText = entry_src.ButtonPressText;
+            entry_dest.CommandType1 = entry_src.CommandType1;
+            entry_dest.CommandTypeSkill = entry_src.CommandTypeSkill;
+            entry_dest.CommandTypeAwake = entry_src.CommandTypeAwake;
+            entry_dest.CommandTypeTeam = entry_src.CommandTypeTeam;
+            entry_dest.CommandType5 = entry_src.CommandType5;
+            entry_dest.CommandType6 = entry_src.CommandType6;
+
+            RefreshEntryList(loadedEntryIndex);
+            statusLabel.Text = "Entry values pasted from clipboard.";
+        }
+
+        private void contextMenuStrip1_Opening(object sender, System.ComponentModel.CancelEventArgs e)
+        {
+            if (loadedEntryIndex < 0)
+            {
+                e.Cancel = true;
+                return;
+            }
+
+            string prefix = ClipboardHeader + Environment.NewLine;
+            string text = Clipboard.GetText();
+
+            if (!text.StartsWith(prefix, StringComparison.Ordinal))
+            {
+                toolStripMenuPaste.Enabled = false;
+                return;
+            }
+
+            string[] f = text.Substring(prefix.Length).Split('\t');
+
+            if (f.Length != 18)
+            {
+                toolStripMenuPaste.Enabled = false;
+                return;
+            }
+
+            toolStripMenuPaste.Enabled = true;
+
+        }
+
+        private void entryListBox_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button == MouseButtons.Right)
+                entryListBox.SelectedIndex = entryListBox.IndexFromPoint(e.X, e.Y);
+        }
     }
 }

@@ -30,17 +30,20 @@ namespace NSUNS4_Character_Manager.Tools
             this.pasteEntryButton = new System.Windows.Forms.Button();
             this.duplicateEntryButton = new System.Windows.Forms.Button();
             this.saveEntryButton = new System.Windows.Forms.Button();
+            this.costumeFlags2CheckedListBox = new System.Windows.Forms.CheckedListBox();
+            this.label1 = new System.Windows.Forms.Label();
             this.menuStrip.SuspendLayout();
             this.SuspendLayout();
             // 
             // menuStrip
             // 
+            this.menuStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.fileMenuItem,
             this.sortByNameButton});
             this.menuStrip.Location = new System.Drawing.Point(0, 0);
             this.menuStrip.Name = "menuStrip";
-            this.menuStrip.Size = new System.Drawing.Size(534, 26);
+            this.menuStrip.Size = new System.Drawing.Size(552, 26);
             this.menuStrip.TabIndex = 0;
             // 
             // fileMenuItem
@@ -116,7 +119,7 @@ namespace NSUNS4_Character_Manager.Tools
             // 
             // characterCodeLabel
             // 
-            this.characterCodeLabel.Location = new System.Drawing.Point(184, 27);
+            this.characterCodeLabel.Location = new System.Drawing.Point(186, 30);
             this.characterCodeLabel.Name = "characterCodeLabel";
             this.characterCodeLabel.Size = new System.Drawing.Size(65, 22);
             this.characterCodeLabel.TabIndex = 4;
@@ -133,11 +136,11 @@ namespace NSUNS4_Character_Manager.Tools
             // 
             // flagsLabel
             // 
-            this.flagsLabel.Location = new System.Drawing.Point(184, 53);
+            this.flagsLabel.Location = new System.Drawing.Point(187, 56);
             this.flagsLabel.Name = "flagsLabel";
-            this.flagsLabel.Size = new System.Drawing.Size(100, 22);
+            this.flagsLabel.Size = new System.Drawing.Size(155, 20);
             this.flagsLabel.TabIndex = 6;
-            this.flagsLabel.Text = "Forced costume Entries:";
+            this.flagsLabel.Text = "UseMotionCodeSwap:";
             // 
             // costumeFlagsCheckedListBox
             // 
@@ -166,7 +169,7 @@ namespace NSUNS4_Character_Manager.Tools
             "Costume index 19"});
             this.costumeFlagsCheckedListBox.Location = new System.Drawing.Point(187, 78);
             this.costumeFlagsCheckedListBox.Name = "costumeFlagsCheckedListBox";
-            this.costumeFlagsCheckedListBox.Size = new System.Drawing.Size(340, 364);
+            this.costumeFlagsCheckedListBox.Size = new System.Drawing.Size(155, 466);
             this.costumeFlagsCheckedListBox.TabIndex = 7;
             this.costumeFlagsCheckedListBox.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.CostumeFlagsCheckedListBox_ItemCheck);
             // 
@@ -225,11 +228,52 @@ namespace NSUNS4_Character_Manager.Tools
             this.saveEntryButton.UseVisualStyleBackColor = true;
             this.saveEntryButton.Click += new System.EventHandler(this.SaveEntryButton_Click);
             // 
+            // costumeFlags2CheckedListBox
+            // 
+            this.costumeFlags2CheckedListBox.CheckOnClick = true;
+            this.costumeFlags2CheckedListBox.IntegralHeight = false;
+            this.costumeFlags2CheckedListBox.Items.AddRange(new object[] {
+            "Costume index 0",
+            "Costume index 1",
+            "Costume index 2",
+            "Costume index 3",
+            "Costume index 4",
+            "Costume index 5",
+            "Costume index 6",
+            "Costume index 7",
+            "Costume index 8",
+            "Costume index 9",
+            "Costume index 10",
+            "Costume index 11",
+            "Costume index 12",
+            "Costume index 13",
+            "Costume index 14",
+            "Costume index 15",
+            "Costume index 16",
+            "Costume index 17",
+            "Costume index 18",
+            "Costume index 19"});
+            this.costumeFlags2CheckedListBox.Location = new System.Drawing.Point(372, 78);
+            this.costumeFlags2CheckedListBox.Name = "costumeFlags2CheckedListBox";
+            this.costumeFlags2CheckedListBox.Size = new System.Drawing.Size(155, 466);
+            this.costumeFlags2CheckedListBox.TabIndex = 14;
+            this.costumeFlags2CheckedListBox.ItemCheck += new System.Windows.Forms.ItemCheckEventHandler(this.costumeFlags2CheckedListBox_ItemCheck);
+            // 
+            // label1
+            // 
+            this.label1.Location = new System.Drawing.Point(372, 56);
+            this.label1.Name = "label1";
+            this.label1.Size = new System.Drawing.Size(155, 20);
+            this.label1.TabIndex = 15;
+            this.label1.Text = "ForceDefaultComboList:";
+            // 
             // Tool_EvoCustomParamEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(534, 586);
+            this.ClientSize = new System.Drawing.Size(552, 586);
+            this.Controls.Add(this.label1);
+            this.Controls.Add(this.costumeFlags2CheckedListBox);
             this.Controls.Add(this.menuStrip);
             this.Controls.Add(this.entryListBox);
             this.Controls.Add(this.searchLabel);
@@ -278,5 +322,7 @@ namespace NSUNS4_Character_Manager.Tools
         private System.Windows.Forms.Button pasteEntryButton;
         private System.Windows.Forms.Button duplicateEntryButton;
         private System.Windows.Forms.Button saveEntryButton;
+        private System.Windows.Forms.CheckedListBox costumeFlags2CheckedListBox;
+        private System.Windows.Forms.Label label1;
     }
 }
