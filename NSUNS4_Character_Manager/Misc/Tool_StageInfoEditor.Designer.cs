@@ -51,7 +51,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._stageNameTextBox = new System.Windows.Forms.TextBox();
             this._stageMessageTextBox = new System.Windows.Forms.TextBox();
             this._stageFilterTextBox = new System.Windows.Forms.TextBox();
-            this._stageWeatherNumeric = new System.Windows.Forms.NumericUpDown();
+            this._stageWeatherComboBox = new System.Windows.Forms.ComboBox();
             this._stageActions = new System.Windows.Forms.TableLayoutPanel();
             this._saveStageButton = new System.Windows.Forms.Button();
             this._addStageButton = new System.Windows.Forms.Button();
@@ -129,7 +129,6 @@ namespace NSUNS4_Character_Manager.Misc
             this._stagePanel.SuspendLayout();
             this._stageIdentityGroup.SuspendLayout();
             this._stageIdentityLayout.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this._stageWeatherNumeric)).BeginInit();
             this._stageActions.SuspendLayout();
             this._middleLayout.SuspendLayout();
             this._resourcePathsGroup.SuspendLayout();
@@ -487,7 +486,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._stageIdentityLayout.Controls.Add(this._stageFilterLabel, 0, 2);
             this._stageIdentityLayout.Controls.Add(this._stageFilterTextBox, 1, 2);
             this._stageIdentityLayout.Controls.Add(this._stageWeatherLabel, 0, 3);
-            this._stageIdentityLayout.Controls.Add(this._stageWeatherNumeric, 1, 3);
+            this._stageIdentityLayout.Controls.Add(this._stageWeatherComboBox, 1, 3);
             this._stageIdentityLayout.Dock = System.Windows.Forms.DockStyle.Fill;
             this._stageIdentityLayout.Location = new System.Drawing.Point(6, 22);
             this._stageIdentityLayout.Name = "_stageIdentityLayout";
@@ -526,24 +525,20 @@ namespace NSUNS4_Character_Manager.Misc
             this._stageFilterTextBox.TabIndex = 5;
             this._stageFilterTextBox.TextChanged += new System.EventHandler(this.StageFilterTextBox_TextChanged);
             // 
-            // _stageWeatherNumeric
+            // _stageWeatherComboBox
             // 
-            this._stageWeatherNumeric.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._stageWeatherNumeric.Location = new System.Drawing.Point(119, 93);
-            this._stageWeatherNumeric.Maximum = new decimal(new int[] {
-            2147483647,
-            0,
-            0,
-            0});
-            this._stageWeatherNumeric.Minimum = new decimal(new int[] {
-            -2147483648,
-            0,
-            0,
-            -2147483648});
-            this._stageWeatherNumeric.Name = "_stageWeatherNumeric";
-            this._stageWeatherNumeric.Size = new System.Drawing.Size(184, 23);
-            this._stageWeatherNumeric.TabIndex = 7;
-            this._stageWeatherNumeric.ValueChanged += new System.EventHandler(this.StageWeatherNumeric_ValueChanged);
+            this._stageWeatherComboBox.Dock = System.Windows.Forms.DockStyle.Fill;
+            this._stageWeatherComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this._stageWeatherComboBox.FormattingEnabled = true;
+            this._stageWeatherComboBox.Items.AddRange(new object[] {
+            "Disabled Weather",
+            "Snow",
+            "Rain"});
+            this._stageWeatherComboBox.Location = new System.Drawing.Point(119, 93);
+            this._stageWeatherComboBox.Name = "_stageWeatherComboBox";
+            this._stageWeatherComboBox.Size = new System.Drawing.Size(184, 23);
+            this._stageWeatherComboBox.TabIndex = 7;
+            this._stageWeatherComboBox.SelectedIndexChanged += new System.EventHandler(this.StageWeatherComboBox_SelectedIndexChanged);
             // 
             // _stageActions
             // 
@@ -1436,7 +1431,6 @@ namespace NSUNS4_Character_Manager.Misc
             this._stageIdentityGroup.ResumeLayout(false);
             this._stageIdentityLayout.ResumeLayout(false);
             this._stageIdentityLayout.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this._stageWeatherNumeric)).EndInit();
             this._stageActions.ResumeLayout(false);
             this._middleLayout.ResumeLayout(false);
             this._resourcePathsGroup.ResumeLayout(false);
@@ -1513,7 +1507,7 @@ namespace NSUNS4_Character_Manager.Misc
         private System.Windows.Forms.Label _stageFilterLabel;
         private System.Windows.Forms.TextBox _stageFilterTextBox;
         private System.Windows.Forms.Label _stageWeatherLabel;
-        private System.Windows.Forms.NumericUpDown _stageWeatherNumeric;
+        private System.Windows.Forms.ComboBox _stageWeatherComboBox;
         private System.Windows.Forms.TableLayoutPanel _stageActions;
         private System.Windows.Forms.Button _saveStageButton;
         private System.Windows.Forms.Button _addStageButton;

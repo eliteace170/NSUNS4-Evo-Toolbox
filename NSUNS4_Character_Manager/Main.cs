@@ -29,7 +29,6 @@ namespace NSUNS4_Character_Manager
         private ToolStripMenuItem toolsToolStripMenuItem;
         private ToolStripMenuItem addCostumeToolStripMenuItem;
         private ToolStripMenuItem addNewCharacterToolStripMenuItem;
-        private ToolStripMenuItem playerDoubleEffectToolStripMenuItem;
         PrivateFontCollection pfc = new PrivateFontCollection();
         public static string ConfigPath = AppDomain.CurrentDomain.BaseDirectory + "\\config.txt";
         public static string datawin32Path = "[null]";
@@ -112,6 +111,7 @@ namespace NSUNS4_Character_Manager
         private Button evoCustomParamButton;
         private Button privateCameraButton;
         private Button playerDoubleEffectButton;
+        private Button playerDecalSettingsButton;
         private Button button32;
         private Button button33;
         private Button button34;
@@ -1150,7 +1150,6 @@ namespace NSUNS4_Character_Manager
             this.toolsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addCostumeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addNewCharacterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.playerDoubleEffectToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.infoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addingCharacterWoReplacingToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.aboutToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -1186,6 +1185,7 @@ namespace NSUNS4_Character_Manager
             this.button41 = new System.Windows.Forms.Button();
             this.privateCameraButton = new System.Windows.Forms.Button();
             this.playerDoubleEffectButton = new System.Windows.Forms.Button();
+            this.playerDecalSettingsButton = new System.Windows.Forms.Button();
             this.evoSpecificParamsTabPage = new System.Windows.Forms.TabPage();
             this.button31 = new System.Windows.Forms.Button();
             this.evoCustomParamButton = new System.Windows.Forms.Button();
@@ -1338,8 +1338,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.toolsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.addCostumeToolStripMenuItem,
-            this.addNewCharacterToolStripMenuItem,
-            this.playerDoubleEffectToolStripMenuItem});
+            this.addNewCharacterToolStripMenuItem});
             this.toolsToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             this.toolsToolStripMenuItem.Size = new System.Drawing.Size(46, 20);
@@ -1358,13 +1357,6 @@ namespace NSUNS4_Character_Manager
             this.addNewCharacterToolStripMenuItem.Size = new System.Drawing.Size(253, 22);
             this.addNewCharacterToolStripMenuItem.Text = "Add new character (Experimental)";
             this.addNewCharacterToolStripMenuItem.Click += new System.EventHandler(this.addNewCharacterToolStripMenuItem_Click);
-            // 
-            // playerDoubleEffectToolStripMenuItem
-            // 
-            this.playerDoubleEffectToolStripMenuItem.Name = "playerDoubleEffectToolStripMenuItem";
-            this.playerDoubleEffectToolStripMenuItem.Size = new System.Drawing.Size(253, 22);
-            this.playerDoubleEffectToolStripMenuItem.Text = "Player Double Effect Editor";
-            this.playerDoubleEffectToolStripMenuItem.Click += new System.EventHandler(this.playerDoubleEffectToolStripMenuItem_Click);
             // 
             // infoToolStripMenuItem
             // 
@@ -1620,6 +1612,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage3.Controls.Add(this.button41);
             this.tabPage3.Controls.Add(this.privateCameraButton);
             this.tabPage3.Controls.Add(this.playerDoubleEffectButton);
+            this.tabPage3.Controls.Add(this.playerDecalSettingsButton);
             this.tabPage3.Location = new System.Drawing.Point(4, 22);
             this.tabPage3.Name = "tabPage3";
             this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
@@ -1766,11 +1759,22 @@ namespace NSUNS4_Character_Manager
             this.playerDoubleEffectButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.playerDoubleEffectButton.Location = new System.Drawing.Point(3, 485);
             this.playerDoubleEffectButton.Name = "playerDoubleEffectButton";
-            this.playerDoubleEffectButton.Size = new System.Drawing.Size(597, 38);
+            this.playerDoubleEffectButton.Size = new System.Drawing.Size(299, 38);
             this.playerDoubleEffectButton.TabIndex = 51;
             this.playerDoubleEffectButton.Text = "Player Double Effect Editor\r\n(playerDoubleEffectParam.xfbin)";
             this.playerDoubleEffectButton.UseVisualStyleBackColor = true;
-            this.playerDoubleEffectButton.Click += new System.EventHandler(this.playerDoubleEffectToolStripMenuItem_Click);
+            this.playerDoubleEffectButton.Click += new System.EventHandler(this.playerDoubleEffectButton_Click);
+            // 
+            // playerDecalSettingsButton
+            // 
+            this.playerDecalSettingsButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.playerDecalSettingsButton.Location = new System.Drawing.Point(301, 485);
+            this.playerDecalSettingsButton.Name = "playerDecalSettingsButton";
+            this.playerDecalSettingsButton.Size = new System.Drawing.Size(299, 38);
+            this.playerDecalSettingsButton.TabIndex = 52;
+            this.playerDecalSettingsButton.Text = "Player Decal Settings Editor\r\n(playerDecalSetting.xfbin)";
+            this.playerDecalSettingsButton.UseVisualStyleBackColor = true;
+            this.playerDecalSettingsButton.Click += new System.EventHandler(this.playerDecalSettingsButton_Click);
             // 
             // evoSpecificParamsTabPage
             // 
@@ -1779,7 +1783,7 @@ namespace NSUNS4_Character_Manager
             this.evoSpecificParamsTabPage.Location = new System.Drawing.Point(4, 22);
             this.evoSpecificParamsTabPage.Name = "evoSpecificParamsTabPage";
             this.evoSpecificParamsTabPage.Padding = new System.Windows.Forms.Padding(3);
-            this.evoSpecificParamsTabPage.Size = new System.Drawing.Size(602, 488);
+            this.evoSpecificParamsTabPage.Size = new System.Drawing.Size(602, 528);
             this.evoSpecificParamsTabPage.TabIndex = 5;
             this.evoSpecificParamsTabPage.Text = "Evo Specific Params";
             this.evoSpecificParamsTabPage.UseVisualStyleBackColor = true;
@@ -1815,7 +1819,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage4.Location = new System.Drawing.Point(4, 22);
             this.tabPage4.Name = "tabPage4";
             this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage4.Size = new System.Drawing.Size(602, 488);
+            this.tabPage4.Size = new System.Drawing.Size(602, 528);
             this.tabPage4.TabIndex = 1;
             this.tabPage4.Text = "Stage / Story Mode";
             this.tabPage4.UseVisualStyleBackColor = true;
@@ -1859,7 +1863,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage6.Controls.Add(this.button37);
             this.tabPage6.Location = new System.Drawing.Point(4, 22);
             this.tabPage6.Name = "tabPage6";
-            this.tabPage6.Size = new System.Drawing.Size(602, 488);
+            this.tabPage6.Size = new System.Drawing.Size(602, 528);
             this.tabPage6.TabIndex = 3;
             this.tabPage6.Text = "Other tools";
             this.tabPage6.UseVisualStyleBackColor = true;
@@ -2027,7 +2031,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage7.Controls.Add(this.extraToolsPanel);
             this.tabPage7.Location = new System.Drawing.Point(4, 22);
             this.tabPage7.Name = "tabPage7";
-            this.tabPage7.Size = new System.Drawing.Size(602, 488);
+            this.tabPage7.Size = new System.Drawing.Size(602, 528);
             this.tabPage7.TabIndex = 4;
             this.tabPage7.Text = "Extra Tools";
             this.tabPage7.UseVisualStyleBackColor = true;
@@ -2043,7 +2047,7 @@ namespace NSUNS4_Character_Manager
             this.extraToolsPanel.Margin = new System.Windows.Forms.Padding(0);
             this.extraToolsPanel.Name = "extraToolsPanel";
             this.extraToolsPanel.Padding = new System.Windows.Forms.Padding(6);
-            this.extraToolsPanel.Size = new System.Drawing.Size(602, 488);
+            this.extraToolsPanel.Size = new System.Drawing.Size(602, 528);
             this.extraToolsPanel.TabIndex = 0;
             this.extraToolsPanel.WrapContents = false;
             // 
@@ -2057,7 +2061,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
             this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(616, 520);
+            this.tabPage2.Size = new System.Drawing.Size(616, 560);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "For players";
             this.tabPage2.UseVisualStyleBackColor = true;
@@ -2685,7 +2689,12 @@ namespace NSUNS4_Character_Manager
             t.Show();
         }
 
-        private void playerDoubleEffectToolStripMenuItem_Click(object sender, EventArgs e)
+        private void playerDecalSettingsButton_Click(object sender, EventArgs e)
+        {
+            new Tool_PlayerDecalSettingEditor().Show();
+        }
+
+        private void playerDoubleEffectButton_Click(object sender, EventArgs e)
         {
             new Tool_PlayerDoubleEffectParamEditor().Show();
         }

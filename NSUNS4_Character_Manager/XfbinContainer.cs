@@ -233,6 +233,30 @@ namespace NSUNS4_Character_Manager
             return chunk;
         }
 
+        internal void RemoveBinaryChunk(Page page, Chunk chunk)
+        {
+            page.Chunks.Remove(chunk);
+            // Drop a dedicated binary page. Shared pages keep their map slots and references.
+            if (page.Maps.Count != 4 || page.References.Count != 0
+                || Identity(page.Maps[3]).Type != "nuccChunkIndex"
+                || page.Chunks.Last().LocalIndex != 2
+                || page.Chunks.Take(page.Chunks.Count - 1).Any(c => c.LocalIndex != 0 || c.Size != 0
+                    || Type(page, c) != "nuccChunkNull"))
+                return;
+
+            if (page.Chunks.Count != 2)
+            {
+                // Some containers store a leading null frame before the first page.
+                if (page.Chunks.Count != 3 || Pages.Count < 2 || Pages[0] != page
+                    || !Same(Identity(page.Maps[0]), Identity(Pages[1].Maps[0])))
+                    return;
+                Pages[1].Chunks.Insert(0, page.Chunks[0]);
+            }
+
+            Pages.Remove(page);
+            tableChanged = true;
+        }
+
         internal void SetMaps(Page page, Chunk target, List<XfbinParserChunkMap> references)
         {
             var identities = new List<XfbinParserChunkMap>(references);

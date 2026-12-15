@@ -24,6 +24,7 @@ namespace NSUNS4_Character_Manager.Misc
         private readonly BindingList<StageInfoStage> _stages = new BindingList<StageInfoStage>();
         private StageInfoStage _currentStage;
         private StageInfoStage _stageEditBuffer;
+        private int _unknownWeather;
         private StageInfoPath _currentPath;
         private StageInfoObject _currentObject;
         private StageInfoObject _objectEditBuffer;
@@ -35,6 +36,7 @@ namespace NSUNS4_Character_Manager.Misc
         private bool _dirty;
         private bool _initialFileLoadAttempted;
         private string _fileBinName = "stageInfo";
+        private StageInfoDocument _win32Container;
 
         // Kept public for compatibility with callers and older toolbox code.
         public byte[] fileBytes = new byte[0];
@@ -108,10 +110,11 @@ namespace NSUNS4_Character_Manager.Misc
             SetStageEditDirty();
         }
 
-        private void StageWeatherNumeric_ValueChanged(object sender, EventArgs e)
+        private void StageWeatherComboBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (_loadingUi || _stageEditBuffer == null) return;
-            _stageEditBuffer.Weather = decimal.ToInt32(_stageWeatherNumeric.Value);
+            int index = _stageWeatherComboBox.SelectedIndex;
+            if (_loadingUi || _stageEditBuffer == null || index < 0) return;
+            _stageEditBuffer.Weather = index == 3 ? _unknownWeather : index;
             SetStageEditDirty();
         }
 
@@ -271,7 +274,17 @@ namespace NSUNS4_Character_Manager.Misc
             _stageNameTextBox.Text = stage == null ? "" : stage.StageName ?? "";
             _stageMessageTextBox.Text = stage == null ? "" : stage.StageMessageID ?? "";
             _stageFilterTextBox.Text = stage == null ? "" : stage.StageFilter ?? "";
-            SetNumericValue(_stageWeatherNumeric, stage == null ? 0 : stage.Weather);
+            if (_stageWeatherComboBox.Items.Count > 3)
+                _stageWeatherComboBox.Items.RemoveAt(3);
+            if (stage == null)
+                _stageWeatherComboBox.SelectedIndex = -1;
+            else if (stage.Weather >= 0 && stage.Weather <= 2)
+                _stageWeatherComboBox.SelectedIndex = stage.Weather;
+            else
+            {
+                _unknownWeather = stage.Weather;
+                _stageWeatherComboBox.SelectedIndex = _stageWeatherComboBox.Items.Add("Unknown (" + stage.Weather + ")");
+            }
         }
 
         private void BindStagePropertyGrids(StageInfoStage stage)
@@ -832,10 +845,9 @@ namespace NSUNS4_Character_Manager.Misc
                 FilePath = path ?? "";
                 FileOpen = true;
                 EntryCount = _stages.Count;
+                _win32Container = document.Win32 ? document : null;
                 _fileBinName = string.IsNullOrWhiteSpace(document.BinName) ? "stageInfo" : document.BinName;
-                header = document.MarkerOffset >= 0
-                    ? bytes.Take(Math.Min(bytes.Length, document.MarkerOffset + 0x10)).ToArray()
-                    : new byte[0];
+                header = bytes.Take(document.TableOffset).ToArray();
                 _stageSearchBox.Text = "";
                 SetDirty(false);
             }
@@ -862,6 +874,7 @@ namespace NSUNS4_Character_Manager.Misc
             FilePath = "";
             FileOpen = false;
             EntryCount = 0;
+            _win32Container = null;
             _fileBinName = "stageInfo";
             _copiedStageProperties = null;
             _stageEditBuffer = null;
@@ -918,21 +931,20 @@ namespace NSUNS4_Character_Manager.Misc
                     throw new InvalidDataException(string.Join(Environment.NewLine, problems));
 
                 byte[] converted = ConvertToFile();
-                StageInfoDocument validation = StageInfoSerializer.Read(converted);
-                if (validation.Stages.Count != _stages.Count)
-                    throw new InvalidDataException("Round-trip validation returned a different stage count.");
+                StageInfoDocument savedDocument = VerifyRoundTrip(converted);
 
                 bool backupCreated = File.Exists(outputPath);
                 if (backupCreated)
                     File.Copy(outputPath, outputPath + ".backup", true);
                 File.WriteAllBytes(outputPath, converted);
+                if (!File.ReadAllBytes(outputPath).SequenceEqual(converted))
+                    throw new IOException("The file on disk differs from the validated StageInfo data.");
 
                 fileBytes = converted;
                 FilePath = outputPath;
                 FileOpen = true;
                 EntryCount = _stages.Count;
-                StageInfoDocument savedDocument = StageInfoSerializer.Read(converted);
-                header = converted.Take(savedDocument.MarkerOffset + 0x10).ToArray();
+                header = converted.Take(savedDocument.TableOffset).ToArray();
                 SetDirty(false);
                 UpdateRawRecordsFrom(savedDocument);
                 UpdateRawInformation();
@@ -953,7 +965,24 @@ namespace NSUNS4_Character_Manager.Misc
 
         public byte[] ConvertToFile()
         {
-            return StageInfoSerializer.Write(_stages, _fileBinName);
+            return StageInfoSerializer.Write(_stages, _fileBinName, _win32Container);
+        }
+
+        private StageInfoDocument VerifyRoundTrip(byte[] bytes)
+        {
+            StageInfoDocument result = StageInfoSerializer.Read(bytes);
+            if (result.Win32 != (_win32Container != null) || result.Stages.Count != _stages.Count)
+                throw new InvalidDataException("The StageInfo layout or stage count changed during serialization.");
+            for (int i = 0; i < _stages.Count; i++)
+            {
+                if (result.Stages[i].FilePaths.Count != _stages[i].FilePaths.Count ||
+                    result.Stages[i].Objects.Count != _stages[i].Objects.Count)
+                    throw new InvalidDataException("Resource or object count changed for stage " + i + ".");
+            }
+            byte[] rebuilt = StageInfoSerializer.Write(result.Stages, result.BinName, result.Win32 ? result : null);
+            if (!bytes.SequenceEqual(rebuilt))
+                throw new InvalidDataException("Reopening and rebuilding the file changed its binary data.");
+            return result;
         }
 
         private bool EnsureEntriesAppliedBeforeFileSave()
@@ -1015,7 +1044,7 @@ namespace NSUNS4_Character_Manager.Misc
                     return;
                 }
                 byte[] bytes = ConvertToFile();
-                StageInfoDocument roundTrip = StageInfoSerializer.Read(bytes);
+                StageInfoDocument roundTrip = VerifyRoundTrip(bytes);
                 MessageBox.Show(this,
                     "Validation passed.\n\n" + roundTrip.Stages.Count + " stages\n" +
                     roundTrip.Stages.Sum(stage => stage.FilePaths.Count) + " resource paths\n" +
@@ -1144,22 +1173,9 @@ namespace NSUNS4_Character_Manager.Misc
                 "Binary name: " + _fileBinName + Environment.NewLine +
                 "Container: " + (string.IsNullOrEmpty(FilePath) ? "unsaved/new" : FilePath) + Environment.NewLine +
                 "Stages: " + _stages.Count + "   Resource paths: " + _stages.Sum(stage => stage.FilePaths.Count) + "   Objects: " + _stages.Sum(stage => stage.Objects.Count) + Environment.NewLine +
-                "Selected stage index: " + (stageIndex < 0 ? "none" : stageIndex + " (record offset = chunk + 0x10 + index × 0x130)") + Environment.NewLine +
-                "Selected object index: " + (objectIndex < 0 ? "none" : objectIndex + " (record size 0xB0)");
-        }
-
-        private static void SetNumericValue(NumericUpDown numeric, float value)
-        {
-            if (float.IsNaN(value) || float.IsInfinity(value)) value = 0F;
-            decimal converted;
-            try { converted = (decimal)value; }
-            catch { converted = 0M; }
-            numeric.Value = Math.Max(numeric.Minimum, Math.Min(numeric.Maximum, converted));
-        }
-
-        private static void SetNumericValue(NumericUpDown numeric, int value)
-        {
-            numeric.Value = Math.Max(numeric.Minimum, Math.Min(numeric.Maximum, value));
+                "Selected stage index: " + (stageIndex < 0 ? "none" : stageIndex.ToString()) + Environment.NewLine +
+                "Selected object index: " + (objectIndex < 0 ? "none" : objectIndex.ToString()) + Environment.NewLine +
+                (_win32Container == null ? "x64: stage 0x130, object 0xB0" : "WIN32: stage 0x104, object 0x70 (field labels use x64 offsets)");
         }
 
         private static string FormatHex(byte[] bytes, int columns)
@@ -1176,11 +1192,51 @@ namespace NSUNS4_Character_Manager.Misc
             return result.ToString();
         }
 
-        private static string GetObjectTypeLabel(int value)
+        [TypeConverter(typeof(ObjectEntryTypeConverter))]
+        private enum ObjectEntryType
         {
-            if (value >= 0 && value < Program.TypeSectionList.Length)
-                return Program.TypeSectionList[value];
-            return value.ToString("X2") + " Unknown / custom";
+            CreateClump = 0,
+            CreateAnm = 1,
+            CreateClumpVariant = 2,
+            CreateAnmVariant = 3,
+            CreateTree = 4,
+            CreateGrassLo = 5,
+            CreateGrassHi = 6,
+            CreateBreakGimmick = 7,
+            CreateActionGimmick = 8,
+            CreateContactGimmick = 9,
+            CreateClumpNoCollision = 10,
+            CreateBreakAnm = 11
+        }
+
+        private static string GetObjectTypeLabel(ObjectEntryType type)
+        {
+            string name = Enum.GetName(typeof(ObjectEntryType), type) ?? "Unknown";
+            if (type == ObjectEntryType.CreateClumpVariant) name = "CreateClump";
+            if (type == ObjectEntryType.CreateAnmVariant) name = "CreateAnm";
+            return ((int)type).ToString("D2") + " " + name;
+        }
+
+        private sealed class ObjectEntryTypeConverter : EnumConverter
+        {
+            public ObjectEntryTypeConverter() : base(typeof(ObjectEntryType)) { }
+
+            protected override System.Collections.IComparer Comparer { get { return null; } }
+
+            public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+            {
+                if (destinationType == typeof(string) && value is ObjectEntryType)
+                    return GetObjectTypeLabel((ObjectEntryType)value);
+                return base.ConvertTo(context, culture, value, destinationType);
+            }
+
+            public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+            {
+                if (value is string)
+                    foreach (ObjectEntryType type in GetStandardValues(context))
+                        if (GetObjectTypeLabel(type) == (string)value) return type;
+                return base.ConvertFrom(context, culture, value);
+            }
         }
 
         #endregion
@@ -1264,7 +1320,10 @@ namespace NSUNS4_Character_Manager.Misc
         private sealed class StageInfoDocument
         {
             public string BinName = "stageInfo";
-            public int MarkerOffset;
+            public bool Win32;
+            public byte[] Prefix;
+            public byte[] Suffix;
+            public int TableOffset;
             public readonly List<StageInfoStage> Stages = new List<StageInfoStage>();
         }
 
@@ -1301,8 +1360,8 @@ namespace NSUNS4_Character_Manager.Misc
 
             [Category("Object identity")]
             [DisplayName("Entry type  [0x20]")]
-            [Description("Integer object-entry discriminator used by the game.")]
-            public int EntryType { get; set; }
+            [Description("Object creation function. IDs 00/02 and 01/03 share names but are stored separately.")]
+            public ObjectEntryType EntryType { get; set; }
 
             [Category("Rendering and physics")]
             [DisplayName("Camera-hide object  [0x28]")]
@@ -1846,8 +1905,48 @@ namespace NSUNS4_Character_Manager.Misc
 
         private static class StageInfoSerializer
         {
-            private const int StageRecordSize = 0x130;
-            private const int ObjectRecordSize = 0xB0;
+            // WIN32 uses four-byte pointer slots and less padding than x64.
+            private sealed class Layout
+            {
+                public readonly bool Win32;
+                public Layout(bool win32) { Win32 = win32; }
+                public int StageSize { get { return Win32 ? 0x104 : 0x130; } }
+                public int ObjectSize { get { return Win32 ? 0x70 : 0xB0; } }
+                public int SlotSize { get { return Win32 ? 4 : 8; } }
+
+                public int ObjectOffset(int x64)
+                {
+                    if (!Win32) return x64;
+                    switch (x64)
+                    {
+                        case 0x00: return 0x00;
+                        case 0x08: return 0x04;
+                        case 0x10: return 0x08;
+                        case 0x18: return 0x0C;
+                        case 0x20: return 0x10;
+                        case 0x24: return 0x14;
+                        case 0x28: return 0x18;
+                        case 0x2C: return 0x1C;
+                        case 0x38: return 0x24;
+                        case 0x40: return 0x28;
+                        case 0x48: return 0x2C;
+                        case 0x50: return 0x30;
+                        case 0x58: return 0x34;
+                        case 0x60: return 0x38;
+                        case 0x68: return 0x3C;
+                        case 0x70: return 0x44;
+                        case 0x74: return 0x48;
+                        case 0x78: return 0x4C;
+                        case 0x80: return 0x50;
+                        case 0x84: return 0x54;
+                        case 0x88: return 0x58;
+                        case 0x90: return 0x5C;
+                        case 0x98: return 0x60;
+                        case 0xA0: return 0x64;
+                        default: throw new ArgumentOutOfRangeException(nameof(x64));
+                    }
+                }
+            }
             private static readonly byte[] Marker = { 0xF2, 0x03, 0x00, 0x00 };
 
             public static StageInfoDocument Read(byte[] data)
@@ -1864,131 +1963,142 @@ namespace NSUNS4_Character_Manager.Misc
                 int count = ReadInt32(data, marker + 4);
                 if (count < 0 || count > 100000)
                     throw new InvalidDataException("Invalid stage count: " + count + ".");
-                int tableStart = checked(marker + 0x10);
-                EnsureRange(data, tableStart, checked(count * StageRecordSize), "stage record table");
+                var layout = new Layout(ReadInt32(data, marker + 8) == 4);
+                int tableStart = checked(marker + 8 + layout.SlotSize);
+                EnsureRange(data, tableStart, checked(count * layout.StageSize), "stage record table");
 
                 StageInfoDocument document = new StageInfoDocument
                 {
-                    MarkerOffset = marker,
+                    TableOffset = tableStart,
                     BinName = ReadBinName(data)
                 };
+                if (layout.Win32)
+                {
+                    int end = checked(marker + ReadInt32BigEndian(data, marker - 4));
+                    if (end < tableStart || end > data.Length)
+                        throw new InvalidDataException("Invalid WIN32 binary chunk size.");
+                    document.Win32 = true;
+                    document.Prefix = Slice(data, 0, marker);
+                    document.Suffix = Slice(data, end, data.Length - end);
+                }
 
                 for (int index = 0; index < count; index++)
                 {
-                    int entry = checked(tableStart + index * StageRecordSize);
+                    int entry = checked(tableStart + index * layout.StageSize);
                     StageInfoStage stage = StageInfoStage.CreateDefault();
-                    stage.RawRecord = Slice(data, entry, StageRecordSize);
-                    stage.StageName = ReadRelativeString(data, entry + 0x00);
-                    stage.StageMessageID = ReadRelativeString(data, entry + 0x08);
-                    stage.StageFilter = ReadRelativeString(data, entry + 0x10);
+                    stage.RawRecord = Slice(data, entry, layout.StageSize);
+                    stage.StageName = ReadRelativeString(data, entry);
+                    stage.StageMessageID = ReadRelativeString(data, entry + 1 * layout.SlotSize);
+                    stage.StageFilter = ReadRelativeString(data, entry + 2 * layout.SlotSize);
 
-                    int pathCount = ReadCount(data, entry + 0x18, "resource path", index);
-                    int pathListBase = CheckedRelative(data, entry + 0x20, "resource path list");
-                    EnsureRange(data, pathListBase, checked(pathCount * 0x08), "resource path list");
+                    int pathCount = ReadCount(data, entry + 3 * layout.SlotSize, "resource path", index);
+                    int pathListBase = CheckedRelative(data, entry + 4 * layout.SlotSize, "resource path list");
+                    EnsureRange(data, pathListBase, checked(pathCount * layout.SlotSize), "resource path list");
                     for (int pathIndex = 0; pathIndex < pathCount; pathIndex++)
                     {
-                        int slot = checked(pathListBase + pathIndex * 0x08);
+                        int slot = checked(pathListBase + pathIndex * layout.SlotSize);
                         stage.FilePaths.Add(new StageInfoPath { FilePath = ReadRelativeString(data, slot) });
                     }
 
-                    int objectCount = ReadCount(data, entry + 0x28, "object", index);
-                    int objectListBase = CheckedRelative(data, entry + 0x30, "object list");
-                    EnsureRange(data, objectListBase, checked(objectCount * ObjectRecordSize), "object list");
+                    int objectCount = ReadCount(data, entry + 5 * layout.SlotSize, "object", index);
+                    int objectListBase = CheckedRelative(data, entry + 6 * layout.SlotSize, "object list");
+                    EnsureRange(data, objectListBase, checked(objectCount * layout.ObjectSize), "object list");
                     for (int objectIndex = 0; objectIndex < objectCount; objectIndex++)
                     {
-                        int objectEntry = checked(objectListBase + objectIndex * ObjectRecordSize);
+                        int objectEntry = checked(objectListBase + objectIndex * layout.ObjectSize);
                         StageInfoObject stageObject = StageInfoObject.CreateDefault();
-                        stageObject.RawRecord = Slice(data, objectEntry, ObjectRecordSize);
-                        stageObject.ObjectFilePath = ReadRelativeString(data, objectEntry + 0x00);
-                        stageObject.ObjectName = ReadRelativeString(data, objectEntry + 0x08);
-                        stageObject.PositionFilePath = ReadRelativeString(data, objectEntry + 0x10);
-                        stageObject.PositionBoneName = ReadRelativeString(data, objectEntry + 0x18);
-                        stageObject.EntryType = ReadInt32(data, objectEntry + 0x20);
-                        stageObject.AnimationSpeed = ReadSingle(data, objectEntry + 0x24);
-                        stageObject.EnableCameraHideObject = ReadInt32(data, objectEntry + 0x28) != 0;
-                        stageObject.IsRigidBody = ReadInt32(data, objectEntry + 0x2C) != 0;
-                        stageObject.BreakableObjectPath = ReadRelativeString(data, objectEntry + 0x38);
-                        stageObject.BreakableObjectEffect01 = ReadRelativeString(data, objectEntry + 0x40);
-                        stageObject.BreakableObjectSpeed01 = ReadSingle(data, objectEntry + 0x48);
-                        stageObject.BreakableObjectEffect02 = ReadRelativeString(data, objectEntry + 0x50);
-                        stageObject.BreakableObjectSpeed02 = ReadSingle(data, objectEntry + 0x58);
-                        stageObject.BreakableObjectEffect03 = ReadRelativeString(data, objectEntry + 0x60);
-                        stageObject.BreakableObjectSpeed03 = ReadSingle(data, objectEntry + 0x68);
-                        stageObject.BreakableConstantA = ReadInt32(data, objectEntry + 0x70);
-                        stageObject.BreakableConstantB = ReadInt32(data, objectEntry + 0x74);
-                        stageObject.BreakableWallEffect01 = ReadRelativeString(data, objectEntry + 0x78);
-                        stageObject.BreakableWallValue1 = ReadInt32(data, objectEntry + 0x80);
-                        stageObject.BreakableWallValue2 = ReadInt32(data, objectEntry + 0x84);
-                        stageObject.BreakableWallEffect02 = ReadRelativeString(data, objectEntry + 0x88);
-                        stageObject.BreakableWallEffect03 = ReadRelativeString(data, objectEntry + 0x90);
-                        stageObject.BreakableWallVolume = ReadSingle(data, objectEntry + 0x98);
-                        stageObject.BreakableWallSound = ReadRelativeString(data, objectEntry + 0xA0);
+                        stageObject.RawRecord = Slice(data, objectEntry, layout.ObjectSize);
+                        stageObject.ObjectFilePath = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x00));
+                        stageObject.ObjectName = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x08));
+                        stageObject.PositionFilePath = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x10));
+                        stageObject.PositionBoneName = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x18));
+                        stageObject.EntryType = (ObjectEntryType)ReadInt32(data, objectEntry + layout.ObjectOffset(0x20));
+                        stageObject.AnimationSpeed = ReadSingle(data, objectEntry + layout.ObjectOffset(0x24));
+                        stageObject.EnableCameraHideObject = ReadInt32(data, objectEntry + layout.ObjectOffset(0x28)) != 0;
+                        stageObject.IsRigidBody = ReadInt32(data, objectEntry + layout.ObjectOffset(0x2C)) != 0;
+                        stageObject.BreakableObjectPath = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x38));
+                        stageObject.BreakableObjectEffect01 = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x40));
+                        stageObject.BreakableObjectSpeed01 = ReadSingle(data, objectEntry + layout.ObjectOffset(0x48));
+                        stageObject.BreakableObjectEffect02 = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x50));
+                        stageObject.BreakableObjectSpeed02 = ReadSingle(data, objectEntry + layout.ObjectOffset(0x58));
+                        stageObject.BreakableObjectEffect03 = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x60));
+                        stageObject.BreakableObjectSpeed03 = ReadSingle(data, objectEntry + layout.ObjectOffset(0x68));
+                        stageObject.BreakableConstantA = ReadInt32(data, objectEntry + layout.ObjectOffset(0x70));
+                        stageObject.BreakableConstantB = ReadInt32(data, objectEntry + layout.ObjectOffset(0x74));
+                        stageObject.BreakableWallEffect01 = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x78));
+                        stageObject.BreakableWallValue1 = ReadInt32(data, objectEntry + layout.ObjectOffset(0x80));
+                        stageObject.BreakableWallValue2 = ReadInt32(data, objectEntry + layout.ObjectOffset(0x84));
+                        stageObject.BreakableWallEffect02 = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x88));
+                        stageObject.BreakableWallEffect03 = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x90));
+                        stageObject.BreakableWallVolume = ReadSingle(data, objectEntry + layout.ObjectOffset(0x98));
+                        stageObject.BreakableWallSound = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0xA0));
                         stage.Objects.Add(stageObject);
                     }
 
-                    stage.Weather = ReadInt32(data, entry + 0x38);
-                    stage.PlayerAmbientColor = ReadColor(data, entry + 0x3C);
-                    stage.RayCutOffShadeColor = ReadColor(data, entry + 0x40);
-                    stage.EffectAmbientColor = ReadColor(data, entry + 0x44);
-                    stage.UnknownColor = ReadColor(data, entry + 0x48);
-                    stage.EnableBrightnessAdjustment = ReadInt32(data, entry + 0x4C) != 0;
-                    stage.Brightness = ReadSingle(data, entry + 0x50);
-                    stage.Contrast = ReadSingle(data, entry + 0x54);
-                    stage.EnableLensFlare = ReadInt32(data, entry + 0x58) != 0;
-                    stage.LensFlare = ReadInt32(data, entry + 0x5C);
-                    stage.LensFlarePositionX = ReadSingle(data, entry + 0x60);
-                    stage.LensFlarePositionY = ReadSingle(data, entry + 0x64);
-                    stage.LensFlarePositionZ = ReadSingle(data, entry + 0x68);
-                    stage.LensFlareAlpha = ReadSingle(data, entry + 0x6C);
-                    stage.ParallelAmbientColor = ReadColor(data, entry + 0x70);
-                    stage.RayCutOffNormalColor = ReadColor(data, entry + 0x74);
-                    stage.LightPointDirectionX = ReadSingle(data, entry + 0x78);
-                    stage.LightPointDirectionY = ReadSingle(data, entry + 0x7C);
-                    stage.LightPointDirectionZ = ReadSingle(data, entry + 0x80);
-                    stage.EnableShadowColor = ReadInt32(data, entry + 0x84) != 0;
-                    stage.ShadowColor = ReadColor(data, entry + 0x88);
-                    stage.EnableFog = ReadInt32(data, entry + 0x8C) != 0;
-                    stage.FogStartDistance = ReadSingle(data, entry + 0x90);
-                    stage.FogEndDistance = ReadSingle(data, entry + 0x94);
-                    stage.FogStrength = ReadSingle(data, entry + 0x98);
-                    stage.FogColor = ReadColor(data, entry + 0x9C);
-                    stage.EnableMonoColorFilter = ReadInt32(data, entry + 0xA0) != 0;
-                    stage.MonoBlueTone = ReadSingle(data, entry + 0xA4);
-                    stage.MonoRedTone = ReadSingle(data, entry + 0xA8);
-                    stage.MonoAlpha = ReadSingle(data, entry + 0xAC);
-                    stage.EnableGlareEffect = ReadInt32(data, entry + 0xB0) != 0;
-                    stage.GlareLuminanceThreshold = ReadSingle(data, entry + 0xB4);
-                    stage.GlareSubtracted = ReadSingle(data, entry + 0xB8);
-                    stage.GlareCompositionStrength = ReadSingle(data, entry + 0xBC);
-                    stage.EnableSoftFocus = ReadInt32(data, entry + 0xC4) != 0;
-                    stage.SoftFocusStrength = ReadSingle(data, entry + 0xC8);
-                    stage.EnableDOFBlur = ReadInt32(data, entry + 0xCC) != 0;
-                    stage.DOFFocalLength = ReadSingle(data, entry + 0xD0);
-                    stage.DOFShortDistance = ReadSingle(data, entry + 0xD4);
-                    stage.DOFLongDistance = ReadSingle(data, entry + 0xD8);
-                    stage.DOFAlpha = ReadSingle(data, entry + 0xDC);
-                    stage.EnableDOFEdgeBlur = ReadInt32(data, entry + 0xE0) != 0;
-                    stage.EnableSunShaft = ReadInt32(data, entry + 0xE4) != 0;
-                    stage.SunShaftStartDistance = ReadSingle(data, entry + 0xE8);
-                    stage.SunShaftEndDistance = ReadSingle(data, entry + 0xEC);
-                    stage.SunShaftAlpha = ReadSingle(data, entry + 0xF0);
-                    stage.SunShaftColor = ReadColor(data, entry + 0xF4);
-                    stage.SunShaftDirectionX = ReadSingle(data, entry + 0xF8);
-                    stage.SunShaftDirectionY = ReadSingle(data, entry + 0xFC);
-                    stage.SunShaftDirectionZ = ReadSingle(data, entry + 0x100);
-                    stage.SunShaftBlurWidth = ReadSingle(data, entry + 0x104);
-                    stage.SunShaftAttenuationCoefficient = ReadSingle(data, entry + 0x108);
-                    stage.RockColor = ReadColor(data, entry + 0x10C);
+                    // Scalar fields share the same ordering after seven pointer-sized slots.
+                    int settings = entry + 7 * layout.SlotSize - 0x38;
+                    stage.Weather = ReadInt32(data, settings + 0x38);
+                    stage.PlayerAmbientColor = ReadColor(data, settings + 0x3C);
+                    stage.RayCutOffShadeColor = ReadColor(data, settings + 0x40);
+                    stage.EffectAmbientColor = ReadColor(data, settings + 0x44);
+                    stage.UnknownColor = ReadColor(data, settings + 0x48);
+                    stage.EnableBrightnessAdjustment = ReadInt32(data, settings + 0x4C) != 0;
+                    stage.Brightness = ReadSingle(data, settings + 0x50);
+                    stage.Contrast = ReadSingle(data, settings + 0x54);
+                    stage.EnableLensFlare = ReadInt32(data, settings + 0x58) != 0;
+                    stage.LensFlare = ReadInt32(data, settings + 0x5C);
+                    stage.LensFlarePositionX = ReadSingle(data, settings + 0x60);
+                    stage.LensFlarePositionY = ReadSingle(data, settings + 0x64);
+                    stage.LensFlarePositionZ = ReadSingle(data, settings + 0x68);
+                    stage.LensFlareAlpha = ReadSingle(data, settings + 0x6C);
+                    stage.ParallelAmbientColor = ReadColor(data, settings + 0x70);
+                    stage.RayCutOffNormalColor = ReadColor(data, settings + 0x74);
+                    stage.LightPointDirectionX = ReadSingle(data, settings + 0x78);
+                    stage.LightPointDirectionY = ReadSingle(data, settings + 0x7C);
+                    stage.LightPointDirectionZ = ReadSingle(data, settings + 0x80);
+                    stage.EnableShadowColor = ReadInt32(data, settings + 0x84) != 0;
+                    stage.ShadowColor = ReadColor(data, settings + 0x88);
+                    stage.EnableFog = ReadInt32(data, settings + 0x8C) != 0;
+                    stage.FogStartDistance = ReadSingle(data, settings + 0x90);
+                    stage.FogEndDistance = ReadSingle(data, settings + 0x94);
+                    stage.FogStrength = ReadSingle(data, settings + 0x98);
+                    stage.FogColor = ReadColor(data, settings + 0x9C);
+                    stage.EnableMonoColorFilter = ReadInt32(data, settings + 0xA0) != 0;
+                    stage.MonoBlueTone = ReadSingle(data, settings + 0xA4);
+                    stage.MonoRedTone = ReadSingle(data, settings + 0xA8);
+                    stage.MonoAlpha = ReadSingle(data, settings + 0xAC);
+                    stage.EnableGlareEffect = ReadInt32(data, settings + 0xB0) != 0;
+                    stage.GlareLuminanceThreshold = ReadSingle(data, settings + 0xB4);
+                    stage.GlareSubtracted = ReadSingle(data, settings + 0xB8);
+                    stage.GlareCompositionStrength = ReadSingle(data, settings + 0xBC);
+                    stage.EnableSoftFocus = ReadInt32(data, settings + 0xC4) != 0;
+                    stage.SoftFocusStrength = ReadSingle(data, settings + 0xC8);
+                    stage.EnableDOFBlur = ReadInt32(data, settings + 0xCC) != 0;
+                    stage.DOFFocalLength = ReadSingle(data, settings + 0xD0);
+                    stage.DOFShortDistance = ReadSingle(data, settings + 0xD4);
+                    stage.DOFLongDistance = ReadSingle(data, settings + 0xD8);
+                    stage.DOFAlpha = ReadSingle(data, settings + 0xDC);
+                    stage.EnableDOFEdgeBlur = ReadInt32(data, settings + 0xE0) != 0;
+                    stage.EnableSunShaft = ReadInt32(data, settings + 0xE4) != 0;
+                    stage.SunShaftStartDistance = ReadSingle(data, settings + 0xE8);
+                    stage.SunShaftEndDistance = ReadSingle(data, settings + 0xEC);
+                    stage.SunShaftAlpha = ReadSingle(data, settings + 0xF0);
+                    stage.SunShaftColor = ReadColor(data, settings + 0xF4);
+                    stage.SunShaftDirectionX = ReadSingle(data, settings + 0xF8);
+                    stage.SunShaftDirectionY = ReadSingle(data, settings + 0xFC);
+                    stage.SunShaftDirectionZ = ReadSingle(data, settings + 0x100);
+                    stage.SunShaftBlurWidth = ReadSingle(data, settings + 0x104);
+                    stage.SunShaftAttenuationCoefficient = ReadSingle(data, settings + 0x108);
+                    stage.RockColor = ReadColor(data, settings + 0x10C);
                     document.Stages.Add(stage);
                 }
                 return document;
             }
 
-            public static byte[] Write(IList<StageInfoStage> stages, string fileBinName)
+            private static void WriteX64Header(ByteBuilder writer, string fileBinName)
             {
                 string binName = string.IsNullOrWhiteSpace(fileBinName) ? "stageInfo" : fileBinName;
                 string binPath = "bin_le/x64/" + binName + ".bin";
-                ByteBuilder writer = new ByteBuilder(8192);
                 writer.Write(ContainerHeader);
                 writer.WriteByte(0);
                 writer.WriteCString(binPath);
@@ -2033,140 +2143,163 @@ namespace NSUNS4_Character_Manager.Misc
                     0,0,0,0, 0,0x79,0,0, 0,0,0,0, 0,0,0,1,
                     0,0x79,0,0, 0,0,0,0
                 });
-                int size1Index = writer.Length - 0x10;
-                int size2Index = writer.Length - 0x04;
-                int countIndex = writer.Length + 0x04;
-                writer.Write(new byte[0x10] { 0xF2,0x03,0,0, 0,0,0,0, 0x08,0,0,0, 0,0,0,0 });
+            }
+
+            public static byte[] Write(IList<StageInfoStage> stages, string fileBinName, StageInfoDocument container)
+            {
+                var layout = new Layout(container != null);
+                var writer = new ByteBuilder(8192);
+                if (layout.Win32) writer.Write(container.Prefix);
+                else WriteX64Header(writer, fileBinName);
+
+                int marker = writer.Length;
+                writer.Write(Marker);
+                writer.WriteZeros(4 + layout.SlotSize);
+                writer.WriteLE32At(marker + 4, stages.Count);
+                writer.WriteLE32At(marker + 8, layout.SlotSize);
+                // WIN32 stores all strings after the tables, ordered by pointer location.
+                var strings = layout.Win32 ? new SortedDictionary<int, string>() : null;
 
                 int start = writer.Length;
-                writer.WriteZeros(checked(stages.Count * StageRecordSize));
+                writer.WriteZeros(checked(stages.Count * layout.StageSize));
                 int[] pathBases = new int[stages.Count];
                 int[] objectBases = new int[stages.Count];
 
                 for (int stageIndex = 0; stageIndex < stages.Count; stageIndex++)
                 {
                     StageInfoStage stage = stages[stageIndex];
-                    int entry = start + stageIndex * StageRecordSize;
-                    if (stage.RawRecord != null && stage.RawRecord.Length == StageRecordSize)
+                    int entry = start + stageIndex * layout.StageSize;
+                    if (stage.RawRecord != null && stage.RawRecord.Length == layout.StageSize)
                         writer.WriteAt(entry, stage.RawRecord);
 
-                    int stageNamePosition = writer.Length; writer.WriteCString(stage.StageName);
-                    int messagePosition = writer.Length; writer.WriteCString(stage.StageMessageID);
-                    int filterPosition = writer.Length; writer.WriteCString(stage.StageFilter);
-                    pathBases[stageIndex] = writer.Length; writer.WriteZeros(checked(stage.FilePaths.Count * 0x08));
-                    objectBases[stageIndex] = writer.Length; writer.WriteZeros(checked(stage.Objects.Count * ObjectRecordSize));
+                    WriteRelativeString(writer, strings, entry, stage.StageName);
+                    WriteRelativeString(writer, strings, entry + 1 * layout.SlotSize, stage.StageMessageID);
+                    WriteRelativeString(writer, strings, entry + 2 * layout.SlotSize, stage.StageFilter);
+                    pathBases[stageIndex] = writer.Length; writer.WriteZeros(checked(stage.FilePaths.Count * layout.SlotSize));
+                    objectBases[stageIndex] = writer.Length; writer.WriteZeros(checked(stage.Objects.Count * layout.ObjectSize));
 
-                    writer.WriteLE32At(entry + 0x00, stageNamePosition - (entry + 0x00));
-                    writer.WriteLE32At(entry + 0x08, messagePosition - (entry + 0x08));
-                    writer.WriteLE32At(entry + 0x10, filterPosition - (entry + 0x10));
-                    writer.WriteLE32At(entry + 0x18, stage.FilePaths.Count);
-                    writer.WriteLE32At(entry + 0x20, pathBases[stageIndex] - (entry + 0x20));
-                    writer.WriteLE32At(entry + 0x28, stage.Objects.Count);
-                    writer.WriteLE32At(entry + 0x30, objectBases[stageIndex] - (entry + 0x30));
-                    writer.WriteLE32At(entry + 0x38, stage.Weather);
-                    writer.WriteColorAt(entry + 0x3C, stage.PlayerAmbientColor);
-                    writer.WriteColorAt(entry + 0x40, stage.RayCutOffShadeColor);
-                    writer.WriteColorAt(entry + 0x44, stage.EffectAmbientColor);
-                    writer.WriteColorAt(entry + 0x48, stage.UnknownColor);
-                    writer.WriteBool32At(entry + 0x4C, stage.EnableBrightnessAdjustment);
-                    writer.WriteSingleAt(entry + 0x50, stage.Brightness);
-                    writer.WriteSingleAt(entry + 0x54, stage.Contrast);
-                    writer.WriteBool32At(entry + 0x58, stage.EnableLensFlare);
-                    writer.WriteLE32At(entry + 0x5C, stage.LensFlare);
-                    writer.WriteSingleAt(entry + 0x60, stage.LensFlarePositionX);
-                    writer.WriteSingleAt(entry + 0x64, stage.LensFlarePositionY);
-                    writer.WriteSingleAt(entry + 0x68, stage.LensFlarePositionZ);
-                    writer.WriteSingleAt(entry + 0x6C, stage.LensFlareAlpha);
-                    writer.WriteColorAt(entry + 0x70, stage.ParallelAmbientColor);
-                    writer.WriteColorAt(entry + 0x74, stage.RayCutOffNormalColor);
-                    writer.WriteSingleAt(entry + 0x78, stage.LightPointDirectionX);
-                    writer.WriteSingleAt(entry + 0x7C, stage.LightPointDirectionY);
-                    writer.WriteSingleAt(entry + 0x80, stage.LightPointDirectionZ);
-                    writer.WriteBool32At(entry + 0x84, stage.EnableShadowColor);
-                    writer.WriteColorAt(entry + 0x88, stage.ShadowColor);
-                    writer.WriteBool32At(entry + 0x8C, stage.EnableFog);
-                    writer.WriteSingleAt(entry + 0x90, stage.FogStartDistance);
-                    writer.WriteSingleAt(entry + 0x94, stage.FogEndDistance);
-                    writer.WriteSingleAt(entry + 0x98, stage.FogStrength);
-                    writer.WriteColorAt(entry + 0x9C, stage.FogColor);
-                    writer.WriteBool32At(entry + 0xA0, stage.EnableMonoColorFilter);
-                    writer.WriteSingleAt(entry + 0xA4, stage.MonoBlueTone);
-                    writer.WriteSingleAt(entry + 0xA8, stage.MonoRedTone);
-                    writer.WriteSingleAt(entry + 0xAC, stage.MonoAlpha);
-                    writer.WriteBool32At(entry + 0xB0, stage.EnableGlareEffect);
-                    writer.WriteSingleAt(entry + 0xB4, stage.GlareLuminanceThreshold);
-                    writer.WriteSingleAt(entry + 0xB8, stage.GlareSubtracted);
-                    writer.WriteSingleAt(entry + 0xBC, stage.GlareCompositionStrength);
-                    writer.WriteBool32At(entry + 0xC4, stage.EnableSoftFocus);
-                    writer.WriteSingleAt(entry + 0xC8, stage.SoftFocusStrength);
-                    writer.WriteBool32At(entry + 0xCC, stage.EnableDOFBlur);
-                    writer.WriteSingleAt(entry + 0xD0, stage.DOFFocalLength);
-                    writer.WriteSingleAt(entry + 0xD4, stage.DOFShortDistance);
-                    writer.WriteSingleAt(entry + 0xD8, stage.DOFLongDistance);
-                    writer.WriteSingleAt(entry + 0xDC, stage.DOFAlpha);
-                    writer.WriteBool32At(entry + 0xE0, stage.EnableDOFEdgeBlur);
-                    writer.WriteBool32At(entry + 0xE4, stage.EnableSunShaft);
-                    writer.WriteSingleAt(entry + 0xE8, stage.SunShaftStartDistance);
-                    writer.WriteSingleAt(entry + 0xEC, stage.SunShaftEndDistance);
-                    writer.WriteSingleAt(entry + 0xF0, stage.SunShaftAlpha);
-                    writer.WriteColorAt(entry + 0xF4, stage.SunShaftColor);
-                    writer.WriteSingleAt(entry + 0xF8, stage.SunShaftDirectionX);
-                    writer.WriteSingleAt(entry + 0xFC, stage.SunShaftDirectionY);
-                    writer.WriteSingleAt(entry + 0x100, stage.SunShaftDirectionZ);
-                    writer.WriteSingleAt(entry + 0x104, stage.SunShaftBlurWidth);
-                    writer.WriteSingleAt(entry + 0x108, stage.SunShaftAttenuationCoefficient);
-                    writer.WriteColorAt(entry + 0x10C, stage.RockColor);
+                    writer.WriteLE32At(entry + 3 * layout.SlotSize, stage.FilePaths.Count);
+                    writer.WriteLE32At(entry + 4 * layout.SlotSize, pathBases[stageIndex] - (entry + 4 * layout.SlotSize));
+                    writer.WriteLE32At(entry + 5 * layout.SlotSize, stage.Objects.Count);
+                    writer.WriteLE32At(entry + 6 * layout.SlotSize, objectBases[stageIndex] - (entry + 6 * layout.SlotSize));
+                    int settings = entry + 7 * layout.SlotSize - 0x38;
+                    writer.WriteLE32At(settings + 0x38, stage.Weather);
+                    writer.WriteColorAt(settings + 0x3C, stage.PlayerAmbientColor);
+                    writer.WriteColorAt(settings + 0x40, stage.RayCutOffShadeColor);
+                    writer.WriteColorAt(settings + 0x44, stage.EffectAmbientColor);
+                    writer.WriteColorAt(settings + 0x48, stage.UnknownColor);
+                    writer.WriteBool32At(settings + 0x4C, stage.EnableBrightnessAdjustment);
+                    writer.WriteSingleAt(settings + 0x50, stage.Brightness);
+                    writer.WriteSingleAt(settings + 0x54, stage.Contrast);
+                    writer.WriteBool32At(settings + 0x58, stage.EnableLensFlare);
+                    writer.WriteLE32At(settings + 0x5C, stage.LensFlare);
+                    writer.WriteSingleAt(settings + 0x60, stage.LensFlarePositionX);
+                    writer.WriteSingleAt(settings + 0x64, stage.LensFlarePositionY);
+                    writer.WriteSingleAt(settings + 0x68, stage.LensFlarePositionZ);
+                    writer.WriteSingleAt(settings + 0x6C, stage.LensFlareAlpha);
+                    writer.WriteColorAt(settings + 0x70, stage.ParallelAmbientColor);
+                    writer.WriteColorAt(settings + 0x74, stage.RayCutOffNormalColor);
+                    writer.WriteSingleAt(settings + 0x78, stage.LightPointDirectionX);
+                    writer.WriteSingleAt(settings + 0x7C, stage.LightPointDirectionY);
+                    writer.WriteSingleAt(settings + 0x80, stage.LightPointDirectionZ);
+                    writer.WriteBool32At(settings + 0x84, stage.EnableShadowColor);
+                    writer.WriteColorAt(settings + 0x88, stage.ShadowColor);
+                    writer.WriteBool32At(settings + 0x8C, stage.EnableFog);
+                    writer.WriteSingleAt(settings + 0x90, stage.FogStartDistance);
+                    writer.WriteSingleAt(settings + 0x94, stage.FogEndDistance);
+                    writer.WriteSingleAt(settings + 0x98, stage.FogStrength);
+                    writer.WriteColorAt(settings + 0x9C, stage.FogColor);
+                    writer.WriteBool32At(settings + 0xA0, stage.EnableMonoColorFilter);
+                    writer.WriteSingleAt(settings + 0xA4, stage.MonoBlueTone);
+                    writer.WriteSingleAt(settings + 0xA8, stage.MonoRedTone);
+                    writer.WriteSingleAt(settings + 0xAC, stage.MonoAlpha);
+                    writer.WriteBool32At(settings + 0xB0, stage.EnableGlareEffect);
+                    writer.WriteSingleAt(settings + 0xB4, stage.GlareLuminanceThreshold);
+                    writer.WriteSingleAt(settings + 0xB8, stage.GlareSubtracted);
+                    writer.WriteSingleAt(settings + 0xBC, stage.GlareCompositionStrength);
+                    writer.WriteBool32At(settings + 0xC4, stage.EnableSoftFocus);
+                    writer.WriteSingleAt(settings + 0xC8, stage.SoftFocusStrength);
+                    writer.WriteBool32At(settings + 0xCC, stage.EnableDOFBlur);
+                    writer.WriteSingleAt(settings + 0xD0, stage.DOFFocalLength);
+                    writer.WriteSingleAt(settings + 0xD4, stage.DOFShortDistance);
+                    writer.WriteSingleAt(settings + 0xD8, stage.DOFLongDistance);
+                    writer.WriteSingleAt(settings + 0xDC, stage.DOFAlpha);
+                    writer.WriteBool32At(settings + 0xE0, stage.EnableDOFEdgeBlur);
+                    writer.WriteBool32At(settings + 0xE4, stage.EnableSunShaft);
+                    writer.WriteSingleAt(settings + 0xE8, stage.SunShaftStartDistance);
+                    writer.WriteSingleAt(settings + 0xEC, stage.SunShaftEndDistance);
+                    writer.WriteSingleAt(settings + 0xF0, stage.SunShaftAlpha);
+                    writer.WriteColorAt(settings + 0xF4, stage.SunShaftColor);
+                    writer.WriteSingleAt(settings + 0xF8, stage.SunShaftDirectionX);
+                    writer.WriteSingleAt(settings + 0xFC, stage.SunShaftDirectionY);
+                    writer.WriteSingleAt(settings + 0x100, stage.SunShaftDirectionZ);
+                    writer.WriteSingleAt(settings + 0x104, stage.SunShaftBlurWidth);
+                    writer.WriteSingleAt(settings + 0x108, stage.SunShaftAttenuationCoefficient);
+                    writer.WriteColorAt(settings + 0x10C, stage.RockColor);
 
                     for (int pathIndex = 0; pathIndex < stage.FilePaths.Count; pathIndex++)
                     {
-                        int slot = pathBases[stageIndex] + pathIndex * 0x08;
-                        writer.WriteLE32At(slot, writer.Length - slot);
-                        writer.WriteCString(stage.FilePaths[pathIndex].FilePath);
+                        int slot = pathBases[stageIndex] + pathIndex * layout.SlotSize;
+                        WriteRelativeString(writer, strings, slot, stage.FilePaths[pathIndex].FilePath);
                     }
 
                     for (int objectIndex = 0; objectIndex < stage.Objects.Count; objectIndex++)
                     {
                         StageInfoObject stageObject = stage.Objects[objectIndex];
-                        int objectEntry = objectBases[stageIndex] + objectIndex * ObjectRecordSize;
-                        if (stageObject.RawRecord != null && stageObject.RawRecord.Length == ObjectRecordSize)
+                        int objectEntry = objectBases[stageIndex] + objectIndex * layout.ObjectSize;
+                        if (stageObject.RawRecord != null && stageObject.RawRecord.Length == layout.ObjectSize)
                             writer.WriteAt(objectEntry, stageObject.RawRecord);
 
-                        WriteRelativeString(writer, objectEntry + 0x00, stageObject.ObjectFilePath);
-                        WriteRelativeString(writer, objectEntry + 0x08, stageObject.ObjectName);
-                        WriteRelativeString(writer, objectEntry + 0x10, stageObject.PositionFilePath);
-                        WriteRelativeString(writer, objectEntry + 0x18, stageObject.PositionBoneName);
-                        writer.WriteLE32At(objectEntry + 0x20, stageObject.EntryType);
-                        writer.WriteSingleAt(objectEntry + 0x24, stageObject.AnimationSpeed);
-                        writer.WriteBool32At(objectEntry + 0x28, stageObject.EnableCameraHideObject);
-                        writer.WriteBool32At(objectEntry + 0x2C, stageObject.IsRigidBody);
-                        WriteRelativeString(writer, objectEntry + 0x38, stageObject.BreakableObjectPath);
-                        WriteRelativeString(writer, objectEntry + 0x40, stageObject.BreakableObjectEffect01);
-                        writer.WriteSingleAt(objectEntry + 0x48, stageObject.BreakableObjectSpeed01);
-                        WriteRelativeString(writer, objectEntry + 0x50, stageObject.BreakableObjectEffect02);
-                        writer.WriteSingleAt(objectEntry + 0x58, stageObject.BreakableObjectSpeed02);
-                        WriteRelativeString(writer, objectEntry + 0x60, stageObject.BreakableObjectEffect03);
-                        writer.WriteSingleAt(objectEntry + 0x68, stageObject.BreakableObjectSpeed03);
-                        writer.WriteLE32At(objectEntry + 0x70, stageObject.BreakableConstantA);
-                        writer.WriteLE32At(objectEntry + 0x74, stageObject.BreakableConstantB);
-                        WriteRelativeString(writer, objectEntry + 0x78, stageObject.BreakableWallEffect01);
-                        writer.WriteLE32At(objectEntry + 0x80, stageObject.BreakableWallValue1);
-                        writer.WriteLE32At(objectEntry + 0x84, stageObject.BreakableWallValue2);
-                        WriteRelativeString(writer, objectEntry + 0x88, stageObject.BreakableWallEffect02);
-                        WriteRelativeString(writer, objectEntry + 0x90, stageObject.BreakableWallEffect03);
-                        writer.WriteSingleAt(objectEntry + 0x98, stageObject.BreakableWallVolume);
-                        WriteRelativeString(writer, objectEntry + 0xA0, stageObject.BreakableWallSound);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x00), stageObject.ObjectFilePath);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x08), stageObject.ObjectName);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x10), stageObject.PositionFilePath);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x18), stageObject.PositionBoneName);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x20), (int)stageObject.EntryType);
+                        writer.WriteSingleAt(objectEntry + layout.ObjectOffset(0x24), stageObject.AnimationSpeed);
+                        writer.WriteBool32At(objectEntry + layout.ObjectOffset(0x28), stageObject.EnableCameraHideObject);
+                        writer.WriteBool32At(objectEntry + layout.ObjectOffset(0x2C), stageObject.IsRigidBody);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x38), stageObject.BreakableObjectPath);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x40), stageObject.BreakableObjectEffect01);
+                        writer.WriteSingleAt(objectEntry + layout.ObjectOffset(0x48), stageObject.BreakableObjectSpeed01);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x50), stageObject.BreakableObjectEffect02);
+                        writer.WriteSingleAt(objectEntry + layout.ObjectOffset(0x58), stageObject.BreakableObjectSpeed02);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x60), stageObject.BreakableObjectEffect03);
+                        writer.WriteSingleAt(objectEntry + layout.ObjectOffset(0x68), stageObject.BreakableObjectSpeed03);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x70), stageObject.BreakableConstantA);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x74), stageObject.BreakableConstantB);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x78), stageObject.BreakableWallEffect01);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x80), stageObject.BreakableWallValue1);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x84), stageObject.BreakableWallValue2);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x88), stageObject.BreakableWallEffect02);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x90), stageObject.BreakableWallEffect03);
+                        writer.WriteSingleAt(objectEntry + layout.ObjectOffset(0x98), stageObject.BreakableWallVolume);
+                        WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0xA0), stageObject.BreakableWallSound);
                     }
                 }
 
-                writer.WriteBE32At(size1Index, writer.Length - start + 0x14);
-                writer.WriteBE32At(size2Index, writer.Length - start + 0x10);
-                writer.WriteLE32At(countIndex, stages.Count);
-                writer.Write(new byte[20] { 0,0,0,8, 0,0,0,2, 0,0x79,0xE9,0x77, 0,0,0,4, 0,0,0,0 });
+                if (strings != null)
+                {
+                    foreach (var item in strings)
+                    {
+                        writer.WriteLE32At(item.Key, writer.Length - item.Key);
+                        writer.WriteCString(item.Value);
+                        writer.Align4();
+                    }
+                }
+                writer.WriteBE32At(marker - 0x10, writer.Length - marker + 4);
+                writer.WriteBE32At(marker - 4, writer.Length - marker);
+                if (layout.Win32) writer.Write(container.Suffix);
+                else writer.Write(new byte[20] { 0,0,0,8, 0,0,0,2, 0,0x79,0xE9,0x77, 0,0,0,4, 0,0,0,0 });
                 return writer.ToArray();
             }
 
-            private static void WriteRelativeString(ByteBuilder writer, int pointerSlot, string value)
+            private static void WriteRelativeString(ByteBuilder writer, SortedDictionary<int, string> strings, int pointerSlot, string value)
             {
+                if (strings != null)
+                {
+                    strings.Add(pointerSlot, value);
+                    return;
+                }
                 writer.WriteLE32At(pointerSlot, writer.Length - pointerSlot);
                 writer.WriteCString(value);
             }
@@ -2194,10 +2327,13 @@ namespace NSUNS4_Character_Manager.Misc
 
             private static bool IsPlausibleMarker(byte[] data, int index)
             {
-                if (index + 0x10 > data.Length) return false;
+                if (index + 12 > data.Length) return false;
                 int count = ReadInt32(data, index + 4);
                 if (count < 0 || count > 100000) return false;
-                long end = index + 0x10L + count * (long)StageRecordSize;
+                int width = ReadInt32(data, index + 8);
+                if (width != 4 && width != 8) return false;
+                var layout = new Layout(width == 4);
+                long end = index + 8L + width + count * (long)layout.StageSize;
                 return end <= data.Length;
             }
 

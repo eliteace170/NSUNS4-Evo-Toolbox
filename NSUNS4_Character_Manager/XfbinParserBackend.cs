@@ -33,6 +33,48 @@ namespace NSUNS4_Character_Manager
             container = new XfbinContainer(File.ReadAllBytes(SourceFilePath));
         }
 
+        private XfbinParserBackend(string sourceFilePath, byte[] source)
+        {
+            SourceFilePath = sourceFilePath;
+            container = new XfbinContainer(source);
+        }
+
+        internal XfbinParserBackend ForkOriginal()
+        {
+            EnsureOpen();
+            return new XfbinParserBackend(SourceFilePath, container.Source);
+        }
+
+        internal void AddBinaryChunkPage(string name, string path, byte[] data, int version, int attribute)
+        {
+            EnsureOpen();
+            var identity = new XfbinParserChunkMap { Name = name, Path = path, Type = BinaryChunkType };
+            XfbinContainer.ValidateIdentity(identity);
+            var page = container.AddPage(version, attribute);
+            var chunk = container.AddChunk(page, identity, data, version, attribute);
+            container.SetMaps(page, chunk, new List<XfbinParserChunkMap>
+            {
+                container.Identity(page, page.Chunks[0]),
+                identity,
+                container.Identity(page, page.Chunks[page.Chunks.Count - 1]),
+                container.Identity(page.Maps[2])
+            });
+        }
+
+        internal void RemoveBinaryChunk(XfbinBinaryChunkItem item)
+        {
+            ValidateItem(item);
+            container.RemoveBinaryChunk(item.SourcePage, item.SourceChunk);
+        }
+
+        internal void RenameBinaryChunk(XfbinBinaryChunkItem item, string name, string path)
+        {
+            ValidateItem(item);
+            var identity = new XfbinParserChunkMap { Name = name, Path = path, Type = BinaryChunkType };
+            XfbinContainer.ValidateIdentity(identity);
+            container.Rename(item.SourcePage, item.SourceChunk, identity);
+        }
+
         public List<XfbinBinaryChunkPage> GetBinaryChunkPages() { return GetChunkPages(BinaryChunkType); }
         public List<XfbinBinaryChunkItem> GetBinaryChunks() { return GetChunkItems(BinaryChunkType); }
 

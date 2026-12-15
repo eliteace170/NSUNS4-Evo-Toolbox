@@ -247,6 +247,13 @@
     <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CommandListCloneDialog.Designer.cs">
       <DependentUpon>Tool_CommandListCloneDialog.cs</DependentUpon>
     </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\PlayerDecalSettingTable.cs" />
+    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDecalSettingEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDecalSettingEditor.Designer.cs">
+      <DependentUpon>Tool_PlayerDecalSettingEditor.cs</DependentUpon>
+    </Compile>
     <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDoubleEffectParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -519,6 +526,9 @@
     <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_CpuParamEditor.resx">
       <DependentUpon>Tool_CpuParamEditor.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDecalSettingEditor.resx">
+      <DependentUpon>Tool_PlayerDecalSettingEditor.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDoubleEffectParamEditor.resx">
       <DependentUpon>Tool_PlayerDoubleEffectParamEditor.cs</DependentUpon>
     </EmbeddedResource>
@@ -626,6 +636,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="app.config" />
+    <None Include="01 editor templates\playerDecalSetting.bt" />
     <None Include="01 editor templates\playerDoubleEffectParam.bt" />
     <None Include="docs\PlayerDoubleEffectParamEditor.md" />
     <None Include="packages.config" />
