@@ -41,7 +41,12 @@ namespace NSUNS4_Character_Manager
         private const int LOAD_ULTIMATE2 = 0x0200;
         private const int LOAD_ULTIMATE3 = 0x0400;
         private const int LOAD_ULTIMATE4 = 0x0800;
+        private const int LOAD_UNUSED = 0x1000;
         private const int LOAD_JUTSU6 = 0x2000;
+        // Every flag that has a checkbox; any other bits are kept as they are when an entry is saved.
+        private const int CheckboxFlags = 0x3FFF;
+        private const int TypeCount = 19;
+        private const int MaxStringLength = 31;
         private const string ClipboardPrefix = "PRMLOAD_ENTRY_V1";
         private bool syncingConditionControls = false;
         private bool movingEntry = false;
@@ -117,6 +122,7 @@ namespace NSUNS4_Character_Manager
             checkConditionUltimate2.Checked = (condition & LOAD_ULTIMATE2) != 0;
             checkConditionUltimate3.Checked = (condition & LOAD_ULTIMATE3) != 0;
             checkConditionUltimate4.Checked = (condition & LOAD_ULTIMATE4) != 0;
+            checkConditionUnused.Checked = (condition & LOAD_UNUSED) != 0;
             syncingConditionControls = false;
         }
 
@@ -136,6 +142,7 @@ namespace NSUNS4_Character_Manager
             if (checkConditionUltimate2.Checked) condition |= LOAD_ULTIMATE2;
             if (checkConditionUltimate3.Checked) condition |= LOAD_ULTIMATE3;
             if (checkConditionUltimate4.Checked) condition |= LOAD_ULTIMATE4;
+            if (checkConditionUnused.Checked) condition |= LOAD_UNUSED;
             return condition;
         }
 
@@ -146,6 +153,37 @@ namespace NSUNS4_Character_Manager
             syncingConditionControls = true;
             numericUpDown1.Value = BuildConditionValueFromFlags();
             syncingConditionControls = false;
+        }
+
+        // Shows a type value in the dropdown; values the dropdown doesn't list get an "Other value (N)" item.
+        private void SetTypeValue(int value)
+        {
+            while (comboBox1.Items.Count > TypeCount)
+                comboBox1.Items.RemoveAt(TypeCount);
+            if (value >= 0 && value < TypeCount)
+            {
+                comboBox1.SelectedIndex = value;
+                return;
+            }
+            comboBox1.Items.Add("Other value (" + value + ")");
+            comboBox1.SelectedIndex = TypeCount;
+            otherTypeValue = value;
+        }
+
+        private int GetTypeValue()
+        {
+            if (comboBox1.SelectedIndex >= TypeCount)
+                return otherTypeValue;
+            return comboBox1.SelectedIndex < 0 ? 0 : comboBox1.SelectedIndex;
+        }
+
+        private int otherTypeValue = 0;
+
+        // Path and name fields are 32 bytes and must end with a zero byte.
+        private static string FitString(string value)
+        {
+            value = value ?? "";
+            return value.Length > MaxStringLength ? value.Substring(0, MaxStringLength) : value;
         }
 
         public void OpenFile(string basepath = "")
@@ -307,19 +345,20 @@ namespace NSUNS4_Character_Manager
             totalSize = totalSize + 0x1C;
 
             int prmLoadIndex = totalSize;
-            actualFile = Main.b_AddBytes(actualFile, new byte[] { (byte)pathList.Count });
-            actualFile = Main.b_AddBytes(actualFile, new byte[] { 0x00, 0x00, 0x00});
+            actualFile = Main.b_AddBytes(actualFile, BitConverter.GetBytes(pathList.Count));
 
             for (int x = 0; x < pathList.Count; x++)
             {
                 // Add path
                 actualFile = Main.b_AddBytes(actualFile, new byte[] { 0x3F, 0x00, 0x00, 0x00 });
-                actualFile = Main.b_AddString(actualFile, pathList[x]);
-                for (int y = 0; y < 0x20 - pathList[x].Length; y++) actualFile = Main.b_AddBytes(actualFile, new byte[] { 0 });
+                string path = FitString(pathList[x]);
+                actualFile = Main.b_AddString(actualFile, path);
+                actualFile = Main.b_AddBytes(actualFile, new byte[0x20 - path.Length]);
 
                 // Add name
-                actualFile = Main.b_AddString(actualFile, nameList[x]);
-                for (int y = 0; y < 0x20 - nameList[x].Length; y++) actualFile = Main.b_AddBytes(actualFile, new byte[] { 0 });
+                string name = FitString(nameList[x]);
+                actualFile = Main.b_AddString(actualFile, name);
+                actualFile = Main.b_AddBytes(actualFile, new byte[0x20 - name.Length]);
 
                 // Add type and loading state
                 actualFile = Main.b_AddBytes(actualFile, BitConverter.GetBytes(typeList[x]));
@@ -386,7 +425,7 @@ namespace NSUNS4_Character_Manager
                 int x = listBox1.SelectedIndex;
                 textBox1.Text = pathList[x];
                 textBox2.Text = nameList[x];
-                comboBox1.SelectedIndex = typeList[x];
+                SetTypeValue(typeList[x]);
                 numericUpDown2.Value = costumeIndexList[x];
                 numericUpDown1.Value = loadcondList[x];
                 UpdateConditionFlagsFromValue(loadcondList[x]);
@@ -438,13 +477,13 @@ namespace NSUNS4_Character_Manager
             if (fileOpen == false || listBox1.SelectedIndex == -1) return;
 
             int x = listBox1.SelectedIndex;
-            pathList[x] = textBox1.Text;
-            nameList[x] = textBox2.Text;
-            typeList[x] = comboBox1.SelectedIndex;
+            pathList[x] = FitString(textBox1.Text);
+            nameList[x] = FitString(textBox2.Text);
+            typeList[x] = GetTypeValue();
             costumeIndexList[x] = (int)numericUpDown2.Value;
-            loadcondList[x] = BuildConditionValueFromFlags();
+            loadcondList[x] = (loadcondList[x] & ~CheckboxFlags) | BuildConditionValueFromFlags();
             numericUpDown1.Value = loadcondList[x];
-            listBox1.Items[x] = textBox1.Text + "/" + textBox2.Text;
+            listBox1.Items[x] = pathList[x] + "/" + nameList[x];
         }
 
         // Save prm name

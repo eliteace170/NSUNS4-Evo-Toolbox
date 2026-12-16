@@ -23,6 +23,7 @@ namespace NSUNS4_Character_Manager
 		public List<string> c_cha_b_List = new List<string>();
 		public List<int> OptValueD = new List<int>();
 		public List<int> OptValueE = new List<int>();
+		public List<int> UnusedValue = new List<int>(); // +0x0C: the game never loads it
 
 		public int EntryCount = 0;
 
@@ -61,7 +62,10 @@ namespace NSUNS4_Character_Manager
 		private Label label8;
 		private NumericUpDown opte;
 		private Label label9;
-		private NumericUpDown optd;
+		private ComboBox optd;
+		private Label unusedLabel;
+		private NumericUpDown unusedValueBox;
+		private ToolTip toolTip1;
         private TextBox Search_TB;
         private Button Search;
         private Label label10;
@@ -87,6 +91,7 @@ namespace NSUNS4_Character_Manager
 			c_cha_b_List = new List<string>();
 			OptValueD = new List<int>();
 			OptValueE = new List<int>();
+			UnusedValue = new List<int>();
 			EntryCount = 0;
 			ListBox1.Items.Clear();
 		}
@@ -201,6 +206,7 @@ namespace NSUNS4_Character_Manager
 				}
 				int OptD = FileBytes[_ptr + 48] + FileBytes[_ptr + 49] * 0x100 + FileBytes[_ptr + 50] * 0x10000 + FileBytes[_ptr + 51] * 0x1000000;
 				int OptE = FileBytes[_ptr + 52] + FileBytes[_ptr + 53] * 0x100 + FileBytes[_ptr + 54] * 0x10000 + FileBytes[_ptr + 55] * 0x1000000;
+				int Unused = BitConverter.ToInt32(FileBytes, (int)_ptr + 12);
 				PresetList.Add(PresetID);
 				CharacodeList.Add(CharacodeID);
 				OptValueA.Add(OptA);
@@ -211,6 +217,7 @@ namespace NSUNS4_Character_Manager
 				c_cha_b_List.Add(c_cha_b);
 				OptValueD.Add(OptD);
 				OptValueE.Add(OptE);
+				UnusedValue.Add(Unused);
 			}
 			for (int x = 0; x < EntryCount; x++)
 			{
@@ -240,7 +247,7 @@ namespace NSUNS4_Character_Manager
             int OptC = (int)optc.Value;
             string c_cha_a = cchaa.Text;
             string c_cha_b = cchab.Text;
-            int OptD = (int)optd.Value;
+            int OptD = GetDlcValue();
             int OptE = (int)opte.Value;
 
 			PresetList.Add(PresetID);
@@ -253,6 +260,7 @@ namespace NSUNS4_Character_Manager
 			c_cha_b_List.Add(c_cha_b);
 			OptValueD.Add(OptD);
 			OptValueE.Add(OptE);
+			UnusedValue.Add((int)unusedValueBox.Value);
 
 			int x = EntryCount;
 			ListBox1.Items.Add(BuildListEntryText(x));
@@ -284,6 +292,7 @@ namespace NSUNS4_Character_Manager
 				c_cha_b_List.RemoveAt(Index);
 				OptValueD.RemoveAt(Index);
 				OptValueE.RemoveAt(Index);
+				UnusedValue.RemoveAt(Index);
 				ListBox1.Items.RemoveAt(Index);
 				EntryCount--;
 
@@ -308,7 +317,7 @@ namespace NSUNS4_Character_Manager
 				int OptC = (int)optc.Value;
 				string c_cha_a = cchaa.Text;
 				string c_cha_b = cchab.Text;
-				int OptD = (int)optd.Value;
+				int OptD = GetDlcValue();
 				int OptE = (int)opte.Value;
 				PresetList[x] = PresetID;
 				CharacodeList[x] = CharacodeID;
@@ -320,6 +329,7 @@ namespace NSUNS4_Character_Manager
 				c_cha_b_List[x] = c_cha_b;
 				OptValueD[x] = OptD;
 				OptValueE[x] = OptE;
+				UnusedValue[x] = (int)unusedValueBox.Value;
 
 				ListBox1.Items[x] = BuildListEntryText(x);
 				MessageBox.Show("Entry saved.");
@@ -329,6 +339,24 @@ namespace NSUNS4_Character_Manager
 				MessageBox.Show("No entry selected.");
 			}
 		}
+
+        // DLC / content group (+0x30). The combo's items are these values in order; other values show as "Other value".
+        private static readonly int[] DlcValues = { 0, 3, 4, 5, 6, 7, 8 };
+        private int dlcOtherValue = 0;
+        private int GetDlcValue() {
+            int i = optd.SelectedIndex;
+            return i >= 0 && i < DlcValues.Length ? DlcValues[i] : dlcOtherValue;
+        }
+        private void SetDlcValue(int value) {
+            while (optd.Items.Count > DlcValues.Length) optd.Items.RemoveAt(optd.Items.Count - 1);
+            int i = Array.IndexOf(DlcValues, value);
+            if (i < 0) {
+                dlcOtherValue = value;
+                optd.Items.Add("Other value (" + value + ")");
+                i = optd.Items.Count - 1;
+            }
+            optd.SelectedIndex = i;
+        }
 
         public byte[] ConvertToFile()
         {
@@ -371,6 +399,7 @@ namespace NSUNS4_Character_Manager
                 actual = Main.b_ReplaceBytes(actual, BitConverter.GetBytes(OptValueC[x]), entry + 0x1C);
                 actual = Main.b_ReplaceBytes(actual, BitConverter.GetBytes(OptValueD[x]), entry + 0x30);
                 actual = Main.b_ReplaceBytes(actual, BitConverter.GetBytes(OptValueE[x]), entry + 0x34);
+                actual = Main.b_ReplaceBytes(actual, BitConverter.GetBytes(UnusedValue[x]), entry + 0xC);
             }
 
             int fileSize = actual.Length - (XfbinParser.GetFileSectionIndex(FileBytes) + 0x28);
@@ -970,6 +999,7 @@ namespace NSUNS4_Character_Manager
             List<string> sortedCChaBList = new List<string>();
             List<int> sortedOptValueD = new List<int>();
             List<int> sortedOptValueE = new List<int>();
+            List<int> sortedUnusedValue = new List<int>();
 
             for (int i = 0; i < order.Count; i++)
             {
@@ -984,6 +1014,7 @@ namespace NSUNS4_Character_Manager
                 sortedCChaBList.Add(c_cha_b_List[index]);
                 sortedOptValueD.Add(OptValueD[index]);
                 sortedOptValueE.Add(OptValueE[index]);
+                sortedUnusedValue.Add(UnusedValue[index]);
             }
 
             PresetList = sortedPresetList;
@@ -996,6 +1027,7 @@ namespace NSUNS4_Character_Manager
             c_cha_b_List = sortedCChaBList;
             OptValueD = sortedOptValueD;
             OptValueE = sortedOptValueE;
+            UnusedValue = sortedUnusedValue;
 
             RefreshListDisplay();
             if (selectedPresetId != -1)
@@ -1021,7 +1053,6 @@ namespace NSUNS4_Character_Manager
             opta.Hexadecimal = asHex;
             optb.Hexadecimal = asHex;
             optc.Hexadecimal = asHex;
-            optd.Hexadecimal = asHex;
             opte.Hexadecimal = asHex;
             UpdateDisplayMenuStates(asHex ? displayHexToolStripMenuItem : displayDecToolStripMenuItem);
             RefreshListDisplay();
@@ -1059,8 +1090,9 @@ namespace NSUNS4_Character_Manager
 				optc.Value = OptValueC[x];
 				cchaa.Text = c_cha_a_List[x];
 				cchab.Text = c_cha_b_List[x];
-				optd.Value = OptValueD[x];
+				SetDlcValue(OptValueD[x]);
 				opte.Value = OptValueE[x];
+				unusedValueBox.Value = UnusedValue[x];
 			}
 		}
 
@@ -1202,6 +1234,8 @@ namespace NSUNS4_Character_Manager
 
 		private void InitializeComponent()
 		{
+            this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Tool_PlayerSettingParamEditor));
             this.ListBox1 = new System.Windows.Forms.ListBox();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -1236,7 +1270,10 @@ namespace NSUNS4_Character_Manager
             this.label8 = new System.Windows.Forms.Label();
             this.opte = new System.Windows.Forms.NumericUpDown();
             this.label9 = new System.Windows.Forms.Label();
-            this.optd = new System.Windows.Forms.NumericUpDown();
+            this.optd = new System.Windows.Forms.ComboBox();
+            this.unusedLabel = new System.Windows.Forms.Label();
+            this.unusedValueBox = new System.Windows.Forms.NumericUpDown();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.label10 = new System.Windows.Forms.Label();
             this.Search_TB = new System.Windows.Forms.TextBox();
             this.Search = new System.Windows.Forms.Button();
@@ -1247,7 +1284,7 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.optb)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.optc)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.opte)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.optd)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.unusedValueBox)).BeginInit();
             this.SuspendLayout();
             // 
             // ListBox1
@@ -1257,13 +1294,13 @@ namespace NSUNS4_Character_Manager
             this.ListBox1.ItemHeight = 17;
             this.ListBox1.Location = new System.Drawing.Point(3, 30);
             this.ListBox1.Name = "ListBox1";
-            this.ListBox1.Size = new System.Drawing.Size(383, 463);
+            this.ListBox1.Size = new System.Drawing.Size(383, 514);
             this.ListBox1.TabIndex = 0;
             this.ListBox1.SelectedIndexChanged += new System.EventHandler(this.ListBox1_SelectedIndexChanged);
             // 
             // menuStrip1
             // 
-            this.menuStrip1.Font = new System.Drawing.Font("CC2 RocknRoll Latin DB", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.menuStrip1.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.fileToolStripMenuItem,
             this.sortToolStripMenuItem,
@@ -1352,20 +1389,20 @@ namespace NSUNS4_Character_Manager
             // displayHexToolStripMenuItem
             // 
             this.displayHexToolStripMenuItem.Name = "displayHexToolStripMenuItem";
-            this.displayHexToolStripMenuItem.Size = new System.Drawing.Size(94, 22);
+            this.displayHexToolStripMenuItem.Size = new System.Drawing.Size(95, 22);
             this.displayHexToolStripMenuItem.Text = "Hex";
             this.displayHexToolStripMenuItem.Click += new System.EventHandler(this.displayHexToolStripMenuItem_Click);
             // 
             // displayDecToolStripMenuItem
             // 
             this.displayDecToolStripMenuItem.Name = "displayDecToolStripMenuItem";
-            this.displayDecToolStripMenuItem.Size = new System.Drawing.Size(94, 22);
+            this.displayDecToolStripMenuItem.Size = new System.Drawing.Size(95, 22);
             this.displayDecToolStripMenuItem.Text = "Dec";
             this.displayDecToolStripMenuItem.Click += new System.EventHandler(this.displayDecToolStripMenuItem_Click);
             // 
             // AddButton
             // 
-            this.AddButton.Location = new System.Drawing.Point(3, 499);
+            this.AddButton.Location = new System.Drawing.Point(3, 545);
             this.AddButton.Name = "AddButton";
             this.AddButton.Size = new System.Drawing.Size(199, 23);
             this.AddButton.TabIndex = 2;
@@ -1375,7 +1412,7 @@ namespace NSUNS4_Character_Manager
             // 
             // RemoveButton
             // 
-            this.RemoveButton.Location = new System.Drawing.Point(203, 499);
+            this.RemoveButton.Location = new System.Drawing.Point(203, 545);
             this.RemoveButton.Name = "RemoveButton";
             this.RemoveButton.Size = new System.Drawing.Size(183, 23);
             this.RemoveButton.TabIndex = 3;
@@ -1388,7 +1425,7 @@ namespace NSUNS4_Character_Manager
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(386, 31);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(142, 15);
+            this.label1.Size = new System.Drawing.Size(143, 15);
             this.label1.TabIndex = 5;
             this.label1.Text = "Preset ID (Example: 7B 01)";
             // 
@@ -1411,7 +1448,7 @@ namespace NSUNS4_Character_Manager
             this.label2.AutoSize = true;
             this.label2.Location = new System.Drawing.Point(386, 78);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(168, 15);
+            this.label2.Size = new System.Drawing.Size(169, 15);
             this.label2.TabIndex = 7;
             this.label2.Text = "Characode ID (Example: C8 00)";
             // 
@@ -1433,7 +1470,7 @@ namespace NSUNS4_Character_Manager
             this.label3.AutoSize = true;
             this.label3.Location = new System.Drawing.Point(388, 170);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(166, 15);
+            this.label3.Size = new System.Drawing.Size(167, 15);
             this.label3.TabIndex = 10;
             this.label3.Text = "Character ID (Example: 2nrt00)";
             // 
@@ -1462,6 +1499,7 @@ namespace NSUNS4_Character_Manager
             this.label4.Size = new System.Drawing.Size(93, 15);
             this.label4.TabIndex = 12;
             this.label4.Text = "Character Name";
+            this.toolTip1.SetToolTip(this.label4, "Message ID of the character name.");
             // 
             // cchab
             // 
@@ -1480,13 +1518,14 @@ namespace NSUNS4_Character_Manager
             this.label5.Size = new System.Drawing.Size(134, 15);
             this.label5.TabIndex = 14;
             this.label5.Text = "Costume Specific Name";
+            this.toolTip1.SetToolTip(this.label5, "Message ID of the name shown when this costume is unlocked.");
             this.label5.Click += new System.EventHandler(this.label5_Click);
             // 
             // SaveButton
             // 
-            this.SaveButton.Location = new System.Drawing.Point(390, 500);
+            this.SaveButton.Location = new System.Drawing.Point(390, 545);
             this.SaveButton.Name = "SaveButton";
-            this.SaveButton.Size = new System.Drawing.Size(200, 46);
+            this.SaveButton.Size = new System.Drawing.Size(200, 48);
             this.SaveButton.TabIndex = 16;
             this.SaveButton.Text = "Save";
             this.SaveButton.UseVisualStyleBackColor = true;
@@ -1545,6 +1584,7 @@ namespace NSUNS4_Character_Manager
             this.label7.Size = new System.Drawing.Size(121, 15);
             this.label7.TabIndex = 19;
             this.label7.Text = "Default ultimate jutsu";
+            this.toolTip1.SetToolTip(this.label7, "Ultimate jutsu slot picked by default for this costume.");
             // 
             // optc
             // 
@@ -1572,6 +1612,7 @@ namespace NSUNS4_Character_Manager
             this.label8.Size = new System.Drawing.Size(91, 15);
             this.label8.TabIndex = 21;
             this.label8.Text = "Default ninjutsu";
+            this.toolTip1.SetToolTip(this.label8, "Ninjutsu slot picked by default for this costume.");
             // 
             // opte
             // 
@@ -1597,40 +1638,80 @@ namespace NSUNS4_Character_Manager
             this.label9.AutoSize = true;
             this.label9.Location = new System.Drawing.Point(387, 453);
             this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(166, 15);
+            this.label9.Size = new System.Drawing.Size(134, 15);
             this.label9.TabIndex = 25;
-            this.label9.Text = "Reference ID to main Preset ID";
+            this.label9.Text = "Main Costume Preset ID";
+            this.toolTip1.SetToolTip(this.label9, "Preset ID of this costume\'s main entry. The game reads that entry\'s data for this" +
+        " costume. A value above 0 marks this entry as an alternate costume; -1 = this is" +
+        " a main entry.");
             // 
             // optd
             // 
-            this.optd.Hexadecimal = true;
+            this.optd.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.optd.FormattingEnabled = true;
+            this.optd.Items.AddRange(new object[] {
+            "0 - Base game",
+            "3 - Boss / placeholder",
+            "4 - DLC (game version 1+)",
+            "5 - DLC (game version 3+)",
+            "6 - DLC (game version 4+)",
+            "7 - DLC (game version 5+)",
+            "8 - 8xxx characters"});
             this.optd.Location = new System.Drawing.Point(390, 427);
-            this.optd.Maximum = new decimal(new int[] {
-            -1,
+            this.optd.Name = "optd";
+            this.optd.Size = new System.Drawing.Size(199, 21);
+            this.optd.TabIndex = 24;
+            this.toolTip1.SetToolTip(this.optd, resources.GetString("optd.ToolTip"));
+            // 
+            // unusedLabel
+            // 
+            this.unusedLabel.AutoSize = true;
+            this.unusedLabel.Location = new System.Drawing.Point(387, 497);
+            this.unusedLabel.Name = "unusedLabel";
+            this.unusedLabel.Size = new System.Drawing.Size(47, 15);
+            this.unusedLabel.TabIndex = 30;
+            this.unusedLabel.Text = "Unused";
+            this.toolTip1.SetToolTip(this.unusedLabel, "The game never loads this value (it is 0 in every stock entry). Saved as entered." +
+        "");
+            // 
+            // unusedValueBox
+            // 
+            this.unusedValueBox.Location = new System.Drawing.Point(390, 515);
+            this.unusedValueBox.Maximum = new decimal(new int[] {
+            2147483647,
             0,
             0,
             0});
-            this.optd.Minimum = new decimal(new int[] {
-            1,
+            this.unusedValueBox.Minimum = new decimal(new int[] {
+            -2147483648,
             0,
             0,
             -2147483648});
-            this.optd.Name = "optd";
-            this.optd.Size = new System.Drawing.Size(199, 23);
-            this.optd.TabIndex = 24;
+            this.unusedValueBox.Name = "unusedValueBox";
+            this.unusedValueBox.Size = new System.Drawing.Size(199, 23);
+            this.unusedValueBox.TabIndex = 31;
+            this.toolTip1.SetToolTip(this.unusedValueBox, "The game never loads this value (it is 0 in every stock entry). Saved as entered." +
+        "");
+            // 
+            // toolTip1
+            // 
+            this.toolTip1.AutoPopDelay = 30000;
+            this.toolTip1.InitialDelay = 300;
+            this.toolTip1.ReshowDelay = 100;
             // 
             // label10
             // 
             this.label10.AutoSize = true;
             this.label10.Location = new System.Drawing.Point(387, 411);
             this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(190, 15);
+            this.label10.Size = new System.Drawing.Size(119, 15);
             this.label10.TabIndex = 23;
-            this.label10.Text = "Optional Value D (could be DLC id)";
+            this.label10.Text = "DLC / Content Group";
+            this.toolTip1.SetToolTip(this.label10, resources.GetString("label10.ToolTip"));
             // 
             // Search_TB
             // 
-            this.Search_TB.Location = new System.Drawing.Point(3, 524);
+            this.Search_TB.Location = new System.Drawing.Point(3, 570);
             this.Search_TB.MaxLength = 15;
             this.Search_TB.Name = "Search_TB";
             this.Search_TB.Size = new System.Drawing.Size(199, 23);
@@ -1638,7 +1719,7 @@ namespace NSUNS4_Character_Manager
             // 
             // Search
             // 
-            this.Search.Location = new System.Drawing.Point(203, 524);
+            this.Search.Location = new System.Drawing.Point(203, 570);
             this.Search.Name = "Search";
             this.Search.Size = new System.Drawing.Size(183, 23);
             this.Search.TabIndex = 27;
@@ -1650,9 +1731,11 @@ namespace NSUNS4_Character_Manager
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(593, 549);
+            this.ClientSize = new System.Drawing.Size(593, 598);
             this.Controls.Add(this.Search_TB);
             this.Controls.Add(this.Search);
+            this.Controls.Add(this.unusedValueBox);
+            this.Controls.Add(this.unusedLabel);
             this.Controls.Add(this.opte);
             this.Controls.Add(this.label9);
             this.Controls.Add(this.optd);
@@ -1694,7 +1777,7 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.optb)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.optc)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.opte)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.optd)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.unusedValueBox)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 

@@ -1,6 +1,6 @@
 ﻿
 namespace NSUNS4_Character_Manager.Tools {
-    partial class Tool_spTypeSupportParamEditor {
+    partial class Tool_SpTypeSupportParamEditor {
         /// <summary>
         /// Required designer variable.
         /// </summary>
@@ -781,7 +781,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label18.TabIndex = 53;
             this.label18.Text = "Characode";
             // 
-            // Tool_spTypeSupportParamEditor
+            // Tool_SpTypeSupportParamEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -846,7 +846,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.Name = "Tool_spTypeSupportParamEditor";
+            this.Name = "Tool_SpTypeSupportParamEditor";
             this.Text = "spTypeSupportParam Editor";
             this.Load += new System.EventHandler(this.Tool_spTypeSupportParamEditor_Load);
             this.menuStrip1.ResumeLayout(false);

@@ -28,6 +28,8 @@ namespace NSUNS4_Character_Manager.Tools
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.listBox1 = new System.Windows.Forms.ListBox();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -248,6 +250,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.label5.Size = new System.Drawing.Size(115, 15);
             this.label5.TabIndex = 99;
             this.label5.Text = "Chakra Usage Count";
+            this.toolTip1.SetToolTip(this.label5, "Chakra each ultimate jutsu costs.");
             this.label5.Click += new System.EventHandler(this.label5_Click);
             // 
             // char01
@@ -287,6 +290,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.label6.Size = new System.Drawing.Size(44, 15);
             this.label6.TabIndex = 103;
             this.label6.Text = "Names";
+            this.toolTip1.SetToolTip(this.label6, "Message ID of each ultimate jutsu's name. An empty name means the slot has no ultimate.");
             // 
             // Spl1_Name
             // 
@@ -410,7 +414,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.v_ult1_prior.Location = new System.Drawing.Point(515, 90);
             this.v_ult1_prior.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.v_ult1_prior.Maximum = new decimal(new int[] {
-            65535,
+            2147483647,
             0,
             0,
             0});
@@ -424,7 +428,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.v_ult2_prior.Location = new System.Drawing.Point(515, 114);
             this.v_ult2_prior.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.v_ult2_prior.Maximum = new decimal(new int[] {
-            65535,
+            2147483647,
             0,
             0,
             0});
@@ -438,7 +442,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.v_ult3_prior.Location = new System.Drawing.Point(515, 138);
             this.v_ult3_prior.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.v_ult3_prior.Maximum = new decimal(new int[] {
-            65535,
+            2147483647,
             0,
             0,
             0});
@@ -456,6 +460,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.label11.Size = new System.Drawing.Size(45, 15);
             this.label11.TabIndex = 174;
             this.label11.Text = "Priority";
+            this.toolTip1.SetToolTip(this.label11, "Clash priority of each ultimate jutsu. When two attacks meet, the higher priority wins.");
             this.label11.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // ULT4_CUC_v
@@ -494,7 +499,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.v_ult4_prior.Location = new System.Drawing.Point(515, 162);
             this.v_ult4_prior.Margin = new System.Windows.Forms.Padding(2, 3, 2, 3);
             this.v_ult4_prior.Maximum = new decimal(new int[] {
-            65535,
+            2147483647,
             0,
             0,
             0});
@@ -512,6 +517,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.label13.Size = new System.Drawing.Size(105, 15);
             this.label13.TabIndex = 179;
             this.label13.Text = "Damage multiplier";
+            this.toolTip1.SetToolTip(this.label13, "Damage of each ultimate jutsu.");
             // 
             // dmgMult1
             // 
@@ -614,6 +620,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.fifthChakraCostLabel.Size = new System.Drawing.Size(122, 15);
             this.fifthChakraCostLabel.TabIndex = 0;
             this.fifthChakraCostLabel.Text = "Team ultimate Chakra";
+            this.toolTip1.SetToolTip(this.fifthChakraCostLabel, "Chakra cost of the team ultimate jutsu.");
             // 
             // teamUltimateDamage
             // 
@@ -636,6 +643,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.teamUltimateDamageLabel.Size = new System.Drawing.Size(128, 15);
             this.teamUltimateDamageLabel.TabIndex = 192;
             this.teamUltimateDamageLabel.Text = "Team ultimate damage";
+            this.toolTip1.SetToolTip(this.teamUltimateDamageLabel, "Damage of the team ultimate jutsu.");
             // 
             // unknownValue
             // 
@@ -709,7 +717,8 @@ namespace NSUNS4_Character_Manager.Tools
             this.unknownValueLabel.Name = "unknownValueLabel";
             this.unknownValueLabel.Size = new System.Drawing.Size(89, 15);
             this.unknownValueLabel.TabIndex = 198;
-            this.unknownValueLabel.Text = "Unknown value";
+            this.unknownValueLabel.Text = "Unused";
+            this.toolTip1.SetToolTip(this.unknownValueLabel, "The game never reads this value. Saved as entered.");
             // 
             // ultUnknownLabel
             // 
@@ -718,7 +727,8 @@ namespace NSUNS4_Character_Manager.Tools
             this.ultUnknownLabel.Name = "ultUnknownLabel";
             this.ultUnknownLabel.Size = new System.Drawing.Size(58, 15);
             this.ultUnknownLabel.TabIndex = 199;
-            this.ultUnknownLabel.Text = "Unknown";
+            this.ultUnknownLabel.Text = "Unused";
+            this.toolTip1.SetToolTip(this.ultUnknownLabel, "The game never reads these values. Saved as entered.");
             // 
             // Tool_SpSkillCustomizeParamEditor
             // 
@@ -809,6 +819,7 @@ namespace NSUNS4_Character_Manager.Tools
         #endregion
 
         private System.Windows.Forms.ListBox listBox1;
+        private System.Windows.Forms.ToolTip toolTip1;
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem openToolStripMenuItem;

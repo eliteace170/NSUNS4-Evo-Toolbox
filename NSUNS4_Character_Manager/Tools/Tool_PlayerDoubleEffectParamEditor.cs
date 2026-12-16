@@ -149,8 +149,6 @@ namespace NSUNS4_Character_Manager.Tools
                 unknown64Numeric.Value = e.Unknown64;
                 unknown68Numeric.Value = e.Unknown68;
                 unknown6CNumeric.Value = e.Unknown6C;
-                reserved04Numeric.Value = e.Reserved04;
-                reserved74Numeric.Value = e.Reserved74;
                 UpdateSoundLabel();
             }
             finally { loadingUi = false; }
@@ -192,8 +190,6 @@ namespace NSUNS4_Character_Manager.Tools
             result.Unknown64 = (int)unknown64Numeric.Value;
             result.Unknown68 = (int)unknown68Numeric.Value;
             result.Unknown6C = (int)unknown6CNumeric.Value;
-            result.Reserved04 = (uint)reserved04Numeric.Value;
-            result.Reserved74 = (uint)reserved74Numeric.Value;
             return true;
         }
 
@@ -262,17 +258,16 @@ namespace NSUNS4_Character_Manager.Tools
             int bank = ReadEnum(soundBankComboBox);
             bool knownBank = bank == 0 || bank == 1 || bank == 2 || bank == 6 || bank == 7;
             int source = effectSourceComboBox.SelectedIndex < 0 ? -1 : ReadEnum(effectSourceComboBox);
-            soundDetailsLabel.Text = !knownBank ? "Unrecognized bank selector (preserved). The game may ignore this sound."
-                : source < 0 || source > 2 ? "Select an effect type above to allow sound playback."
-                : "The cue identifies a sound within the selected bank.";
+            soundDetailsLabel.Text = !knownBank ? "Unknown bank (kept as is). The game may not play this sound."
+                : source < 0 || source > 2 ? "Pick an effect type other than Disabled to play the sound."
+                : "Plays this sound number from the selected bank.";
         }
 
         private void EntriesListBox_Format(object sender, ListControlConvertEventArgs e)
         {
             var entry = e.ListItem as PlayerDoubleEffectEntry;
             if (entry == null) return;
-            string id = idFormatButton.Checked ? entry.CharacterId.ToString("X4")
-                : entry.CharacterId.ToString(CultureInfo.InvariantCulture);
+            string id = entry.CharacterId.ToString(CultureInfo.InvariantCulture);
             e.Value = id + ": " + (string.IsNullOrEmpty(entry.BoneName) ? "<empty bone>" : entry.BoneName) + " | " + entry.SkillSlotName;
         }
 
@@ -289,31 +284,6 @@ namespace NSUNS4_Character_Manager.Tools
             documentDirty = true;
             RefreshEntryList(selected == null ? -1 : entries.IndexOf(selected));
             statusLabel.Text = "Sorted by character ID. Entries with the same ID kept their order.";
-        }
-
-        private void IdFormatButton_Click(object sender, EventArgs e)
-        {
-            var fields = new[] { characterIdNumeric, soundCueNumeric, unknown64Numeric,
-                unknown68Numeric, unknown6CNumeric, reserved04Numeric, reserved74Numeric };
-            // Parse pending numeric text in the old base before changing its display.
-            var values = fields.Select(field => field.Value).ToArray();
-            idFormatButton.Checked = !idFormatButton.Checked;
-            idFormatButton.Text = idFormatButton.Checked ? "IDs: Hex" : "IDs: Decimal";
-            // Changing the display must not apply or discard pending edits.
-            loadingUi = true;
-            try
-            {
-                entriesListBox.BeginUpdate();
-                for (int i = 0; i < fields.Length; i++)
-                {
-                    fields[i].Hexadecimal = idFormatButton.Checked;
-                    fields[i].Value = values[i];
-                }
-                for (int i = 0; i < entriesListBox.Items.Count; i++)
-                    entriesListBox.Items[i] = entriesListBox.Items[i];
-                entriesListBox.SelectedIndex = selectedEntry;
-            }
-            finally { entriesListBox.EndUpdate(); loadingUi = false; }
         }
 
         private string CopySelectedEntryText()
@@ -369,7 +339,7 @@ namespace NSUNS4_Character_Manager.Tools
             saveMenuItem.Enabled = saveAsMenuItem.Enabled = pasteEntryButton.Enabled = open;
             addButton.Enabled = open;
             sortEntriesButton.Enabled = open && activeChunk.Table.Entries.Count > 1;
-            duplicateButton.Enabled = deleteButton.Enabled = editorTabs.Enabled = applyButton.Enabled = copyEntryButton.Enabled = selected;
+            duplicateButton.Enabled = deleteButton.Enabled = editorPanel.Enabled = applyButton.Enabled = copyEntryButton.Enabled = selected;
             entryCountLabel.Text = activeChunk == null ? "No entries loaded" : activeChunk.Table.Entries.Count + " entries";
             Text = "Player Double Effect Editor" + (open ? " - " + Path.GetFileName(document.FilePath) : string.Empty) +
                 (documentDirty || entryDirty ? " *" : string.Empty);
@@ -385,7 +355,6 @@ namespace NSUNS4_Character_Manager.Tools
             if (float.TryParse(control.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) &&
                 !float.IsInfinity(value) && !float.IsNaN(value)) return true;
             validationErrors.SetError(control, "Enter a finite 32-bit number using a decimal point or scientific notation.");
-            editorTabs.SelectedTab = control.Parent as TabPage;
             control.Focus();
             return false;
         }

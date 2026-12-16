@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace NSUNS4_Character_Manager.Tools {
-    public partial class Tool_damageeffEditor : Form {
-        public Tool_damageeffEditor() {
+    public partial class Tool_DamageeffEditor : Form {
+        public Tool_DamageeffEditor() {
             InitializeComponent();
         }
         public bool FileOpen = false;
@@ -27,6 +27,8 @@ namespace NSUNS4_Character_Manager.Tools {
         public List<int> Unknown1_List = new List<int>();
         public List<int> Unknown2_List = new List<int>();
         public List<int> ExtraEffectPrmId_List = new List<int>();
+        // +0x20: additional player sound-table ID (ccDamageEffectParam::PlSeTblIdAdditional).
+        public List<int> ExtraSoundTableId_List = new List<int>();
         private void button4_Click(object sender, EventArgs e) {
             int x = listBox1.SelectedIndex;
             if (x != -1) {
@@ -38,6 +40,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 Unknown1_List.RemoveAt(x);
                 Unknown2_List.RemoveAt(x);
                 ExtraEffectPrmId_List.RemoveAt(x);
+                ExtraSoundTableId_List.RemoveAt(x);
                 EntryCount--;
                 listBox1.Items.RemoveAt(x);
                 listBox1.SelectedIndex = x - 1;
@@ -80,6 +83,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 int Unknown1 = Main.b_ReadInt(FileBytes, (int)_ptr + 0x14);
                 int Unknown2 = Main.b_ReadInt(FileBytes, (int)_ptr + 0x18);
                 int ExtraEffectPrmId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x1C);
+                int ExtraSoundTableId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x20);
 
 
                 HitId_List.Add(HitId);
@@ -90,6 +94,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 Unknown1_List.Add(Unknown1);
                 Unknown2_List.Add(Unknown2);
                 ExtraEffectPrmId_List.Add(ExtraEffectPrmId);
+                ExtraSoundTableId_List.Add(ExtraSoundTableId);
 
             }
             
@@ -109,6 +114,7 @@ namespace NSUNS4_Character_Manager.Tools {
             Unknown1_List = new List<int>();
             Unknown2_List = new List<int>();
             ExtraEffectPrmId_List = new List<int>();
+            ExtraSoundTableId_List = new List<int>();
             listBox1.Items.Clear();
         }
         public void CloseFile() {
@@ -229,6 +235,10 @@ namespace NSUNS4_Character_Manager.Tools {
                 for (int a8 = 0; a8 < 4; a8++) {
                     file[_ptr + a8 + 0x1C] = o_a[a8];
                 }
+                o_a = BitConverter.GetBytes(x2 < ExtraSoundTableId_List.Count ? ExtraSoundTableId_List[x2] : 0);
+                for (int a8 = 0; a8 < 4; a8++) {
+                    file[_ptr + a8 + 0x20] = o_a[a8];
+                }
             }
 
             
@@ -270,6 +280,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 numericUpDown5.Value = Unknown1_List[x];
                 numericUpDown6.Value = Unknown2_List[x];
                 numericUpDown7.Value = ExtraEffectPrmId_List[x];
+                numericUpDown8.Value = ExtraSoundTableId_List[x];
             }
         }
 
@@ -284,6 +295,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 Unknown1_List.Add((int)numericUpDown5.Value);
                 Unknown2_List.Add((int)numericUpDown6.Value);
                 ExtraEffectPrmId_List.Add((int)numericUpDown7.Value);
+                ExtraSoundTableId_List.Add((int)numericUpDown8.Value);
                 EntryCount++;
                 listBox1.Items.Add("Hit ID: " + numericUpDown1.Value.ToString());
                 listBox1.SelectedIndex = listBox1.Items.Count - 1;
@@ -304,6 +316,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 Unknown1_List[x] = (int)numericUpDown5.Value;
                 Unknown2_List[x] = (int)numericUpDown6.Value;
                 ExtraEffectPrmId_List[x] = (int)numericUpDown7.Value;
+                ExtraSoundTableId_List[x] = (int)numericUpDown8.Value;
             } else {
                 MessageBox.Show("Select entry.");
             }
@@ -337,6 +350,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 numericUpDown5.Hexadecimal = true;
                 numericUpDown6.Hexadecimal = true;
                 numericUpDown7.Hexadecimal = true;
+                numericUpDown8.Hexadecimal = true;
             }
             else {
                 numericUpDown1.Hexadecimal = false;
@@ -346,6 +360,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 numericUpDown5.Hexadecimal = false;
                 numericUpDown6.Hexadecimal = false;
                 numericUpDown7.Hexadecimal = false;
+                numericUpDown8.Hexadecimal = false;
             }
         }
     }

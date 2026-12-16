@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace NSUNS4_Character_Manager.Tools
 {
-    public partial class Tool_CpuParamEditor : Form
+    public partial class Tool_CpuparamEditor : Form
     {
         private const string BinaryChunkType = "nuccChunkBinary";
         private const int ScriptEntrySize = 36;
@@ -80,7 +80,7 @@ namespace NSUNS4_Character_Manager.Tools
             
         };
 
-        public Tool_CpuParamEditor()
+        public Tool_CpuparamEditor()
         {
             InitializeComponent();
             InitializeEnumControls();
@@ -1011,6 +1011,11 @@ namespace NSUNS4_Character_Manager.Tools
             NumericUpDown[] controls = GetScriptArgumentControls();
             for (int i = 0; i < controls.Length; i++)
                 controls[i].Value = entry.Arguments[i];
+            // The dropdowns still hold the previous entry's values; don't copy them over the values just loaded.
+            scriptArgument0UsesEnum = false;
+            scriptArgument1UsesEnum = false;
+            scriptArgument2UsesEnum = false;
+            scriptArgument3UsesEnum = false;
             RefreshScriptArgumentDefinitions();
             scriptEditorGroupBox.Enabled = true;
         }
@@ -1387,10 +1392,10 @@ namespace NSUNS4_Character_Manager.Tools
             }
             actionNameTextBox.Text = entry.Name;
             NumericUpDown[] runtimeValueControls = GetActionRuntimeValueControls();
-            NumericUpDown[] maskBitControls = GetActionMaskBitControls();
+            ComboBox[] maskBitControls = GetActionMaskBitControls();
             int[] runtimeValues = GetActionRuntimeValues(entry);
             for (int i = 0; i < runtimeValueControls.Length; i++) runtimeValueControls[i].Value = runtimeValues[i];
-            for (int i = 0; i < maskBitControls.Length; i++) maskBitControls[i].Value = entry.ActionMaskBitIndices[i];
+            for (int i = 0; i < maskBitControls.Length; i++) SetAttributeValue(maskBitControls[i], entry.ActionMaskBitIndices[i]);
             actionEditorGroupBox.Enabled = true;
         }
 
@@ -1407,9 +1412,9 @@ namespace NSUNS4_Character_Manager.Tools
                 RuntimeValue18Addend = decimal.ToInt32(actionUnknown5Value.Value),
                 ActionMaskBitIndices = new int[4]
             };
-            NumericUpDown[] maskBitControls = GetActionMaskBitControls();
+            ComboBox[] maskBitControls = GetActionMaskBitControls();
             for (int i = 0; i < maskBitControls.Length; i++)
-                entry.ActionMaskBitIndices[i] = decimal.ToInt32(maskBitControls[i].Value);
+                entry.ActionMaskBitIndices[i] = GetAttributeValue(maskBitControls[i]);
             return entry;
         }
 
@@ -1427,7 +1432,32 @@ namespace NSUNS4_Character_Manager.Tools
             return new[] { actionUnknown0Value, actionUnknown1Value, actionUnknown2Value, actionUnknown3Value, actionUnknown4Value, actionUnknown5Value };
         }
 
-        private NumericUpDown[] GetActionMaskBitControls()
+        // Attribute dropdowns: item 0 = None (stored as 9999), item N + 1 = bit N. A value with no item is added as "Other value (N)" and kept in Tag.
+        private const int AttributeNone = 9999;
+        private const int AttributeItemCount = 33;
+
+        private static void SetAttributeValue(ComboBox box, int value)
+        {
+            while (box.Items.Count > AttributeItemCount) box.Items.RemoveAt(AttributeItemCount);
+            if (value == AttributeNone)
+                box.SelectedIndex = 0;
+            else if (value >= 0 && value < AttributeItemCount - 1)
+                box.SelectedIndex = value + 1;
+            else
+            {
+                box.Tag = value;
+                box.SelectedIndex = box.Items.Add("Other value (" + value + ")");
+            }
+        }
+
+        private static int GetAttributeValue(ComboBox box)
+        {
+            if (box.SelectedIndex <= 0) return AttributeNone;
+            if (box.SelectedIndex < AttributeItemCount) return box.SelectedIndex - 1;
+            return box.Tag is int other ? other : AttributeNone;
+        }
+
+        private ComboBox[] GetActionMaskBitControls()
         {
             return new[] { actionTag0Value, actionTag1Value, actionTag2Value, actionTag3Value };
         }
@@ -1437,7 +1467,7 @@ namespace NSUNS4_Character_Manager.Tools
             actionEditorGroupBox.Enabled = false;
             actionNameTextBox.Text = string.Empty;
             foreach (NumericUpDown control in GetActionRuntimeValueControls()) control.Value = 0;
-            foreach (NumericUpDown control in GetActionMaskBitControls()) control.Value = 9999;
+            foreach (ComboBox control in GetActionMaskBitControls()) SetAttributeValue(control, AttributeNone);
         }
 
         private string BuildNextActionName()

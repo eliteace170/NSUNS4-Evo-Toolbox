@@ -1,6 +1,6 @@
 namespace NSUNS4_Character_Manager.Tools
 {
-    partial class Tool_CpuParamEditor
+    partial class Tool_CpuparamEditor
     {
         private System.ComponentModel.IContainer components = null;
         private System.Windows.Forms.ToolTip cpuParamToolTip;
@@ -104,10 +104,10 @@ namespace NSUNS4_Character_Manager.Tools
         private System.Windows.Forms.NumericUpDown actionUnknown3Value;
         private System.Windows.Forms.NumericUpDown actionUnknown4Value;
         private System.Windows.Forms.NumericUpDown actionUnknown5Value;
-        private System.Windows.Forms.NumericUpDown actionTag0Value;
-        private System.Windows.Forms.NumericUpDown actionTag1Value;
-        private System.Windows.Forms.NumericUpDown actionTag2Value;
-        private System.Windows.Forms.NumericUpDown actionTag3Value;
+        private System.Windows.Forms.ComboBox actionTag0Value;
+        private System.Windows.Forms.ComboBox actionTag1Value;
+        private System.Windows.Forms.ComboBox actionTag2Value;
+        private System.Windows.Forms.ComboBox actionTag3Value;
         private System.Windows.Forms.Label actionUnknown0Label;
         private System.Windows.Forms.Label actionUnknown1Label;
         private System.Windows.Forms.Label actionUnknown2Label;
@@ -211,13 +211,13 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionUnknown5Label = new System.Windows.Forms.Label();
             this.actionUnknown5Value = new System.Windows.Forms.NumericUpDown();
             this.actionTag0Label = new System.Windows.Forms.Label();
-            this.actionTag0Value = new System.Windows.Forms.NumericUpDown();
+            this.actionTag0Value = new System.Windows.Forms.ComboBox();
             this.actionTag1Label = new System.Windows.Forms.Label();
-            this.actionTag1Value = new System.Windows.Forms.NumericUpDown();
+            this.actionTag1Value = new System.Windows.Forms.ComboBox();
             this.actionTag2Label = new System.Windows.Forms.Label();
-            this.actionTag2Value = new System.Windows.Forms.NumericUpDown();
+            this.actionTag2Value = new System.Windows.Forms.ComboBox();
             this.actionTag3Label = new System.Windows.Forms.Label();
-            this.actionTag3Value = new System.Windows.Forms.NumericUpDown();
+            this.actionTag3Value = new System.Windows.Forms.ComboBox();
             this.actionApplyEntryButton = new System.Windows.Forms.Button();
             this.playerEntryListBox = new System.Windows.Forms.ListBox();
             this.playerAddEntryButton = new System.Windows.Forms.Button();
@@ -320,10 +320,6 @@ namespace NSUNS4_Character_Manager.Tools
             ((System.ComponentModel.ISupportInitialize)(this.actionUnknown3Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.actionUnknown4Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.actionUnknown5Value)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.actionTag0Value)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.actionTag1Value)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.actionTag2Value)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.actionTag3Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.playerCharacodeValue)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.playerScriptGroupAValue)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.playerScriptGroupAFlagValue)).BeginInit();
@@ -846,11 +842,10 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionUnknown0Label.AutoSize = true;
             this.actionUnknown0Label.Location = new System.Drawing.Point(18, 86);
             this.actionUnknown0Label.Name = "actionUnknown0Label";
-            this.actionUnknown0Label.Size = new System.Drawing.Size(70, 15);
+            this.actionUnknown0Label.Size = new System.Drawing.Size(100, 15);
             this.actionUnknown0Label.TabIndex = 2;
-            this.actionUnknown0Label.Text = "Unknown 0:";
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown0Label, "RuntimeValue08: copied to runtime action object offset +0x08. Gameplay meaning un" +
-        "known.");
+            this.actionUnknown0Label.Text = "Unused:";
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown0Label, "The game never reads this value. Saved as entered.");
             // 
             // actionUnknown0Value
             // 
@@ -868,19 +863,17 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionUnknown0Value.Name = "actionUnknown0Value";
             this.actionUnknown0Value.Size = new System.Drawing.Size(170, 23);
             this.actionUnknown0Value.TabIndex = 3;
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown0Value, "RuntimeValue08: copied to runtime action object offset +0x08. Gameplay meaning un" +
-        "known.");
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown0Value, "The game never reads this value. Saved as entered.");
             // 
             // actionUnknown1Label
             // 
             this.actionUnknown1Label.AutoSize = true;
             this.actionUnknown1Label.Location = new System.Drawing.Point(18, 122);
             this.actionUnknown1Label.Name = "actionUnknown1Label";
-            this.actionUnknown1Label.Size = new System.Drawing.Size(70, 15);
+            this.actionUnknown1Label.Size = new System.Drawing.Size(100, 15);
             this.actionUnknown1Label.TabIndex = 4;
-            this.actionUnknown1Label.Text = "Unknown 1:";
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown1Label, "RuntimeValue0C: copied to runtime action object offset +0x0C. Gameplay meaning un" +
-        "known.");
+            this.actionUnknown1Label.Text = "Min Distance:";
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown1Label, "The AI only uses this action when the enemy is at least this far away.");
             // 
             // actionUnknown1Value
             // 
@@ -898,19 +891,17 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionUnknown1Value.Name = "actionUnknown1Value";
             this.actionUnknown1Value.Size = new System.Drawing.Size(170, 23);
             this.actionUnknown1Value.TabIndex = 5;
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown1Value, "RuntimeValue0C: copied to runtime action object offset +0x0C. Gameplay meaning un" +
-        "known.");
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown1Value, "The AI only uses this action when the enemy is at least this far away.");
             // 
             // actionUnknown2Label
             // 
             this.actionUnknown2Label.AutoSize = true;
             this.actionUnknown2Label.Location = new System.Drawing.Point(18, 158);
             this.actionUnknown2Label.Name = "actionUnknown2Label";
-            this.actionUnknown2Label.Size = new System.Drawing.Size(70, 15);
+            this.actionUnknown2Label.Size = new System.Drawing.Size(100, 15);
             this.actionUnknown2Label.TabIndex = 6;
-            this.actionUnknown2Label.Text = "Unknown 2:";
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown2Label, "RuntimeValue10: copied to runtime action object offset +0x10. Gameplay meaning un" +
-        "known.");
+            this.actionUnknown2Label.Text = "Ideal Distance:";
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown2Label, "Distance the AI tries to keep before using this action.");
             // 
             // actionUnknown2Value
             // 
@@ -928,19 +919,17 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionUnknown2Value.Name = "actionUnknown2Value";
             this.actionUnknown2Value.Size = new System.Drawing.Size(170, 23);
             this.actionUnknown2Value.TabIndex = 7;
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown2Value, "RuntimeValue10: copied to runtime action object offset +0x10. Gameplay meaning un" +
-        "known.");
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown2Value, "Distance the AI tries to keep before using this action.");
             // 
             // actionUnknown3Label
             // 
             this.actionUnknown3Label.AutoSize = true;
             this.actionUnknown3Label.Location = new System.Drawing.Point(378, 86);
             this.actionUnknown3Label.Name = "actionUnknown3Label";
-            this.actionUnknown3Label.Size = new System.Drawing.Size(70, 15);
+            this.actionUnknown3Label.Size = new System.Drawing.Size(100, 15);
             this.actionUnknown3Label.TabIndex = 8;
-            this.actionUnknown3Label.Text = "Unknown 3:";
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown3Label, "RuntimeValue14: copied to runtime action object offset +0x14. Gameplay meaning un" +
-        "known.");
+            this.actionUnknown3Label.Text = "Max Distance:";
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown3Label, "The AI only uses this action when the enemy is no farther than this (plus the enemy's hit radius).");
             // 
             // actionUnknown3Value
             // 
@@ -958,19 +947,17 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionUnknown3Value.Name = "actionUnknown3Value";
             this.actionUnknown3Value.Size = new System.Drawing.Size(170, 23);
             this.actionUnknown3Value.TabIndex = 9;
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown3Value, "RuntimeValue14: copied to runtime action object offset +0x14. Gameplay meaning un" +
-        "known.");
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown3Value, "The AI only uses this action when the enemy is no farther than this (plus the enemy's hit radius).");
             // 
             // actionUnknown4Label
             // 
             this.actionUnknown4Label.AutoSize = true;
             this.actionUnknown4Label.Location = new System.Drawing.Point(378, 122);
             this.actionUnknown4Label.Name = "actionUnknown4Label";
-            this.actionUnknown4Label.Size = new System.Drawing.Size(70, 15);
+            this.actionUnknown4Label.Size = new System.Drawing.Size(100, 15);
             this.actionUnknown4Label.TabIndex = 10;
-            this.actionUnknown4Label.Text = "Unknown 4:";
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown4Label, "RuntimeValue18Base: added to RuntimeValue18Addend and stored at runtime offset +0" +
-        "x18.");
+            this.actionUnknown4Label.Text = "Priority:";
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown4Label, "Attack priority. The game adds Priority Bonus to it. The AI avoids the action when the enemy's defense priority is higher.");
             // 
             // actionUnknown4Value
             // 
@@ -988,19 +975,17 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionUnknown4Value.Name = "actionUnknown4Value";
             this.actionUnknown4Value.Size = new System.Drawing.Size(170, 23);
             this.actionUnknown4Value.TabIndex = 11;
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown4Value, "RuntimeValue18Base: added to RuntimeValue18Addend and stored at runtime offset +0" +
-        "x18.");
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown4Value, "Attack priority. The game adds Priority Bonus to it. The AI avoids the action when the enemy's defense priority is higher.");
             // 
             // actionUnknown5Label
             // 
             this.actionUnknown5Label.AutoSize = true;
             this.actionUnknown5Label.Location = new System.Drawing.Point(378, 158);
             this.actionUnknown5Label.Name = "actionUnknown5Label";
-            this.actionUnknown5Label.Size = new System.Drawing.Size(70, 15);
+            this.actionUnknown5Label.Size = new System.Drawing.Size(100, 15);
             this.actionUnknown5Label.TabIndex = 12;
-            this.actionUnknown5Label.Text = "Unknown 5:";
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown5Label, "RuntimeValue18Addend: added to RuntimeValue18Base and stored at runtime offset +0" +
-        "x18.");
+            this.actionUnknown5Label.Text = "Priority Bonus:";
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown5Label, "Added to Priority when the file loads.");
             // 
             // actionUnknown5Value
             // 
@@ -1018,8 +1003,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionUnknown5Value.Name = "actionUnknown5Value";
             this.actionUnknown5Value.Size = new System.Drawing.Size(170, 23);
             this.actionUnknown5Value.TabIndex = 13;
-            this.cpuParamToolTip.SetToolTip(this.actionUnknown5Value, "RuntimeValue18Addend: added to RuntimeValue18Base and stored at runtime offset +0" +
-        "x18.");
+            this.cpuParamToolTip.SetToolTip(this.actionUnknown5Value, "Added to Priority when the file loads.");
             // 
             // actionTag0Label
             // 
@@ -1028,32 +1012,53 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionTag0Label.Name = "actionTag0Label";
             this.actionTag0Label.Size = new System.Drawing.Size(96, 15);
             this.actionTag0Label.TabIndex = 14;
-            this.actionTag0Label.Text = "Mask Bit Index 0:";
-            this.cpuParamToolTip.SetToolTip(this.actionTag0Label, "First action-mask bit index. Values >= 32, including 9999, are ignored.");
+            this.actionTag0Label.Text = "Attribute 1:";
+            this.cpuParamToolTip.SetToolTip(this.actionTag0Label, "What kind of action this is, for the AI. Up to four attributes; None = not used.");
             // 
             // actionTag0Value
             // 
+            this.actionTag0Value.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.actionTag0Value.DropDownWidth = 260;
+            this.actionTag0Value.FormattingEnabled = true;
+            this.actionTag0Value.Items.AddRange(new object[] {
+            "None",
+            "0 - Direct attack",
+            "1 - Ranged or skill attack",
+            "2 - Special action",
+            "3 - Counter",
+            "4 - Heals health",
+            "5 - Heals chakra",
+            "6 - Trap",
+            "7 - Breaks guard",
+            "8 - Can't be guarded",
+            "9 - Can't be dodged",
+            "10 - Unknown",
+            "11 - Warps around the enemy",
+            "12 - Range from the enemy partner",
+            "13 - Unknown",
+            "14 - Unknown",
+            "15 - Unknown",
+            "16 - Unknown",
+            "17 - Hits a downed enemy",
+            "18 - Damages through guard",
+            "19 - Highest hit priority",
+            "20 - Unknown",
+            "21 - Unknown",
+            "22 - Unknown",
+            "23 - Unknown",
+            "24 - Unknown",
+            "25 - Unknown",
+            "26 - Unknown",
+            "27 - Unknown",
+            "28 - Unknown",
+            "29 - Unknown",
+            "30 - Unknown",
+            "31 - Unknown"});
             this.actionTag0Value.Location = new System.Drawing.Point(165, 191);
-            this.actionTag0Value.Maximum = new decimal(new int[] {
-            2147483647,
-            0,
-            0,
-            0});
-            this.actionTag0Value.Minimum = new decimal(new int[] {
-            -2147483648,
-            0,
-            0,
-            -2147483648});
             this.actionTag0Value.Name = "actionTag0Value";
-            this.actionTag0Value.Size = new System.Drawing.Size(170, 23);
+            this.actionTag0Value.Size = new System.Drawing.Size(205, 23);
             this.actionTag0Value.TabIndex = 15;
-            this.cpuParamToolTip.SetToolTip(this.actionTag0Value, "Action-mask bit index. Values from 0 through 31 set a bit; 9999 is the unused sen" +
-        "tinel.");
-            this.actionTag0Value.Value = new decimal(new int[] {
-            9999,
-            0,
-            0,
-            0});
+            this.cpuParamToolTip.SetToolTip(this.actionTag0Value, "What kind of action this is, for the AI. Up to four attributes; None = not used.");
             // 
             // actionTag1Label
             // 
@@ -1062,32 +1067,53 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionTag1Label.Name = "actionTag1Label";
             this.actionTag1Label.Size = new System.Drawing.Size(96, 15);
             this.actionTag1Label.TabIndex = 16;
-            this.actionTag1Label.Text = "Mask Bit Index 1:";
-            this.cpuParamToolTip.SetToolTip(this.actionTag1Label, "Second action-mask bit index. Values >= 32, including 9999, are ignored.");
+            this.actionTag1Label.Text = "Attribute 2:";
+            this.cpuParamToolTip.SetToolTip(this.actionTag1Label, "What kind of action this is, for the AI. Up to four attributes; None = not used.");
             // 
             // actionTag1Value
             // 
+            this.actionTag1Value.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.actionTag1Value.DropDownWidth = 260;
+            this.actionTag1Value.FormattingEnabled = true;
+            this.actionTag1Value.Items.AddRange(new object[] {
+            "None",
+            "0 - Direct attack",
+            "1 - Ranged or skill attack",
+            "2 - Special action",
+            "3 - Counter",
+            "4 - Heals health",
+            "5 - Heals chakra",
+            "6 - Trap",
+            "7 - Breaks guard",
+            "8 - Can't be guarded",
+            "9 - Can't be dodged",
+            "10 - Unknown",
+            "11 - Warps around the enemy",
+            "12 - Range from the enemy partner",
+            "13 - Unknown",
+            "14 - Unknown",
+            "15 - Unknown",
+            "16 - Unknown",
+            "17 - Hits a downed enemy",
+            "18 - Damages through guard",
+            "19 - Highest hit priority",
+            "20 - Unknown",
+            "21 - Unknown",
+            "22 - Unknown",
+            "23 - Unknown",
+            "24 - Unknown",
+            "25 - Unknown",
+            "26 - Unknown",
+            "27 - Unknown",
+            "28 - Unknown",
+            "29 - Unknown",
+            "30 - Unknown",
+            "31 - Unknown"});
             this.actionTag1Value.Location = new System.Drawing.Point(165, 227);
-            this.actionTag1Value.Maximum = new decimal(new int[] {
-            2147483647,
-            0,
-            0,
-            0});
-            this.actionTag1Value.Minimum = new decimal(new int[] {
-            -2147483648,
-            0,
-            0,
-            -2147483648});
             this.actionTag1Value.Name = "actionTag1Value";
-            this.actionTag1Value.Size = new System.Drawing.Size(170, 23);
+            this.actionTag1Value.Size = new System.Drawing.Size(205, 23);
             this.actionTag1Value.TabIndex = 17;
-            this.cpuParamToolTip.SetToolTip(this.actionTag1Value, "Action-mask bit index. Values from 0 through 31 set a bit; 9999 is the unused sen" +
-        "tinel.");
-            this.actionTag1Value.Value = new decimal(new int[] {
-            9999,
-            0,
-            0,
-            0});
+            this.cpuParamToolTip.SetToolTip(this.actionTag1Value, "What kind of action this is, for the AI. Up to four attributes; None = not used.");
             // 
             // actionTag2Label
             // 
@@ -1096,32 +1122,53 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionTag2Label.Name = "actionTag2Label";
             this.actionTag2Label.Size = new System.Drawing.Size(96, 15);
             this.actionTag2Label.TabIndex = 18;
-            this.actionTag2Label.Text = "Mask Bit Index 2:";
-            this.cpuParamToolTip.SetToolTip(this.actionTag2Label, "Third action-mask bit index. Values >= 32, including 9999, are ignored.");
+            this.actionTag2Label.Text = "Attribute 3:";
+            this.cpuParamToolTip.SetToolTip(this.actionTag2Label, "What kind of action this is, for the AI. Up to four attributes; None = not used.");
             // 
             // actionTag2Value
             // 
+            this.actionTag2Value.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.actionTag2Value.DropDownWidth = 260;
+            this.actionTag2Value.FormattingEnabled = true;
+            this.actionTag2Value.Items.AddRange(new object[] {
+            "None",
+            "0 - Direct attack",
+            "1 - Ranged or skill attack",
+            "2 - Special action",
+            "3 - Counter",
+            "4 - Heals health",
+            "5 - Heals chakra",
+            "6 - Trap",
+            "7 - Breaks guard",
+            "8 - Can't be guarded",
+            "9 - Can't be dodged",
+            "10 - Unknown",
+            "11 - Warps around the enemy",
+            "12 - Range from the enemy partner",
+            "13 - Unknown",
+            "14 - Unknown",
+            "15 - Unknown",
+            "16 - Unknown",
+            "17 - Hits a downed enemy",
+            "18 - Damages through guard",
+            "19 - Highest hit priority",
+            "20 - Unknown",
+            "21 - Unknown",
+            "22 - Unknown",
+            "23 - Unknown",
+            "24 - Unknown",
+            "25 - Unknown",
+            "26 - Unknown",
+            "27 - Unknown",
+            "28 - Unknown",
+            "29 - Unknown",
+            "30 - Unknown",
+            "31 - Unknown"});
             this.actionTag2Value.Location = new System.Drawing.Point(525, 191);
-            this.actionTag2Value.Maximum = new decimal(new int[] {
-            2147483647,
-            0,
-            0,
-            0});
-            this.actionTag2Value.Minimum = new decimal(new int[] {
-            -2147483648,
-            0,
-            0,
-            -2147483648});
             this.actionTag2Value.Name = "actionTag2Value";
-            this.actionTag2Value.Size = new System.Drawing.Size(170, 23);
+            this.actionTag2Value.Size = new System.Drawing.Size(205, 23);
             this.actionTag2Value.TabIndex = 19;
-            this.cpuParamToolTip.SetToolTip(this.actionTag2Value, "Action-mask bit index. Values from 0 through 31 set a bit; 9999 is the unused sen" +
-        "tinel.");
-            this.actionTag2Value.Value = new decimal(new int[] {
-            9999,
-            0,
-            0,
-            0});
+            this.cpuParamToolTip.SetToolTip(this.actionTag2Value, "What kind of action this is, for the AI. Up to four attributes; None = not used.");
             // 
             // actionTag3Label
             // 
@@ -1130,32 +1177,53 @@ namespace NSUNS4_Character_Manager.Tools
             this.actionTag3Label.Name = "actionTag3Label";
             this.actionTag3Label.Size = new System.Drawing.Size(96, 15);
             this.actionTag3Label.TabIndex = 20;
-            this.actionTag3Label.Text = "Mask Bit Index 3:";
-            this.cpuParamToolTip.SetToolTip(this.actionTag3Label, "Fourth action-mask bit index. Values >= 32, including 9999, are ignored.");
+            this.actionTag3Label.Text = "Attribute 4:";
+            this.cpuParamToolTip.SetToolTip(this.actionTag3Label, "What kind of action this is, for the AI. Up to four attributes; None = not used.");
             // 
             // actionTag3Value
             // 
+            this.actionTag3Value.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.actionTag3Value.DropDownWidth = 260;
+            this.actionTag3Value.FormattingEnabled = true;
+            this.actionTag3Value.Items.AddRange(new object[] {
+            "None",
+            "0 - Direct attack",
+            "1 - Ranged or skill attack",
+            "2 - Special action",
+            "3 - Counter",
+            "4 - Heals health",
+            "5 - Heals chakra",
+            "6 - Trap",
+            "7 - Breaks guard",
+            "8 - Can't be guarded",
+            "9 - Can't be dodged",
+            "10 - Unknown",
+            "11 - Warps around the enemy",
+            "12 - Range from the enemy partner",
+            "13 - Unknown",
+            "14 - Unknown",
+            "15 - Unknown",
+            "16 - Unknown",
+            "17 - Hits a downed enemy",
+            "18 - Damages through guard",
+            "19 - Highest hit priority",
+            "20 - Unknown",
+            "21 - Unknown",
+            "22 - Unknown",
+            "23 - Unknown",
+            "24 - Unknown",
+            "25 - Unknown",
+            "26 - Unknown",
+            "27 - Unknown",
+            "28 - Unknown",
+            "29 - Unknown",
+            "30 - Unknown",
+            "31 - Unknown"});
             this.actionTag3Value.Location = new System.Drawing.Point(525, 227);
-            this.actionTag3Value.Maximum = new decimal(new int[] {
-            2147483647,
-            0,
-            0,
-            0});
-            this.actionTag3Value.Minimum = new decimal(new int[] {
-            -2147483648,
-            0,
-            0,
-            -2147483648});
             this.actionTag3Value.Name = "actionTag3Value";
-            this.actionTag3Value.Size = new System.Drawing.Size(170, 23);
+            this.actionTag3Value.Size = new System.Drawing.Size(205, 23);
             this.actionTag3Value.TabIndex = 21;
-            this.cpuParamToolTip.SetToolTip(this.actionTag3Value, "Action-mask bit index. Values from 0 through 31 set a bit; 9999 is the unused sen" +
-        "tinel.");
-            this.actionTag3Value.Value = new decimal(new int[] {
-            9999,
-            0,
-            0,
-            0});
+            this.cpuParamToolTip.SetToolTip(this.actionTag3Value, "What kind of action this is, for the AI. Up to four attributes; None = not used.");
             // 
             // actionApplyEntryButton
             // 
@@ -2230,7 +2298,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.statusLabel.Size = new System.Drawing.Size(39, 17);
             this.statusLabel.Text = "Ready";
             // 
-            // Tool_CpuParamEditor
+            // Tool_CpuparamEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -2242,7 +2310,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
             this.MainMenuStrip = this.menuStrip;
             this.MaximizeBox = false;
-            this.Name = "Tool_CpuParamEditor";
+            this.Name = "Tool_CpuparamEditor";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "CPU Param Editor";
             ((System.ComponentModel.ISupportInitialize)(this.strengthParameterValue)).EndInit();
@@ -2259,10 +2327,6 @@ namespace NSUNS4_Character_Manager.Tools
             ((System.ComponentModel.ISupportInitialize)(this.actionUnknown3Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.actionUnknown4Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.actionUnknown5Value)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.actionTag0Value)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.actionTag1Value)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.actionTag2Value)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.actionTag3Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.playerCharacodeValue)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.playerScriptGroupAValue)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.playerScriptGroupAFlagValue)).EndInit();

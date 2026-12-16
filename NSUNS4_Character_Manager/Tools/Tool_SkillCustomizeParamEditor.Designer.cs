@@ -1,6 +1,6 @@
 ﻿namespace NSUNS4_Character_Manager.Tools
 {
-    partial class Tool_SkillCustomizeParamEditor_new
+    partial class Tool_SkillCustomizeParamEditor
     {
         /// <summary>
         /// Required designer variable.
@@ -1049,7 +1049,7 @@
             this.label24.TabIndex = 187;
             this.label24.Text = "Skill 1";
             // 
-            // Tool_SkillCustomizeParamEditor_new
+            // Tool_SkillCustomizeParamEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -1145,7 +1145,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
-            this.Name = "Tool_SkillCustomizeParamEditor_new";
+            this.Name = "Tool_SkillCustomizeParamEditor";
             this.Text = "SkillCustomizeParam Editor v2";
             this.Load += new System.EventHandler(this.Tool_SkillCustomizeParamEditor_new_Load);
             this.menuStrip1.ResumeLayout(false);

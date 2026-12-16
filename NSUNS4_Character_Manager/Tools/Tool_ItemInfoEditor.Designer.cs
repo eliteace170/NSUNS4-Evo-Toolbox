@@ -34,7 +34,7 @@ namespace NSUNS4_Character_Manager
         private Label battleIconName3Label;
         private TextBox battleIconName3TextBox;
         private Label unknown2Label;
-        private NumericUpDown unknown2Value;
+        private ComboBox categoryComboBox;
         private Label unknown3Label;
         private NumericUpDown unknown3Value;
         private Label unknown4Label;
@@ -52,7 +52,7 @@ namespace NSUNS4_Character_Manager
         private Label unknown10Label;
         private NumericUpDown unknown10Value;
         private Label unknown11Label;
-        private NumericUpDown unknown11Value;
+        private ComboBox useTypeComboBox;
         private Label unknown12Label;
         private NumericUpDown unknown12Value;
         private Label conditionPrmNameLabel;
@@ -68,6 +68,7 @@ namespace NSUNS4_Character_Manager
         private Label unknown17Label;
         private NumericUpDown unknown17Value;
         private Label unknown18Label;
+        private ToolTip toolTip1;
         private NumericUpDown unknown18Value;
 
         protected override void Dispose(bool disposing)
@@ -79,6 +80,8 @@ namespace NSUNS4_Character_Manager
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -109,7 +112,7 @@ namespace NSUNS4_Character_Manager
             this.conditionPrmNameLabel = new System.Windows.Forms.Label();
             this.unknown12Value = new System.Windows.Forms.NumericUpDown();
             this.unknown12Label = new System.Windows.Forms.Label();
-            this.unknown11Value = new System.Windows.Forms.NumericUpDown();
+            this.useTypeComboBox = new System.Windows.Forms.ComboBox();
             this.unknown11Label = new System.Windows.Forms.Label();
             this.unknown10Value = new System.Windows.Forms.NumericUpDown();
             this.unknown10Label = new System.Windows.Forms.Label();
@@ -127,7 +130,7 @@ namespace NSUNS4_Character_Manager
             this.unknown4Label = new System.Windows.Forms.Label();
             this.unknown3Value = new System.Windows.Forms.NumericUpDown();
             this.unknown3Label = new System.Windows.Forms.Label();
-            this.unknown2Value = new System.Windows.Forms.NumericUpDown();
+            this.categoryComboBox = new System.Windows.Forms.ComboBox();
             this.unknown2Label = new System.Windows.Forms.Label();
             this.battleIconName3TextBox = new System.Windows.Forms.TextBox();
             this.battleIconName3Label = new System.Windows.Forms.Label();
@@ -150,7 +153,6 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.unknown14Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown13Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown12Value)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.unknown11Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown10Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown9Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown7Value)).BeginInit();
@@ -158,7 +160,6 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.unknown5Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown4Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown3Value)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.unknown2Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.itemPaddingValue)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown1Value)).BeginInit();
             this.SuspendLayout();
@@ -310,7 +311,7 @@ namespace NSUNS4_Character_Manager
             this.editorPanel.Controls.Add(this.conditionPrmNameLabel);
             this.editorPanel.Controls.Add(this.unknown12Value);
             this.editorPanel.Controls.Add(this.unknown12Label);
-            this.editorPanel.Controls.Add(this.unknown11Value);
+            this.editorPanel.Controls.Add(this.useTypeComboBox);
             this.editorPanel.Controls.Add(this.unknown11Label);
             this.editorPanel.Controls.Add(this.unknown10Value);
             this.editorPanel.Controls.Add(this.unknown10Label);
@@ -328,7 +329,7 @@ namespace NSUNS4_Character_Manager
             this.editorPanel.Controls.Add(this.unknown4Label);
             this.editorPanel.Controls.Add(this.unknown3Value);
             this.editorPanel.Controls.Add(this.unknown3Label);
-            this.editorPanel.Controls.Add(this.unknown2Value);
+            this.editorPanel.Controls.Add(this.categoryComboBox);
             this.editorPanel.Controls.Add(this.unknown2Label);
             this.editorPanel.Controls.Add(this.battleIconName3TextBox);
             this.editorPanel.Controls.Add(this.battleIconName3Label);
@@ -361,7 +362,8 @@ namespace NSUNS4_Character_Manager
             this.unknown18Label.Name = "unknown18Label";
             this.unknown18Label.Size = new System.Drawing.Size(68, 13);
             this.unknown18Label.TabIndex = 46;
-            this.unknown18Label.Text = "Unknown18:";
+            this.unknown18Label.Text = "Unused 8:";
+            this.toolTip1.SetToolTip(this.unknown18Label, "The game never reads this value. Saved as entered.");
             // 
             // unknown17Value
             // 
@@ -377,7 +379,8 @@ namespace NSUNS4_Character_Manager
             this.unknown17Label.Name = "unknown17Label";
             this.unknown17Label.Size = new System.Drawing.Size(68, 13);
             this.unknown17Label.TabIndex = 44;
-            this.unknown17Label.Text = "Unknown17:";
+            this.unknown17Label.Text = "Unused 7:";
+            this.toolTip1.SetToolTip(this.unknown17Label, "The game never reads this value. Saved as entered.");
             // 
             // unknown16Value
             // 
@@ -393,7 +396,8 @@ namespace NSUNS4_Character_Manager
             this.unknown16Label.Name = "unknown16Label";
             this.unknown16Label.Size = new System.Drawing.Size(68, 13);
             this.unknown16Label.TabIndex = 42;
-            this.unknown16Label.Text = "Unknown16:";
+            this.unknown16Label.Text = "Starting Amount:";
+            this.toolTip1.SetToolTip(this.unknown16Label, "How many of this item adventure mode gives at the start.");
             // 
             // unknown15Value
             // 
@@ -409,7 +413,8 @@ namespace NSUNS4_Character_Manager
             this.unknown15Label.Name = "unknown15Label";
             this.unknown15Label.Size = new System.Drawing.Size(68, 13);
             this.unknown15Label.TabIndex = 40;
-            this.unknown15Label.Text = "Unknown15:";
+            this.unknown15Label.Text = "Unused 6:";
+            this.toolTip1.SetToolTip(this.unknown15Label, "The game never reads this value. Saved as entered.");
             // 
             // unknown14Value
             // 
@@ -425,7 +430,8 @@ namespace NSUNS4_Character_Manager
             this.unknown14Label.Name = "unknown14Label";
             this.unknown14Label.Size = new System.Drawing.Size(68, 13);
             this.unknown14Label.TabIndex = 38;
-            this.unknown14Label.Text = "Unknown14:";
+            this.unknown14Label.Text = "Unused 5:";
+            this.toolTip1.SetToolTip(this.unknown14Label, "The game never reads this value. Saved as entered.");
             // 
             // unknown13Value
             // 
@@ -441,7 +447,8 @@ namespace NSUNS4_Character_Manager
             this.unknown13Label.Name = "unknown13Label";
             this.unknown13Label.Size = new System.Drawing.Size(68, 13);
             this.unknown13Label.TabIndex = 36;
-            this.unknown13Label.Text = "Unknown13:";
+            this.unknown13Label.Text = "Effect Value:";
+            this.toolTip1.SetToolTip(this.unknown13Label, "Added to the condition level, or the projectile power for projectile items.");
             // 
             // conditionPrmNameTextBox
             // 
@@ -457,7 +464,8 @@ namespace NSUNS4_Character_Manager
             this.conditionPrmNameLabel.Name = "conditionPrmNameLabel";
             this.conditionPrmNameLabel.Size = new System.Drawing.Size(75, 13);
             this.conditionPrmNameLabel.TabIndex = 34;
-            this.conditionPrmNameLabel.Text = "Condition Prm:";
+            this.conditionPrmNameLabel.Text = "Condition / Skill:";
+            this.toolTip1.SetToolTip(this.conditionPrmNameLabel, "Condition applied when the item is used, or the common skill thrown for projectile items. -1 = none.");
             // 
             // unknown12Value
             // 
@@ -473,14 +481,24 @@ namespace NSUNS4_Character_Manager
             this.unknown12Label.Name = "unknown12Label";
             this.unknown12Label.Size = new System.Drawing.Size(68, 13);
             this.unknown12Label.TabIndex = 32;
-            this.unknown12Label.Text = "Unknown12:";
+            this.unknown12Label.Text = "Unused 4:";
+            this.toolTip1.SetToolTip(this.unknown12Label, "The game never reads this value. Saved as entered.");
             // 
-            // unknown11Value
+            // useTypeComboBox
             // 
-            this.unknown11Value.Location = new System.Drawing.Point(106, 276);
-            this.unknown11Value.Name = "unknown11Value";
-            this.unknown11Value.Size = new System.Drawing.Size(154, 20);
-            this.unknown11Value.TabIndex = 31;
+            this.useTypeComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.useTypeComboBox.DropDownWidth = 260;
+            this.useTypeComboBox.FormattingEnabled = true;
+            this.useTypeComboBox.Items.AddRange(new object[] {
+            "0 - Used instantly",
+            "1 - Thrown projectile",
+            "2 - Thrown projectile (Effect Value = power)",
+            "3 - Used instantly (character skill item)",
+            "4 - Can't be used in battle"});
+            this.useTypeComboBox.Location = new System.Drawing.Point(106, 276);
+            this.useTypeComboBox.Name = "useTypeComboBox";
+            this.useTypeComboBox.Size = new System.Drawing.Size(154, 21);
+            this.useTypeComboBox.TabIndex = 31;
             // 
             // unknown11Label
             // 
@@ -489,7 +507,8 @@ namespace NSUNS4_Character_Manager
             this.unknown11Label.Name = "unknown11Label";
             this.unknown11Label.Size = new System.Drawing.Size(68, 13);
             this.unknown11Label.TabIndex = 30;
-            this.unknown11Label.Text = "Unknown11:";
+            this.unknown11Label.Text = "Use Type:";
+            this.toolTip1.SetToolTip(this.unknown11Label, "How the item works in battle. Thrown items fire the common skill named in Condition / Skill. With type 2, Effect Value is the power in percent (9999 = full).");
             // 
             // unknown10Value
             // 
@@ -505,7 +524,8 @@ namespace NSUNS4_Character_Manager
             this.unknown10Label.Name = "unknown10Label";
             this.unknown10Label.Size = new System.Drawing.Size(68, 13);
             this.unknown10Label.TabIndex = 28;
-            this.unknown10Label.Text = "Unknown10:";
+            this.unknown10Label.Text = "Rarity:";
+            this.toolTip1.SetToolTip(this.unknown10Label, "Rarity shown in menus (1-5).");
             // 
             // unknown9Value
             // 
@@ -521,7 +541,8 @@ namespace NSUNS4_Character_Manager
             this.unknown9Label.Name = "unknown9Label";
             this.unknown9Label.Size = new System.Drawing.Size(62, 13);
             this.unknown9Label.TabIndex = 26;
-            this.unknown9Label.Text = "Unknown9:";
+            this.unknown9Label.Text = "Item Type:";
+            this.toolTip1.SetToolTip(this.unknown9Label, "Unlock items: what gets unlocked. 500 = battle items, 8 = event items, 600 and up = costume materials (tier = (value - 600) / 10). 600 or more also makes the item drop as an item ball in battle.");
             // 
             // itemNameCommentTextBox
             // 
@@ -539,7 +560,8 @@ namespace NSUNS4_Character_Manager
             this.itemNameCommentLabel.Name = "itemNameCommentLabel";
             this.itemNameCommentLabel.Size = new System.Drawing.Size(85, 13);
             this.itemNameCommentLabel.TabIndex = 24;
-            this.itemNameCommentLabel.Text = "Item Name Text:";
+            this.itemNameCommentLabel.Text = "Comment:";
+            this.toolTip1.SetToolTip(this.itemNameCommentLabel, "Developer note (usually the Japanese name). The game never reads it.");
             // 
             // unknown7Value
             // 
@@ -555,7 +577,8 @@ namespace NSUNS4_Character_Manager
             this.unknown7Label.Name = "unknown7Label";
             this.unknown7Label.Size = new System.Drawing.Size(62, 13);
             this.unknown7Label.TabIndex = 22;
-            this.unknown7Label.Text = "Unknown7:";
+            this.unknown7Label.Text = "Unused 3:";
+            this.toolTip1.SetToolTip(this.unknown7Label, "The game never reads this value. Saved as entered.");
             // 
             // unknown6Value
             // 
@@ -571,7 +594,8 @@ namespace NSUNS4_Character_Manager
             this.unknown6Label.Name = "unknown6Label";
             this.unknown6Label.Size = new System.Drawing.Size(62, 13);
             this.unknown6Label.TabIndex = 20;
-            this.unknown6Label.Text = "Unknown6:";
+            this.unknown6Label.Text = "Price Override:";
+            this.toolTip1.SetToolTip(this.unknown6Label, "Used instead of Sell Price when it isn't -1.");
             // 
             // unknown5Value
             // 
@@ -587,7 +611,8 @@ namespace NSUNS4_Character_Manager
             this.unknown5Label.Name = "unknown5Label";
             this.unknown5Label.Size = new System.Drawing.Size(62, 13);
             this.unknown5Label.TabIndex = 18;
-            this.unknown5Label.Text = "Unknown5:";
+            this.unknown5Label.Text = "Sell Price:";
+            this.toolTip1.SetToolTip(this.unknown5Label, "Shop price. -1 = none. Which of the two prices is buy and which is sell is a best reading of the code.");
             // 
             // unknown4Value
             // 
@@ -603,7 +628,8 @@ namespace NSUNS4_Character_Manager
             this.unknown4Label.Name = "unknown4Label";
             this.unknown4Label.Size = new System.Drawing.Size(62, 13);
             this.unknown4Label.TabIndex = 16;
-            this.unknown4Label.Text = "Unknown4:";
+            this.unknown4Label.Text = "Buy Price:";
+            this.toolTip1.SetToolTip(this.unknown4Label, "Shop price. -1 = not sold. Which of the two prices is buy and which is sell is a best reading of the code.");
             // 
             // unknown3Value
             // 
@@ -619,14 +645,24 @@ namespace NSUNS4_Character_Manager
             this.unknown3Label.Name = "unknown3Label";
             this.unknown3Label.Size = new System.Drawing.Size(62, 13);
             this.unknown3Label.TabIndex = 14;
-            this.unknown3Label.Text = "Unknown3:";
+            this.unknown3Label.Text = "Unused 2:";
+            this.toolTip1.SetToolTip(this.unknown3Label, "The game never reads this value. Saved as entered.");
             // 
-            // unknown2Value
+            // categoryComboBox
             // 
-            this.unknown2Value.Location = new System.Drawing.Point(106, 146);
-            this.unknown2Value.Name = "unknown2Value";
-            this.unknown2Value.Size = new System.Drawing.Size(154, 20);
-            this.unknown2Value.TabIndex = 13;
+            this.categoryComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.categoryComboBox.DropDownWidth = 260;
+            this.categoryComboBox.FormattingEnabled = true;
+            this.categoryComboBox.Items.AddRange(new object[] {
+            "0 - Battle item",
+            "1 - Event item",
+            "2 - Consumable (unlocks something)",
+            "4 - Costume material",
+            "6 - Money"});
+            this.categoryComboBox.Location = new System.Drawing.Point(106, 146);
+            this.categoryComboBox.Name = "categoryComboBox";
+            this.categoryComboBox.Size = new System.Drawing.Size(154, 21);
+            this.categoryComboBox.TabIndex = 13;
             // 
             // unknown2Label
             // 
@@ -635,7 +671,8 @@ namespace NSUNS4_Character_Manager
             this.unknown2Label.Name = "unknown2Label";
             this.unknown2Label.Size = new System.Drawing.Size(62, 13);
             this.unknown2Label.TabIndex = 12;
-            this.unknown2Label.Text = "Unknown2:";
+            this.unknown2Label.Text = "Category:";
+            this.toolTip1.SetToolTip(this.unknown2Label, "What kind of item this is. For consumables, Item Type picks what gets unlocked.");
             // 
             // battleIconName3TextBox
             // 
@@ -651,7 +688,8 @@ namespace NSUNS4_Character_Manager
             this.battleIconName3Label.Name = "battleIconName3Label";
             this.battleIconName3Label.Size = new System.Drawing.Size(70, 13);
             this.battleIconName3Label.TabIndex = 10;
-            this.battleIconName3Label.Text = "Battle Icon 3:";
+            this.battleIconName3Label.Text = "Unused ID:";
+            this.toolTip1.SetToolTip(this.battleIconName3Label, "The game never reads this value. Saved as entered.");
             // 
             // battleIconName2TextBox
             // 
@@ -667,7 +705,8 @@ namespace NSUNS4_Character_Manager
             this.battleIconName2Label.Name = "battleIconName2Label";
             this.battleIconName2Label.Size = new System.Drawing.Size(70, 13);
             this.battleIconName2Label.TabIndex = 8;
-            this.battleIconName2Label.Text = "Battle Icon 2:";
+            this.battleIconName2Label.Text = "Shop Name ID:";
+            this.toolTip1.SetToolTip(this.battleIconName2Label, "Message ID of the item name shown in the shop and item lists.");
             // 
             // battleIconName1TextBox
             // 
@@ -683,7 +722,8 @@ namespace NSUNS4_Character_Manager
             this.battleIconName1Label.Name = "battleIconName1Label";
             this.battleIconName1Label.Size = new System.Drawing.Size(70, 13);
             this.battleIconName1Label.TabIndex = 6;
-            this.battleIconName1Label.Text = "Battle Icon 1:";
+            this.battleIconName1Label.Text = "Name ID:";
+            this.toolTip1.SetToolTip(this.battleIconName1Label, "Message ID of the item name shown in battle, the item palette and login bonuses.");
             // 
             // itemPaddingValue
             // 
@@ -699,7 +739,8 @@ namespace NSUNS4_Character_Manager
             this.itemPaddingLabel.Name = "itemPaddingLabel";
             this.itemPaddingLabel.Size = new System.Drawing.Size(72, 13);
             this.itemPaddingLabel.TabIndex = 4;
-            this.itemPaddingLabel.Text = "Item Padding:";
+            this.itemPaddingLabel.Text = "Unused 1:";
+            this.toolTip1.SetToolTip(this.itemPaddingLabel, "The game never reads this value. Saved as entered.");
             // 
             // unknown1Value
             // 
@@ -715,7 +756,8 @@ namespace NSUNS4_Character_Manager
             this.unknown1Label.Name = "unknown1Label";
             this.unknown1Label.Size = new System.Drawing.Size(62, 13);
             this.unknown1Label.TabIndex = 2;
-            this.unknown1Label.Text = "Unknown1:";
+            this.unknown1Label.Text = "Sort Order:";
+            this.toolTip1.SetToolTip(this.unknown1Label, "Items are listed in this order.");
             // 
             // battleItemNameTextBox
             // 
@@ -733,7 +775,8 @@ namespace NSUNS4_Character_Manager
             this.battleItemNameLabel.Name = "battleItemNameLabel";
             this.battleItemNameLabel.Size = new System.Drawing.Size(84, 13);
             this.battleItemNameLabel.TabIndex = 0;
-            this.battleItemNameLabel.Text = "Battle Item Text:";
+            this.battleItemNameLabel.Text = "Item ID:";
+            this.toolTip1.SetToolTip(this.battleItemNameLabel, "Name the game uses to find this item (example: BATTLE_ITEM83).");
             // 
             // Tool_ItemInfoEditor
             // 
@@ -763,7 +806,6 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.unknown14Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown13Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown12Value)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.unknown11Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown10Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown9Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown7Value)).EndInit();
@@ -771,7 +813,6 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.unknown5Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown4Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown3Value)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.unknown2Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.itemPaddingValue)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown1Value)).EndInit();
             this.ResumeLayout(false);

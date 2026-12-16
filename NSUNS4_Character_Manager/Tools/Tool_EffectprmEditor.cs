@@ -10,9 +10,23 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace NSUNS4_Character_Manager.Tools {
-    public partial class Tool_effectprmEditor : Form {
-        public Tool_effectprmEditor() {
+    public partial class Tool_EffectprmEditor : Form {
+        public Tool_EffectprmEditor() {
             InitializeComponent();
+        }
+        // Effect Type picks which effect class the game creates (ccEffectParam::CreateParam,
+        // six creators in Storm 4 ; 0 has none). The combo's items are 0-6 in order.
+        private int effectTypeOther = -1;
+        private int GetEffectType() {
+            int i = typeComboBox.SelectedIndex;
+            return i >= 0 && i <= 6 ? i : effectTypeOther;
+        }
+        private void SetEffectType(int value) {
+            while (typeComboBox.Items.Count > 7) typeComboBox.Items.RemoveAt(7);
+            if (value >= 0 && value <= 6) { typeComboBox.SelectedIndex = value; return; }
+            effectTypeOther = value;
+            typeComboBox.Items.Add(value + " - Invalid (not a type the game knows)");
+            typeComboBox.SelectedIndex = 7;
         }
         public bool FileOpen = false;
         public string FilePath = "";
@@ -27,7 +41,7 @@ namespace NSUNS4_Character_Manager.Tools {
             int x = listBox1.SelectedIndex;
             if (x!=-1) {
                 EffectPrmID_List.Add((int)numericUpDown1.Value);
-                EffectPrmType_List.Add((int)numericUpDown2.Value);
+                EffectPrmType_List.Add(GetEffectType());
                 EffectPrmPath_List.Add(textBox2.Text);
                 EffectPrmAnm_List.Add(textBox3.Text);
                 EntryCount++;
@@ -42,7 +56,7 @@ namespace NSUNS4_Character_Manager.Tools {
             int x = listBox1.SelectedIndex;
             if (x != -1) {
                 EffectPrmID_List[x] = (int)numericUpDown1.Value;
-                EffectPrmType_List[x] = (int)numericUpDown2.Value;
+                EffectPrmType_List[x] = GetEffectType();
                 EffectPrmPath_List[x] = textBox2.Text;
                 EffectPrmAnm_List[x] = textBox3.Text;
                 listBox1.Items[x] = "Effect ID: " + numericUpDown1.Value.ToString() + ", Anm: " + textBox3.Text;
@@ -257,7 +271,7 @@ namespace NSUNS4_Character_Manager.Tools {
             int x = listBox1.SelectedIndex;
             if (x!=-1) {
                 numericUpDown1.Value = EffectPrmID_List[x];
-                numericUpDown2.Value = EffectPrmType_List[x];
+                SetEffectType(EffectPrmType_List[x]);
                 textBox2.Text = EffectPrmPath_List[x];
                 textBox3.Text = EffectPrmAnm_List[x];
             }

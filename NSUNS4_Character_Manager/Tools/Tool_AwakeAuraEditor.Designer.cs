@@ -51,10 +51,22 @@
             this.button3 = new System.Windows.Forms.Button();
             this.Search_TB = new System.Windows.Forms.TextBox();
             this.Search = new System.Windows.Forms.Button();
-            this.checkBox1 = new System.Windows.Forms.CheckBox();
-            this.comboBox1 = new System.Windows.Forms.ComboBox();
-            this.label6 = new System.Windows.Forms.Label();
+            this.components = new System.ComponentModel.Container();
+            this.awakeCheck = new System.Windows.Forms.CheckBox();
+            this.normalCheck = new System.Windows.Forms.CheckBox();
+            this.mainPrefixCheck = new System.Windows.Forms.CheckBox();
+            this.secondPrefixCheck = new System.Windows.Forms.CheckBox();
+            this.placementLabel = new System.Windows.Forms.Label();
+            this.placementComboBox = new System.Windows.Forms.ComboBox();
+            this.altTextureCheck = new System.Windows.Forms.CheckBox();
+            this.unused1Label = new System.Windows.Forms.Label();
+            this.unused1Box = new System.Windows.Forms.NumericUpDown();
+            this.unused2Label = new System.Windows.Forms.Label();
+            this.unused2Box = new System.Windows.Forms.NumericUpDown();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.menuStrip1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.unused1Box)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.unused2Box)).BeginInit();
             this.SuspendLayout();
             // 
             // listBox1
@@ -64,7 +76,7 @@
             this.listBox1.ItemHeight = 15;
             this.listBox1.Location = new System.Drawing.Point(0, 27);
             this.listBox1.Name = "listBox1";
-            this.listBox1.Size = new System.Drawing.Size(178, 214);
+            this.listBox1.Size = new System.Drawing.Size(178, 268);
             this.listBox1.TabIndex = 2;
             this.listBox1.SelectedIndexChanged += new System.EventHandler(this.listBox1_SelectedIndexChanged);
             // 
@@ -149,10 +161,9 @@
             // 
             // SecondBone_text
             // 
-            this.SecondBone_text.Enabled = false;
             this.SecondBone_text.Location = new System.Drawing.Point(261, 131);
             this.SecondBone_text.Name = "SecondBone_text";
-            this.SecondBone_text.Size = new System.Drawing.Size(210, 23);
+            this.SecondBone_text.Size = new System.Drawing.Size(355, 23);
             this.SecondBone_text.TabIndex = 8;
             // 
             // label1
@@ -172,6 +183,7 @@
             this.label2.Size = new System.Drawing.Size(47, 15);
             this.label2.TabIndex = 12;
             this.label2.Text = "Skill file";
+            this.toolTip1.SetToolTip(this.label2, "Skill file (in data/skill/) that holds the effect.");
             // 
             // label3
             // 
@@ -181,6 +193,7 @@
             this.label3.Size = new System.Drawing.Size(37, 15);
             this.label3.TabIndex = 13;
             this.label3.Text = "Effect";
+            this.toolTip1.SetToolTip(this.label3, "Effect name inside the skill file.");
             // 
             // label4
             // 
@@ -190,6 +203,7 @@
             this.label4.Size = new System.Drawing.Size(64, 15);
             this.label4.TabIndex = 14;
             this.label4.Text = "Main bone";
+            this.toolTip1.SetToolTip(this.label4, "Bone the effect is attached to.");
             // 
             // label5
             // 
@@ -199,10 +213,11 @@
             this.label5.Size = new System.Drawing.Size(76, 15);
             this.label5.TabIndex = 15;
             this.label5.Text = "Second bone";
+            this.toolTip1.SetToolTip(this.label5, "Second bone. Only used when Placement is \"Stretched between main and second bone\".");
             // 
             // button1
             // 
-            this.button1.Location = new System.Drawing.Point(1, 243);
+            this.button1.Location = new System.Drawing.Point(1, 297);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(58, 23);
             this.button1.TabIndex = 16;
@@ -212,7 +227,7 @@
             //
             // pasteButton
             //
-            this.pasteButton.Location = new System.Drawing.Point(59, 243);
+            this.pasteButton.Location = new System.Drawing.Point(59, 297);
             this.pasteButton.Name = "pasteButton";
             this.pasteButton.Size = new System.Drawing.Size(59, 23);
             this.pasteButton.TabIndex = 34;
@@ -222,9 +237,9 @@
             // 
             // button2
             // 
-            this.button2.Location = new System.Drawing.Point(183, 243);
+            this.button2.Location = new System.Drawing.Point(183, 295);
             this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(433, 46);
+            this.button2.Size = new System.Drawing.Size(433, 45);
             this.button2.TabIndex = 17;
             this.button2.Text = "Save entry";
             this.button2.UseVisualStyleBackColor = true;
@@ -232,7 +247,7 @@
             // 
             // button3
             // 
-            this.button3.Location = new System.Drawing.Point(118, 243);
+            this.button3.Location = new System.Drawing.Point(118, 297);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(60, 23);
             this.button3.TabIndex = 18;
@@ -242,7 +257,7 @@
             // 
             // Search_TB
             // 
-            this.Search_TB.Location = new System.Drawing.Point(2, 266);
+            this.Search_TB.Location = new System.Drawing.Point(2, 320);
             this.Search_TB.MaxLength = 15;
             this.Search_TB.Name = "Search_TB";
             this.Search_TB.Size = new System.Drawing.Size(84, 23);
@@ -250,7 +265,7 @@
             // 
             // Search
             // 
-            this.Search.Location = new System.Drawing.Point(87, 266);
+            this.Search.Location = new System.Drawing.Point(87, 320);
             this.Search.Name = "Search";
             this.Search.Size = new System.Drawing.Size(91, 23);
             this.Search.TabIndex = 29;
@@ -258,45 +273,155 @@
             this.Search.UseVisualStyleBackColor = true;
             this.Search.Click += new System.EventHandler(this.Search_Click);
             // 
-            // checkBox1
+            // awakeCheck
             // 
-            this.checkBox1.AutoSize = true;
-            this.checkBox1.Location = new System.Drawing.Point(483, 135);
-            this.checkBox1.Name = "checkBox1";
-            this.checkBox1.Size = new System.Drawing.Size(133, 19);
-            this.checkBox1.TabIndex = 31;
-            this.checkBox1.Text = "Enable Second bone";
-            this.checkBox1.UseVisualStyleBackColor = true;
-            this.checkBox1.CheckedChanged += new System.EventHandler(this.checkBox1_CheckedChanged);
+            this.awakeCheck.AutoSize = true;
+            this.awakeCheck.Location = new System.Drawing.Point(261, 160);
+            this.awakeCheck.Name = "awakeCheck";
+            this.awakeCheck.TabIndex = 31;
+            this.awakeCheck.Text = "Show while awakened";
+            this.awakeCheck.UseVisualStyleBackColor = true;
+            this.toolTip1.SetToolTip(this.awakeCheck, "Show this effect while the character is awakened.");
             // 
-            // comboBox1
+            // normalCheck
             // 
-            this.comboBox1.FormattingEnabled = true;
-            this.comboBox1.Items.AddRange(new object[] {
-            "Awake",
-            "Non-Awake"});
-            this.comboBox1.Location = new System.Drawing.Point(261, 160);
-            this.comboBox1.Name = "comboBox1";
-            this.comboBox1.Size = new System.Drawing.Size(355, 21);
-            this.comboBox1.TabIndex = 32;
+            this.normalCheck.AutoSize = true;
+            this.normalCheck.Location = new System.Drawing.Point(425, 160);
+            this.normalCheck.Name = "normalCheck";
+            this.normalCheck.TabIndex = 32;
+            this.normalCheck.Text = "Show while not awakened";
+            this.normalCheck.UseVisualStyleBackColor = true;
+            this.toolTip1.SetToolTip(this.normalCheck, "Show this effect while the character is not awakened. Ignored when \"Show while awakened\" is also on.\nWith both off, the effect only appears when the character's own code turns on its special aura.");
             // 
-            // label6
+            // mainPrefixCheck
             // 
-            this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(219, 163);
-            this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(38, 15);
-            this.label6.TabIndex = 33;
-            this.label6.Text = "Mode";
+            this.mainPrefixCheck.AutoSize = true;
+            this.mainPrefixCheck.Location = new System.Drawing.Point(261, 185);
+            this.mainPrefixCheck.Name = "mainPrefixCheck";
+            this.mainPrefixCheck.TabIndex = 33;
+            this.mainPrefixCheck.Text = "Model code on main bone";
+            this.mainPrefixCheck.UseVisualStyleBackColor = true;
+            this.toolTip1.SetToolTip(this.mainPrefixCheck, "Put the character's model code (for example \"2nrt00t0 \") in front of the Main bone name, so the bone is found on that model.");
+            // 
+            // secondPrefixCheck
+            // 
+            this.secondPrefixCheck.AutoSize = true;
+            this.secondPrefixCheck.Location = new System.Drawing.Point(425, 185);
+            this.secondPrefixCheck.Name = "secondPrefixCheck";
+            this.secondPrefixCheck.TabIndex = 34;
+            this.secondPrefixCheck.Text = "Model code on second bone";
+            this.secondPrefixCheck.UseVisualStyleBackColor = true;
+            this.toolTip1.SetToolTip(this.secondPrefixCheck, "Put the character's model code (for example \"2nrt00t0 \") in front of the Second bone name.");
+            // 
+            // placementLabel
+            // 
+            this.placementLabel.AutoSize = true;
+            this.placementLabel.Location = new System.Drawing.Point(196, 213);
+            this.placementLabel.Name = "placementLabel";
+            this.placementLabel.TabIndex = 35;
+            this.placementLabel.Text = "Placement";
+            this.toolTip1.SetToolTip(this.placementLabel, "Where the effect sits:\nAttached to main bone - follows the Main bone.\nOn the ground under the character - placed at the character's ground position.\nStretched between main and second bone - placed from the Main bone toward the Second bone (used for Susanoo).");
+            // 
+            // placementComboBox
+            // 
+            this.placementComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.placementComboBox.FormattingEnabled = true;
+            this.placementComboBox.Items.AddRange(new object[] {
+            "Attached to main bone",
+            "On the ground under the character",
+            "Stretched between main and second bone"});
+            this.placementComboBox.Location = new System.Drawing.Point(261, 210);
+            this.placementComboBox.Name = "placementComboBox";
+            this.placementComboBox.Size = new System.Drawing.Size(355, 23);
+            this.placementComboBox.TabIndex = 36;
+            this.toolTip1.SetToolTip(this.placementComboBox, "Where the effect sits:\nAttached to main bone - follows the Main bone.\nOn the ground under the character - placed at the character's ground position.\nStretched between main and second bone - placed from the Main bone toward the Second bone (used for Susanoo).");
+            // 
+            // altTextureCheck
+            // 
+            this.altTextureCheck.AutoSize = true;
+            this.altTextureCheck.Location = new System.Drawing.Point(261, 238);
+            this.altTextureCheck.Name = "altTextureCheck";
+            this.altTextureCheck.TabIndex = 37;
+            this.altTextureCheck.Text = "Alternate texture";
+            this.altTextureCheck.UseVisualStyleBackColor = true;
+            this.toolTip1.SetToolTip(this.altTextureCheck, "When on, the effect switches to its alternate texture while the character uses alternate texture 1.");
+            // 
+            // unused1Label
+            // 
+            this.unused1Label.AutoSize = true;
+            this.unused1Label.Location = new System.Drawing.Point(261, 266);
+            this.unused1Label.Name = "unused1Label";
+            this.unused1Label.TabIndex = 38;
+            this.unused1Label.Text = "Unused 1";
+            this.toolTip1.SetToolTip(this.unused1Label, "The game never reads this value (it is 0 in every stock entry). Saved as entered.");
+            // 
+            // unused1Box
+            // 
+            this.unused1Box.Location = new System.Drawing.Point(318, 263);
+            this.unused1Box.Maximum = new decimal(new int[] {
+            2147483647,
+            0,
+            0,
+            0});
+            this.unused1Box.Minimum = new decimal(new int[] {
+            -2147483648,
+            0,
+            0,
+            -2147483648});
+            this.unused1Box.Name = "unused1Box";
+            this.unused1Box.Size = new System.Drawing.Size(90, 23);
+            this.unused1Box.TabIndex = 39;
+            this.toolTip1.SetToolTip(this.unused1Box, "The game never reads this value (it is 0 in every stock entry). Saved as entered.");
+            // 
+            // unused2Label
+            // 
+            this.unused2Label.AutoSize = true;
+            this.unused2Label.Location = new System.Drawing.Point(425, 266);
+            this.unused2Label.Name = "unused2Label";
+            this.unused2Label.TabIndex = 40;
+            this.unused2Label.Text = "Unused 2";
+            this.toolTip1.SetToolTip(this.unused2Label, "The game never reads this value (it is 0 in every stock entry). Saved as entered.");
+            // 
+            // unused2Box
+            // 
+            this.unused2Box.Location = new System.Drawing.Point(482, 263);
+            this.unused2Box.Maximum = new decimal(new int[] {
+            2147483647,
+            0,
+            0,
+            0});
+            this.unused2Box.Minimum = new decimal(new int[] {
+            -2147483648,
+            0,
+            0,
+            -2147483648});
+            this.unused2Box.Name = "unused2Box";
+            this.unused2Box.Size = new System.Drawing.Size(90, 23);
+            this.unused2Box.TabIndex = 41;
+            this.toolTip1.SetToolTip(this.unused2Box, "The game never reads this value (it is 0 in every stock entry). Saved as entered.");
+            // 
+            // toolTip1
+            // 
+            this.toolTip1.AutoPopDelay = 30000;
+            this.toolTip1.InitialDelay = 300;
+            this.toolTip1.ReshowDelay = 100;
             // 
             // Tool_AwakeAuraEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(620, 291);
-            this.Controls.Add(this.label6);
-            this.Controls.Add(this.comboBox1);
-            this.Controls.Add(this.checkBox1);
+            this.ClientSize = new System.Drawing.Size(620, 345);
+            this.Controls.Add(this.unused2Box);
+            this.Controls.Add(this.unused2Label);
+            this.Controls.Add(this.unused1Box);
+            this.Controls.Add(this.unused1Label);
+            this.Controls.Add(this.altTextureCheck);
+            this.Controls.Add(this.placementComboBox);
+            this.Controls.Add(this.placementLabel);
+            this.Controls.Add(this.secondPrefixCheck);
+            this.Controls.Add(this.mainPrefixCheck);
+            this.Controls.Add(this.normalCheck);
+            this.Controls.Add(this.awakeCheck);
             this.Controls.Add(this.Search_TB);
             this.Controls.Add(this.Search);
             this.Controls.Add(this.button3);
@@ -322,6 +447,8 @@
             this.Name = "Tool_AwakeAuraEditor";
             this.Text = "AwakeAura Editor";
             this.Load += new System.EventHandler(this.Tool_AwakeAuraEditor_Load);
+            ((System.ComponentModel.ISupportInitialize)(this.unused1Box)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.unused2Box)).EndInit();
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.ResumeLayout(false);
@@ -354,8 +481,17 @@
         private System.Windows.Forms.Button button3;
         private System.Windows.Forms.TextBox Search_TB;
         private System.Windows.Forms.Button Search;
-        private System.Windows.Forms.CheckBox checkBox1;
-        private System.Windows.Forms.ComboBox comboBox1;
-        private System.Windows.Forms.Label label6;
+        private System.Windows.Forms.CheckBox awakeCheck;
+        private System.Windows.Forms.CheckBox normalCheck;
+        private System.Windows.Forms.CheckBox mainPrefixCheck;
+        private System.Windows.Forms.CheckBox secondPrefixCheck;
+        private System.Windows.Forms.Label placementLabel;
+        private System.Windows.Forms.ComboBox placementComboBox;
+        private System.Windows.Forms.CheckBox altTextureCheck;
+        private System.Windows.Forms.Label unused1Label;
+        private System.Windows.Forms.NumericUpDown unused1Box;
+        private System.Windows.Forms.Label unused2Label;
+        private System.Windows.Forms.NumericUpDown unused2Box;
+        private System.Windows.Forms.ToolTip toolTip1;
     }
 }

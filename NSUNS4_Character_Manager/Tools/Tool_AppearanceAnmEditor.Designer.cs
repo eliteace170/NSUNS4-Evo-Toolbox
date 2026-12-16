@@ -1,6 +1,6 @@
 ﻿namespace NSUNS4_Character_Manager.Tools
 {
-    partial class Tool_appearenceAnmEditor
+    partial class Tool_AppearanceAnmEditor
     {
         /// <summary>
         /// Required designer variable.
@@ -869,7 +869,7 @@
             this.fieldToolTip.InitialDelay = 350;
             this.fieldToolTip.ReshowDelay = 100;
             // 
-            // Tool_appearenceAnmEditor
+            // Tool_AppearanceAnmEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -938,7 +938,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
-            this.Name = "Tool_appearenceAnmEditor";
+            this.Name = "Tool_AppearanceAnmEditor";
             this.Text = "appearanceAnm Editor";
             this.Load += new System.EventHandler(this.Tool_appearenceAnmEditor_Load);
             this.menuStrip1.ResumeLayout(false);

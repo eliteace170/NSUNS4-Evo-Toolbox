@@ -6,6 +6,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
@@ -18,8 +19,6 @@ namespace NSUNS4_Character_Manager.Tools
         public Tool_MessageInfoEditor()
         {
             InitializeComponent();
-            // ACBList
-            for (int x = 0; x < Program.ACBList.Length; x++) comboBox1.Items.Add(Program.ACBList[x]);
         }
         //Добавить кнопки Add, Remove,Change 
         public List<string> FilePaths = new List<string>();
@@ -32,6 +31,45 @@ namespace NSUNS4_Character_Manager.Tools
         public List<List<int>> CueIDsList = new List<List<int>>();
         public List<List<int>> VoiceOnlysList = new List<List<int>>();
         public List<bool> OpenedFile = new List<bool>();
+        // Text copy settings (+24 source message hash, +28 which text to copy), per language, keyed by the message's CRC32.
+        // Only entries that use the feature are stored; every other entry is saved with 0 / -1.
+        public List<Dictionary<int, TextSource>> TextSourcesList = new List<Dictionary<int, TextSource>>();
+
+        public struct TextSource
+        {
+            public int SourceHash;   // +24: hash of the message to copy text from (0 = none)
+            public short TextSlot;   // +28: -1 = off, 0 = speaker name, 1 = message text
+        }
+
+        private static readonly Regex HashPattern = new Regex("^[0-9A-Fa-f]{2}(-[0-9A-Fa-f]{2}){3}$");
+
+        private TextSource GetTextSource(int language, int index)
+        {
+            TextSource source;
+            if (language < TextSourcesList.Count
+                && TextSourcesList[language].TryGetValue(BitConverter.ToInt32(CRC32CodesList[language][index], 0), out source))
+                return source;
+            return new TextSource { SourceHash = 0, TextSlot = -1 };
+        }
+
+        private void SetTextSource(int language, int index, TextSource source)
+        {
+            int key = BitConverter.ToInt32(CRC32CodesList[language][index], 0);
+            if (source.SourceHash == 0 && source.TextSlot == -1)
+                TextSourcesList[language].Remove(key);
+            else
+                TextSourcesList[language][key] = source;
+        }
+
+        // Accepts a message ID (hashed like the CRC32 field) or a hash written as XX-XX-XX-XX. Empty = none.
+        private static int ParseSourceHash(string text)
+        {
+            text = text.Trim();
+            if (text == "") return 0;
+            if (HashPattern.IsMatch(text))
+                return BitConverter.ToInt32(text.Split('-').Select(h => Convert.ToByte(h, 16)).ToArray(), 0);
+            return BitConverter.ToInt32(Main.crc32(text), 0);
+        }
         //public int ListIndex = 0;
         private void openFilesselectFolderToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -189,6 +227,7 @@ namespace NSUNS4_Character_Manager.Tools
                 List<int> ACBFiles = new List<int>(EntryCount);
                 List<int> CueIDs = new List<int>(EntryCount);
                 List<int> VoiceOnlys = new List<int>(EntryCount);
+                Dictionary<int, TextSource> TextSources = new Dictionary<int, TextSource>();
 
                 for (int entryIndex = 0; entryIndex < EntryCount; entryIndex++)
                 {
@@ -205,6 +244,14 @@ namespace NSUNS4_Character_Manager.Tools
                     ACBFiles.Add(ReadUInt16LittleEndian(FileBytes, entryOffset + 30));
                     CueIDs.Add(ReadUInt16LittleEndian(FileBytes, entryOffset + 32));
                     VoiceOnlys.Add(ReadUInt16LittleEndian(FileBytes, entryOffset + 34));
+
+                    TextSource source = new TextSource
+                    {
+                        SourceHash = BitConverter.ToInt32(FileBytes, entryOffset + 24),
+                        TextSlot = BitConverter.ToInt16(FileBytes, entryOffset + 28)
+                    };
+                    if (source.SourceHash != 0 || source.TextSlot != -1)
+                        TextSources[BitConverter.ToInt32(CRC32Code, 0)] = source;
                 }
 
                 CRC32CodesList.Add(CRC32Codes);
@@ -213,6 +260,7 @@ namespace NSUNS4_Character_Manager.Tools
                 ACBFilesList.Add(ACBFiles);
                 CueIDsList.Add(CueIDs);
                 VoiceOnlysList.Add(VoiceOnlys);
+                TextSourcesList.Add(TextSources);
             }
             else
             {
@@ -226,6 +274,7 @@ namespace NSUNS4_Character_Manager.Tools
                 ACBFilesList.Add(emptyIntList);
                 CueIDsList.Add(emptyIntList);
                 VoiceOnlysList.Add(emptyIntList);
+                TextSourcesList.Add(new Dictionary<int, TextSource>());
             }
         }
 
@@ -259,6 +308,7 @@ namespace NSUNS4_Character_Manager.Tools
             ACBFilesList = new List<List<int>>();
             CueIDsList = new List<List<int>>();
             VoiceOnlysList = new List<List<int>>();
+            TextSourcesList = new List<Dictionary<int, TextSource>>();
             OpenedFile = new List<bool>();
             listBox1.Items.Clear();
     }
@@ -300,6 +350,34 @@ namespace NSUNS4_Character_Manager.Tools
             {
                 MessageBox.Show("Open files");
             }
+        }
+
+        private short otherTextSlot = -1;
+
+        // Sound bank dropdown: item 0 = no voice, item N + 1 = bank N, last item (when added) = a value with no item.
+        private const int AcbItemCount = 19;
+        private int otherAcbValue = 0xFFFF;
+
+        private void SetAcbValue(int value)
+        {
+            while (comboBox1.Items.Count > AcbItemCount) comboBox1.Items.RemoveAt(AcbItemCount);
+            if (value == 0xFFFF)
+                comboBox1.SelectedIndex = 0;
+            else if (value >= 0 && value < AcbItemCount - 1)
+                comboBox1.SelectedIndex = value + 1;
+            else
+            {
+                otherAcbValue = value;
+                comboBox1.Items.Add("Other value (" + value + ")");
+                comboBox1.SelectedIndex = AcbItemCount;
+            }
+        }
+
+        private int GetAcbValue()
+        {
+            if (comboBox1.SelectedIndex <= 0) return 0xFFFF;
+            if (comboBox1.SelectedIndex >= AcbItemCount) return otherAcbValue;
+            return comboBox1.SelectedIndex - 1;
         }
 
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
@@ -387,10 +465,7 @@ namespace NSUNS4_Character_Manager.Tools
                     numericUpDown1.Value = -1;
                 else
                     numericUpDown1.Value = CueIDsList[index2][index];
-                if (ACBFilesList[index2][index] == 0xFFFF)
-                    comboBox1.SelectedIndex = 0;
-                else
-                    comboBox1.SelectedIndex = ACBFilesList[index2][index];
+                SetAcbValue(ACBFilesList[index2][index]);
                 if (VoiceOnlysList[index2][index] == 0)
                 {
                     checkBox1.Checked = false;
@@ -398,6 +473,20 @@ namespace NSUNS4_Character_Manager.Tools
                 else
                 {
                     checkBox1.Checked = true;
+                }
+                TextSource source = GetTextSource(index2, index);
+                textSourceTextBox.Text = source.SourceHash == 0 ? "" : BitConverter.ToString(BitConverter.GetBytes(source.SourceHash));
+                if (source.TextSlot >= -1 && source.TextSlot <= 1)
+                {
+                    while (textSlotComboBox.Items.Count > 3) textSlotComboBox.Items.RemoveAt(3);
+                    textSlotComboBox.SelectedIndex = source.TextSlot + 1;
+                }
+                else
+                {
+                    while (textSlotComboBox.Items.Count > 3) textSlotComboBox.Items.RemoveAt(3);
+                    textSlotComboBox.Items.Add("Other value (" + source.TextSlot + ")");
+                    textSlotComboBox.SelectedIndex = 3;
+                    otherTextSlot = source.TextSlot;
                 }
             }
             
@@ -590,21 +679,23 @@ namespace NSUNS4_Character_Manager.Tools
             if (listBox1.SelectedIndex != -1)
             {
                 int index = listBox1.SelectedIndex;
+                int newSourceHash = ParseSourceHash(textSourceTextBox.Text);
+                short newTextSlot = textSlotComboBox.SelectedIndex >= 3 ? otherTextSlot : (short)(textSlotComboBox.SelectedIndex - 1);
                 for (int j = 0; j < FilePaths.Count; j++)
                 {
                     if (OpenedFile[j])
                     {
+                        // Clear the old setting first, so it follows the entry if its message ID changes.
+                        SetTextSource(j, index, new TextSource { SourceHash = 0, TextSlot = -1 });
                         if (textBox3.Text != "")
                             CRC32CodesList[j][index] = Main.crc32(textBox3.Text);
-                        if (comboBox1.SelectedIndex == 0)
-                            ACBFilesList[j][index] = 65535;
-                        else
-                            ACBFilesList[j][index] = comboBox1.SelectedIndex;
+                        ACBFilesList[j][index] = GetAcbValue();
                         CueIDsList[j][index] = (int)numericUpDown1.Value;
                         if (checkBox1.Checked)
                             VoiceOnlysList[j][index] = 1;
                         else
                             VoiceOnlysList[j][index] = 0;
+                        SetTextSource(j, index, new TextSource { SourceHash = newSourceHash, TextSlot = newTextSlot });
                     }
 
                 }
@@ -1057,11 +1148,6 @@ namespace NSUNS4_Character_Manager.Tools
                 {
                     file[300 + 40 * x2 + 0 + a8] = o_a[a8];
                 }
-                o_a = new byte[2] { 0xFF, 0xFF };
-                for (int a8 = 0; a8 < 2; a8++)
-                {
-                    file[300 + 40 * x2 + 28 + a8] = o_a[a8];
-                }
                 o_a = BitConverter.GetBytes(ACBFilesList[ListIndex][x2]);
                 for (int a8 = 0; a8 < 2; a8++)
                 {
@@ -1073,6 +1159,17 @@ namespace NSUNS4_Character_Manager.Tools
                     file[300 + 40 * x2 + 32 + a8] = o_a[a8];
                 }
                 file[300 + 40 * x2 + 34] = (byte)VoiceOnlysList[ListIndex][x2];
+                TextSource textSource = GetTextSource(ListIndex, x2);
+                o_a = BitConverter.GetBytes(textSource.SourceHash);
+                for (int a8 = 0; a8 < 4; a8++)
+                {
+                    file[300 + 40 * x2 + 24 + a8] = o_a[a8];
+                }
+                o_a = BitConverter.GetBytes(textSource.TextSlot);
+                for (int a8 = 0; a8 < 2; a8++)
+                {
+                    file[300 + 40 * x2 + 28 + a8] = o_a[a8];
+                }
             }
             int FileSize3 = file.Count - 284;
             byte[] sizeBytes3 = BitConverter.GetBytes(FileSize3);

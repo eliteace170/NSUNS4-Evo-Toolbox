@@ -1,5 +1,5 @@
 ﻿namespace NSUNS4_Character_Manager.Tools {
-    partial class Tool_battleParamEditor {
+    partial class Tool_BattleParamEditor {
         /// <summary>
         /// Required designer variable.
         /// </summary>
@@ -23,7 +23,7 @@
         /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Tool_battleParamEditor));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Tool_BattleParamEditor));
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -2186,7 +2186,7 @@
             this.checkBox34.UseVisualStyleBackColor = true;
             this.checkBox34.CheckedChanged += new System.EventHandler(this.checkBox34_CheckedChanged);
             // 
-            // Tool_battleParamEditor
+            // Tool_BattleParamEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -2217,7 +2217,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
-            this.Name = "Tool_battleParamEditor";
+            this.Name = "Tool_BattleParamEditor";
             this.Text = "Story Mode Editor";
             this.Load += new System.EventHandler(this.Tool_battleParamEditor_Load);
             this.menuStrip1.ResumeLayout(false);

@@ -152,7 +152,12 @@ namespace NSUNS4_Character_Manager.Tools
                     edits.Add(table.Chunk, data);
             }
 
-            if (removedChunks.Count == 0 && !tables.Any(table => table.IsNew || table.ChunkName != table.Chunk.ChunkName))
+            var originalTables = backend.GetBinaryChunks().Where(PlayerDecalSettingTable.IsDecalChunk).ToArray();
+            bool orderChanged = tables.Length != originalTables.Length
+                || !tables.Where(table => !table.IsNew).Select(table => table.Chunk).SequenceEqual(originalTables);
+
+            if (removedChunks.Count == 0 && !orderChanged
+                && !tables.Any(table => table.IsNew || table.ChunkName != table.Chunk.ChunkName))
             {
                 backend.SaveBinaryChunkEditsTo(outputPath, edits);
                 return;
@@ -168,12 +173,22 @@ namespace NSUNS4_Character_Manager.Tools
                 foreach (var table in tables.Where(table => !table.IsNew && table.ChunkName != table.Chunk.ChunkName))
                     repack.RenameBinaryChunk(original[(table.Chunk.PageIndex, table.Chunk.ChunkIndex)],
                         table.ChunkName, table.ChunkPath);
-                foreach (var table in tables.Where(table => table.IsNew))
+
+                var orderedChunks = new List<XfbinBinaryChunkItem>();
+                foreach (var table in tables)
                 {
-                    var chunk = table.Chunk;
-                    repack.AddBinaryChunkPage(table.ChunkName, table.ChunkPath, table.GetChunkData(),
-                        chunk.Version, chunk.VersionAttribute);
+                    if (table.IsNew)
+                    {
+                        var chunk = table.Chunk;
+                        orderedChunks.Add(repack.AddBinaryChunkPage(table.ChunkName, table.ChunkPath,
+                            table.GetChunkData(), chunk.Version, chunk.VersionAttribute));
+                    }
+                    else
+                    {
+                        orderedChunks.Add(original[(table.Chunk.PageIndex, table.Chunk.ChunkIndex)]);
+                    }
                 }
+                repack.ReorderBinaryChunkPages(orderedChunks);
 
                 repack.RepackTo(outputPath);
             }
@@ -206,6 +221,32 @@ namespace NSUNS4_Character_Manager.Tools
                     && string.Equals(table.DisplayName, name, StringComparison.OrdinalIgnoreCase))
                 || backend.GetBinaryChunks().Any(chunk => !PlayerDecalSettingTable.IsDecalChunk(chunk)
                     && string.Equals(chunk.ChunkName, name + PlayerDecalSettingTable.NameSuffix, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void SortTablesButton_Click(object sender, EventArgs e)
+        {
+            var current = tablesListBox.Items.Cast<PlayerDecalSettingTable>().ToArray();
+            if (current.Length < 2) return;
+            // Stable sort preserves the relative order of tables with matching names.
+            var sorted = current.OrderBy(table => table.DisplayName, StringComparer.OrdinalIgnoreCase).ToArray();
+            if (current.SequenceEqual(sorted)) return;
+
+            loadingUi = true;
+            tablesListBox.BeginUpdate();
+            try
+            {
+                tablesListBox.Items.Clear();
+                tablesListBox.Items.AddRange(sorted);
+                if (activeTable != null) tablesListBox.SelectedItem = activeTable;
+            }
+            finally
+            {
+                tablesListBox.EndUpdate();
+                loadingUi = false;
+            }
+
+            documentDirty = true;
+            statusLabel.Text = "Sorted decal tables A-Z. Use File → Save to write the new order.";
         }
 
         private void LoadTableName()
@@ -455,16 +496,16 @@ namespace NSUNS4_Character_Manager.Tools
             entry.PositionX = ReadFloat(positionXInput, entry.PositionX, "Position offset X");
             entry.PositionY = ReadFloat(positionYInput, entry.PositionY, "Position offset Y");
             entry.PositionZ = ReadFloat(positionZInput, entry.PositionZ, "Position offset Z");
-            entry.Unknown1C = ReadFloat(unknown1CInput, entry.Unknown1C, "Unknown (0x1C)");
-            entry.Unknown20 = ReadFloat(unknown20Input, entry.Unknown20, "Unknown (0x20)");
+            entry.Unknown1C = ReadFloat(unknown1CInput, entry.Unknown1C, "Unused 1");
+            entry.Unknown20 = ReadFloat(unknown20Input, entry.Unknown20, "Unused 2");
             entry.TextureScale = ReadFloat(textureScaleInput, entry.TextureScale, "Texture scale");
-            entry.Unknown28 = ReadFloat(unknown28Input, entry.Unknown28, "Unknown (0x28)");
+            entry.Unknown28 = ReadFloat(unknown28Input, entry.Unknown28, "Unused 3");
             entry.RotationXDegrees = ReadFloat(rotationXDegreesInput, entry.RotationXDegrees, "Rotation X (degrees)");
             entry.RotationYDegrees = ReadFloat(rotationYDegreesInput, entry.RotationYDegrees, "Rotation Y (degrees)");
             entry.RotationZDegrees = ReadFloat(rotationZDegreesInput, entry.RotationZDegrees, "Rotation Z (degrees)");
             entry.ProjectionDepthStart = ReadFloat(projectionDepthStartInput, entry.ProjectionDepthStart, "Projection depth start");
             entry.ProjectionDepthEnd = ReadFloat(projectionDepthEndInput, entry.ProjectionDepthEnd, "Projection depth end");
-            entry.Unknown40 = ReadFloat(unknown40Input, entry.Unknown40, "Unknown (0x40)");
+            entry.Unknown40 = ReadFloat(unknown40Input, entry.Unknown40, "Unused 4");
             return entry;
         }
 
@@ -488,6 +529,7 @@ namespace NSUNS4_Character_Manager.Tools
                 Bone = DecalBone.Invalid,
                 Texture = DecalTexture.Invalid,
                 Direction = DecalDirection.Invalid,
+                Unknown20 = 0.01f,
                 TextureScale = 0.05f,
                 ProjectionDepthEnd = 1f,
                 Unknown40 = 1f

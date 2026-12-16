@@ -1,6 +1,6 @@
 ﻿namespace NSUNS4_Character_Manager.Tools
 {
-    partial class Tool_afterAttachObject
+    partial class Tool_AfterAttachObjectEditor
     {
         /// <summary>
         /// Required designer variable.
@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Tool_afterAttachObject));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Tool_AfterAttachObjectEditor));
             this.listBox1 = new System.Windows.Forms.ListBox();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -542,7 +542,7 @@
             this.paddingLabel.TabIndex = 2;
             this.paddingLabel.Text = "Reserved ";
             // 
-            // Tool_afterAttachObject
+            // Tool_AfterAttachObjectEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -596,7 +596,7 @@
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
-            this.Name = "Tool_afterAttachObject";
+            this.Name = "Tool_AfterAttachObjectEditor";
             this.Text = "afterAttachObject Editor";
             this.Load += new System.EventHandler(this.Tool_afterAttachObject_Load);
             this.menuStrip1.ResumeLayout(false);

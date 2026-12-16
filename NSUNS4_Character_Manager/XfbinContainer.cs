@@ -257,6 +257,24 @@ namespace NSUNS4_Character_Manager
             tableChanged = true;
         }
 
+        internal void ReorderPages(IList<Page> orderedPages)
+        {
+            if (orderedPages == null) throw new ArgumentNullException(nameof(orderedPages));
+            var managed = new HashSet<Page>(orderedPages);
+            if (managed.Count != orderedPages.Count) throw new ArgumentException("A page was selected more than once.", nameof(orderedPages));
+            foreach (Page page in orderedPages)
+                if (!Pages.Contains(page)) throw new ArgumentException("Page does not belong to this container.", nameof(orderedPages));
+
+            var currentManaged = Pages.Where(managed.Contains).ToList();
+            if (currentManaged.SequenceEqual(orderedPages)) return;
+
+            int firstIndex = Pages.FindIndex(managed.Contains);
+            Pages.RemoveAll(managed.Contains);
+            if (firstIndex < 0 || firstIndex > Pages.Count) firstIndex = Pages.Count;
+            Pages.InsertRange(firstIndex, orderedPages);
+            tableChanged = true;
+        }
+
         internal void SetMaps(Page page, Chunk target, List<XfbinParserChunkMap> references)
         {
             var identities = new List<XfbinParserChunkMap>(references);

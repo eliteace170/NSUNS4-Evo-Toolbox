@@ -6,6 +6,7 @@ namespace NSUNS4_Character_Manager.Tools
     partial class Tool_PlayerDecalSettingEditor
     {
         private System.ComponentModel.IContainer components;
+        private System.Windows.Forms.ToolTip toolTip1;
         private MenuStrip menuStrip;
         private ToolStripMenuItem fileToolStripMenuItem;
         private ToolStripMenuItem openMenuItem;
@@ -13,6 +14,7 @@ namespace NSUNS4_Character_Manager.Tools
         private ToolStripMenuItem saveAsMenuItem;
         private ToolStripSeparator fileMenuSeparator;
         private ToolStripMenuItem closeFileMenuItem;
+        private ToolStripButton sortTablesButton;
         private Label tableLabel;
         private ListBox tablesListBox;
         private Button addTableButton;
@@ -80,6 +82,8 @@ namespace NSUNS4_Character_Manager.Tools
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.openFileDialog = new System.Windows.Forms.OpenFileDialog();
             this.saveFileDialog = new System.Windows.Forms.SaveFileDialog();
             this.menuStrip = new System.Windows.Forms.MenuStrip();
@@ -89,6 +93,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.saveAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.fileMenuSeparator = new System.Windows.Forms.ToolStripSeparator();
             this.closeFileMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.sortTablesButton = new System.Windows.Forms.ToolStripButton();
             this.tableLabel = new System.Windows.Forms.Label();
             this.tablesListBox = new System.Windows.Forms.ListBox();
             this.addTableButton = new System.Windows.Forms.Button();
@@ -159,7 +164,8 @@ namespace NSUNS4_Character_Manager.Tools
             // menuStrip
             // 
             this.menuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.fileToolStripMenuItem});
+            this.fileToolStripMenuItem,
+            this.sortTablesButton});
             this.menuStrip.Location = new System.Drawing.Point(0, 0);
             this.menuStrip.Name = "menuStrip";
             this.menuStrip.Size = new System.Drawing.Size(1054, 24);
@@ -216,6 +222,15 @@ namespace NSUNS4_Character_Manager.Tools
             this.closeFileMenuItem.Size = new System.Drawing.Size(195, 22);
             this.closeFileMenuItem.Text = "Close File";
             this.closeFileMenuItem.Click += new System.EventHandler(this.CloseFileMenuItem_Click);
+            // 
+            // sortTablesButton
+            // 
+            this.sortTablesButton.DisplayStyle = System.Windows.Forms.ToolStripItemDisplayStyle.Text;
+            this.sortTablesButton.Name = "sortTablesButton";
+            this.sortTablesButton.Size = new System.Drawing.Size(32, 19);
+            this.sortTablesButton.Text = "Sort";
+            this.sortTablesButton.ToolTipText = "Sort decal tables A-Z.";
+            this.sortTablesButton.Click += new System.EventHandler(this.SortTablesButton_Click);
             // 
             // tableLabel
             // 
@@ -528,7 +543,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.unknown1CLabel.Name = "unknown1CLabel";
             this.unknown1CLabel.Size = new System.Drawing.Size(132, 20);
             this.unknown1CLabel.TabIndex = 26;
-            this.unknown1CLabel.Text = "Unknown (0x1C)";
+            this.unknown1CLabel.Text = "Unused 1";
             // 
             // unknown1CInput
             // 
@@ -544,7 +559,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.unknown20Label.Name = "unknown20Label";
             this.unknown20Label.Size = new System.Drawing.Size(132, 20);
             this.unknown20Label.TabIndex = 28;
-            this.unknown20Label.Text = "Unknown (0x20)";
+            this.unknown20Label.Text = "Unused 2";
             // 
             // unknown20Input
             // 
@@ -576,7 +591,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.unknown28Label.Name = "unknown28Label";
             this.unknown28Label.Size = new System.Drawing.Size(132, 20);
             this.unknown28Label.TabIndex = 30;
-            this.unknown28Label.Text = "Unknown (0x28)";
+            this.unknown28Label.Text = "Unused 3";
             // 
             // unknown28Input
             // 
@@ -672,7 +687,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.unknown40Label.Name = "unknown40Label";
             this.unknown40Label.Size = new System.Drawing.Size(132, 20);
             this.unknown40Label.TabIndex = 32;
-            this.unknown40Label.Text = "Unknown (0x40)";
+            this.unknown40Label.Text = "Unused 4";
             // 
             // unknown40Input
             // 
@@ -723,6 +738,24 @@ namespace NSUNS4_Character_Manager.Tools
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.toolTip1.SetToolTip(this.decalNameLabel, "Model code this table belongs to. The game loads the table named <model code>_decalSetting.");
+            this.toolTip1.SetToolTip(this.entryIdLabel, "ID of this decal. Each ID can only be used once per table.");
+            this.toolTip1.SetToolTip(this.boneLabel, "Bone the decal is placed on.");
+            this.toolTip1.SetToolTip(this.textureLabel, "Body Damage uses 1cmnbody_dmg_t1; Mud uses 1cmnmud.");
+            this.toolTip1.SetToolTip(this.directionLabel, "Bone direction the decal is projected along.");
+            this.toolTip1.SetToolTip(this.positionXLabel, "Added to the bone position.");
+            this.toolTip1.SetToolTip(this.positionYLabel, "Added to the bone position.");
+            this.toolTip1.SetToolTip(this.positionZLabel, "Added to the bone position.");
+            this.toolTip1.SetToolTip(this.textureScaleLabel, "Size of the decal texture.");
+            this.toolTip1.SetToolTip(this.rotationXDegreesLabel, "Rotation of the decal, in degrees.");
+            this.toolTip1.SetToolTip(this.rotationYDegreesLabel, "Rotation of the decal, in degrees.");
+            this.toolTip1.SetToolTip(this.rotationZDegreesLabel, "Rotation of the decal, in degrees.");
+            this.toolTip1.SetToolTip(this.projectionDepthStartLabel, "How far in front of the surface the projection starts.");
+            this.toolTip1.SetToolTip(this.projectionDepthEndLabel, "How far behind the surface the projection reaches.");
+            this.toolTip1.SetToolTip(this.unknown1CLabel, "The game never reads this value. Saved as entered.");
+            this.toolTip1.SetToolTip(this.unknown20Label, "The game never reads this value. Saved as entered.");
+            this.toolTip1.SetToolTip(this.unknown28Label, "The game never reads this value. Saved as entered.");
+            this.toolTip1.SetToolTip(this.unknown40Label, "The game never reads this value. Saved as entered.");
             this.ClientSize = new System.Drawing.Size(1054, 485);
             this.Controls.Add(this.tableLabel);
             this.Controls.Add(this.tablesListBox);

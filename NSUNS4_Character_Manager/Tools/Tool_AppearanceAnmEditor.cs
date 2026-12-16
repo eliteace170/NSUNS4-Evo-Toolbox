@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace NSUNS4_Character_Manager.Tools
 {
-    public partial class Tool_appearenceAnmEditor : Form
+    public partial class Tool_AppearanceAnmEditor : Form
     {
 		public bool FileOpen = false;
 		public string FilePath = "";
@@ -47,7 +47,7 @@ namespace NSUNS4_Character_Manager.Tools
 		private readonly List<int> visibleEntryIndices = new List<int>();
 		private int? searchCharacode;
 
-		public Tool_appearenceAnmEditor()
+		public Tool_AppearanceAnmEditor()
         {
             InitializeComponent();
 			sortToolStripButton.Enabled = false;

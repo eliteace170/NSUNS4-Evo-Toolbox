@@ -11,9 +11,9 @@ using System.Windows.Forms;
 
 namespace NSUNS4_Character_Manager.Tools
 {
-    public partial class Tool_SkillCustomizeParamEditor_new : Form
+    public partial class Tool_SkillCustomizeParamEditor : Form
     {
-        public Tool_SkillCustomizeParamEditor_new()
+        public Tool_SkillCustomizeParamEditor()
         {
             InitializeComponent();
         }

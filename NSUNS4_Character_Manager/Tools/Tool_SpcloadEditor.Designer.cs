@@ -28,6 +28,9 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+            this.checkConditionUnused = new System.Windows.Forms.CheckBox();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -191,7 +194,7 @@
             // textBox1
             // 
             this.textBox1.Location = new System.Drawing.Point(246, 51);
-            this.textBox1.MaxLength = 30;
+            this.textBox1.MaxLength = 31;
             this.textBox1.Name = "textBox1";
             this.textBox1.Size = new System.Drawing.Size(266, 23);
             this.textBox1.TabIndex = 5;
@@ -199,7 +202,7 @@
             // textBox2
             // 
             this.textBox2.Location = new System.Drawing.Point(246, 99);
-            this.textBox2.MaxLength = 30;
+            this.textBox2.MaxLength = 31;
             this.textBox2.Name = "textBox2";
             this.textBox2.Size = new System.Drawing.Size(266, 23);
             this.textBox2.TabIndex = 7;
@@ -226,22 +229,26 @@
             // 
             this.comboBox1.FormattingEnabled = true;
             this.comboBox1.Items.AddRange(new object[] {
-            "Empty",
-            "Common",
-            "bod1c",
-            "bod1l",
-            "bod1s",
-            "SKL",
-            "Spl",
-            "Awa/Aws",
-            "0x8",
-            "bod1",
-            "acc1",
-            "Effect file",
-            "Param File",
-            "Param File",
-            "Skill file",
-            "0xF"});
+            "0 - Unsorted",
+            "1 - Common animations (1cmnbod1)",
+            "2 - Character animations (bod1c)",
+            "3 - Character animations (bod1l)",
+            "4 - Character animations (bod1s)",
+            "5 - Jutsu (skl)",
+            "6 - Ultimate jutsu (spl)",
+            "7 - Awakening (awa / aws)",
+            "8 - Not used by stock files",
+            "9 - Models (bod1)",
+            "10 - Accessories (acc)",
+            "11 - Effects (eff)",
+            "12 - Common param (1cmnprm.bin)",
+            "13 - Character param (prm.bin)",
+            "14 - Skill files (_x)",
+            "15 - Not used by stock files",
+            "16 - Damaged model (dmg01)",
+            "17 - Damaged model 2 (dmg01)",
+            "18 - Ultimate partner models"});
+            this.comboBox1.DropDownWidth = 300;
             this.comboBox1.Location = new System.Drawing.Point(246, 147);
             this.comboBox1.Name = "comboBox1";
             this.comboBox1.Size = new System.Drawing.Size(266, 21);
@@ -360,6 +367,7 @@
             // 
             // groupBox1
             // 
+            this.groupBox1.Controls.Add(this.checkConditionUnused);
             this.groupBox1.Controls.Add(this.checkConditionUltimate4);
             this.groupBox1.Controls.Add(this.checkConditionUltimate3);
             this.groupBox1.Controls.Add(this.checkConditionUltimate2);
@@ -379,6 +387,17 @@
             this.groupBox1.TabIndex = 19;
             this.groupBox1.TabStop = false;
             this.groupBox1.Text = "Condition Flags";
+            // 
+            // checkConditionUnused
+            // 
+            this.checkConditionUnused.AutoSize = true;
+            this.checkConditionUnused.Location = new System.Drawing.Point(122, 179);
+            this.checkConditionUnused.Name = "checkConditionUnused";
+            this.checkConditionUnused.Size = new System.Drawing.Size(92, 19);
+            this.checkConditionUnused.TabIndex = 13;
+            this.checkConditionUnused.Text = "Unused flag";
+            this.checkConditionUnused.UseVisualStyleBackColor = true;
+            this.checkConditionUnused.CheckedChanged += new System.EventHandler(this.ConditionCheckBox_CheckedChanged);
             // 
             // checkConditionUltimate4
             // 
@@ -527,6 +546,26 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.toolTip1.SetToolTip(this.label1, "Folder inside data/ the file is loaded from (example: spc).");
+            this.toolTip1.SetToolTip(this.label2, "File name without .xfbin. Codes like <codeModel> or <codeMotion> are replaced with the character's codes when the game loads the file.");
+            this.toolTip1.SetToolTip(this.label3, "Which group the loaded file goes into. Moveset animations pick their file by this group. The ultimate jutsu can only be used when a group 6 file is loaded, and groups 9, 10, 16 and 17 are added as extra animation sets.");
+            this.toolTip1.SetToolTip(this.label4, "Sum of the ticked condition flags.");
+            this.toolTip1.SetToolTip(this.label6, "Costume this file is loaded for. -1 = every costume.");
+            this.toolTip1.SetToolTip(this.groupBox1, "Jutsu flags: the file only loads when the picked jutsu set is one of the ticked ones. Ultimate flags: the file only loads when that ultimate is picked. No jutsu or ultimate flags = always loaded.");
+            this.toolTip1.SetToolTip(this.checkConditionCommon, "The game never checks this flag, so it has no effect. Stock files still use it as a marker.");
+            this.toolTip1.SetToolTip(this.checkConditionSupport, "The game never checks this flag, so it has no effect. Stock files still use it as a marker.");
+            this.toolTip1.SetToolTip(this.checkConditionAwakening, "The game never checks this flag, so it has no effect. Stock files still use it as a marker.");
+            this.toolTip1.SetToolTip(this.checkConditionUnused, "The game never checks this flag. Saved as entered.");
+            this.toolTip1.SetToolTip(this.checkConditionJutsu1, "Load this file when jutsu set 1 is picked.");
+            this.toolTip1.SetToolTip(this.checkConditionJutsu2, "Load this file when jutsu set 2 is picked.");
+            this.toolTip1.SetToolTip(this.checkConditionJutsu3, "Load this file when jutsu set 3 is picked.");
+            this.toolTip1.SetToolTip(this.checkConditionJutsu4, "Load this file when jutsu set 4 is picked.");
+            this.toolTip1.SetToolTip(this.checkConditionJutsu5, "Load this file when jutsu set 5 is picked.");
+            this.toolTip1.SetToolTip(this.checkConditionJutsu6, "Load this file when jutsu set 6 is picked.");
+            this.toolTip1.SetToolTip(this.checkConditionUltimate1, "Load this file only when ultimate 1 is picked.");
+            this.toolTip1.SetToolTip(this.checkConditionUltimate2, "Load this file only when ultimate 2 is picked.");
+            this.toolTip1.SetToolTip(this.checkConditionUltimate3, "Load this file only when ultimate 3 is picked.");
+            this.toolTip1.SetToolTip(this.checkConditionUltimate4, "Load this file only when ultimate 4 is picked.");
             this.ClientSize = new System.Drawing.Size(781, 357);
             this.Controls.Add(this.groupBox1);
             this.Controls.Add(this.numericUpDown2);
@@ -600,6 +639,8 @@
         private System.Windows.Forms.Label label6;
         private System.Windows.Forms.NumericUpDown numericUpDown2;
         private System.Windows.Forms.GroupBox groupBox1;
+        private System.Windows.Forms.CheckBox checkConditionUnused;
+        private System.Windows.Forms.ToolTip toolTip1;
         private System.Windows.Forms.CheckBox checkConditionUltimate4;
         private System.Windows.Forms.CheckBox checkConditionUltimate3;
         private System.Windows.Forms.CheckBox checkConditionUltimate2;

@@ -1,6 +1,6 @@
 ﻿
 namespace NSUNS4_Character_Manager.Tools {
-    partial class Tool_cmnparamEditor {
+    partial class Tool_CmnparamEditor {
         /// <summary>
         /// Required designer variable.
         /// </summary>
@@ -24,7 +24,17 @@ namespace NSUNS4_Character_Manager.Tools {
         /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
+            this.components = new System.ComponentModel.Container();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+            this.label24 = new System.Windows.Forms.Label();
+            this.textBox24 = new System.Windows.Forms.TextBox();
+            this.label25 = new System.Windows.Forms.Label();
+            this.comboBox1 = new System.Windows.Forms.ComboBox();
+            this.label26 = new System.Windows.Forms.Label();
+            this.textBox25 = new System.Windows.Forms.TextBox();
+            this.label27 = new System.Windows.Forms.Label();
+            this.numericUpDown2 = new System.Windows.Forms.NumericUpDown();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.saveToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -94,6 +104,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.tabPage1.SuspendLayout();
             this.tabPage2.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown2)).BeginInit();
             this.SuspendLayout();
             // 
             // menuStrip1
@@ -153,7 +164,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.tabControl1.Location = new System.Drawing.Point(0, 24);
             this.tabControl1.Name = "tabControl1";
             this.tabControl1.SelectedIndex = 0;
-            this.tabControl1.Size = new System.Drawing.Size(655, 471);
+            this.tabControl1.Size = new System.Drawing.Size(655, 576);
             this.tabControl1.TabIndex = 1;
             // 
             // tabPage1
@@ -179,13 +190,21 @@ namespace NSUNS4_Character_Manager.Tools {
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(647, 445);
+            this.tabPage1.Size = new System.Drawing.Size(647, 550);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "Team UJ sound settings (pair_spl_snd)";
             this.tabPage1.UseVisualStyleBackColor = true;
             // 
             // tabPage2
             // 
+            this.tabPage2.Controls.Add(this.label27);
+            this.tabPage2.Controls.Add(this.numericUpDown2);
+            this.tabPage2.Controls.Add(this.label26);
+            this.tabPage2.Controls.Add(this.textBox25);
+            this.tabPage2.Controls.Add(this.label25);
+            this.tabPage2.Controls.Add(this.comboBox1);
+            this.tabPage2.Controls.Add(this.label24);
+            this.tabPage2.Controls.Add(this.textBox24);
             this.tabPage2.Controls.Add(this.label23);
             this.tabPage2.Controls.Add(this.label22);
             this.tabPage2.Controls.Add(this.textBox23);
@@ -227,7 +246,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
             this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(647, 445);
+            this.tabPage2.Size = new System.Drawing.Size(647, 550);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "Player sound settings (player_snd)";
             this.tabPage2.UseVisualStyleBackColor = true;
@@ -237,20 +256,20 @@ namespace NSUNS4_Character_Manager.Tools {
             this.listBox1.FormattingEnabled = true;
             this.listBox1.Location = new System.Drawing.Point(0, 0);
             this.listBox1.Name = "listBox1";
-            this.listBox1.Size = new System.Drawing.Size(262, 394);
+            this.listBox1.Size = new System.Drawing.Size(262, 499);
             this.listBox1.TabIndex = 0;
             this.listBox1.SelectedIndexChanged += new System.EventHandler(this.listBox1_SelectedIndexChanged);
             // 
             // textBox1
             // 
-            this.textBox1.Location = new System.Drawing.Point(0, 422);
+            this.textBox1.Location = new System.Drawing.Point(0, 527);
             this.textBox1.Name = "textBox1";
             this.textBox1.Size = new System.Drawing.Size(186, 20);
             this.textBox1.TabIndex = 1;
             // 
             // button1
             // 
-            this.button1.Location = new System.Drawing.Point(187, 420);
+            this.button1.Location = new System.Drawing.Point(187, 525);
             this.button1.Name = "button1";
             this.button1.Size = new System.Drawing.Size(75, 23);
             this.button1.TabIndex = 2;
@@ -260,113 +279,119 @@ namespace NSUNS4_Character_Manager.Tools {
             // 
             // numericUpDown1
             // 
-            this.numericUpDown1.Location = new System.Drawing.Point(358, 6);
+            this.numericUpDown1.Location = new System.Drawing.Point(462, 6);
             this.numericUpDown1.Maximum = new decimal(new int[] {
             10000,
             0,
             0,
             0});
             this.numericUpDown1.Name = "numericUpDown1";
-            this.numericUpDown1.Size = new System.Drawing.Size(284, 20);
+            this.numericUpDown1.Size = new System.Drawing.Size(177, 20);
             this.numericUpDown1.TabIndex = 3;
             // 
             // label1
             // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(334, 8);
+            this.label1.AutoSize = false;
+            this.label1.Location = new System.Drawing.Point(268, 6);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(18, 13);
+            this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label1.Size = new System.Drawing.Size(192, 20);
             this.label1.TabIndex = 4;
-            this.label1.Text = "ID";
+            this.label1.Text = "Team ultimate ID";
             // 
             // textBox2
             // 
-            this.textBox2.Location = new System.Drawing.Point(358, 30);
-            this.textBox2.MaxLength = 32;
+            this.textBox2.Location = new System.Drawing.Point(462, 32);
+            this.textBox2.MaxLength = 31;
             this.textBox2.Name = "textBox2";
-            this.textBox2.Size = new System.Drawing.Size(284, 20);
+            this.textBox2.Size = new System.Drawing.Size(177, 20);
             this.textBox2.TabIndex = 5;
             // 
             // label2
             // 
-            this.label2.AutoSize = true;
-            this.label2.Location = new System.Drawing.Point(268, 33);
+            this.label2.AutoSize = false;
+            this.label2.Location = new System.Drawing.Point(268, 32);
             this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(84, 13);
+            this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label2.Size = new System.Drawing.Size(192, 20);
             this.label2.TabIndex = 6;
-            this.label2.Text = "Name of _ev file";
+            this.label2.Text = "Sound event file";
             // 
             // label3
             // 
-            this.label3.AutoSize = true;
-            this.label3.Location = new System.Drawing.Point(268, 59);
+            this.label3.AutoSize = false;
+            this.label3.Location = new System.Drawing.Point(268, 58);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(157, 13);
+            this.label3.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label3.Size = new System.Drawing.Size(192, 20);
             this.label3.TabIndex = 8;
-            this.label3.Text = "Name of CutIt section in _ev file";
+            this.label3.Text = "Cut-in sound";
             // 
             // textBox3
             // 
-            this.textBox3.Location = new System.Drawing.Point(431, 56);
-            this.textBox3.MaxLength = 32;
+            this.textBox3.Location = new System.Drawing.Point(462, 58);
+            this.textBox3.MaxLength = 31;
             this.textBox3.Name = "textBox3";
-            this.textBox3.Size = new System.Drawing.Size(211, 20);
+            this.textBox3.Size = new System.Drawing.Size(177, 20);
             this.textBox3.TabIndex = 7;
             // 
             // label4
             // 
-            this.label4.AutoSize = true;
-            this.label4.Location = new System.Drawing.Point(268, 85);
+            this.label4.AutoSize = false;
+            this.label4.Location = new System.Drawing.Point(268, 84);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(151, 13);
+            this.label4.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label4.Size = new System.Drawing.Size(192, 20);
             this.label4.TabIndex = 10;
-            this.label4.Text = "Name of Atk section in _ev file";
+            this.label4.Text = "Attack sound";
             // 
             // textBox4
             // 
-            this.textBox4.Location = new System.Drawing.Point(431, 82);
-            this.textBox4.MaxLength = 32;
+            this.textBox4.Location = new System.Drawing.Point(462, 84);
+            this.textBox4.MaxLength = 31;
             this.textBox4.Name = "textBox4";
-            this.textBox4.Size = new System.Drawing.Size(211, 20);
+            this.textBox4.Size = new System.Drawing.Size(177, 20);
             this.textBox4.TabIndex = 9;
             // 
             // label5
             // 
-            this.label5.AutoSize = true;
-            this.label5.Location = new System.Drawing.Point(268, 111);
+            this.label5.AutoSize = false;
+            this.label5.Location = new System.Drawing.Point(268, 110);
             this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(94, 13);
+            this.label5.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label5.Size = new System.Drawing.Size(192, 20);
             this.label5.TabIndex = 12;
-            this.label5.Text = "Name of TUJ 1 (?)";
+            this.label5.Text = "List name";
             // 
             // textBox5
             // 
-            this.textBox5.Location = new System.Drawing.Point(368, 108);
-            this.textBox5.MaxLength = 32;
+            this.textBox5.Location = new System.Drawing.Point(462, 110);
+            this.textBox5.MaxLength = 31;
             this.textBox5.Name = "textBox5";
-            this.textBox5.Size = new System.Drawing.Size(274, 20);
+            this.textBox5.Size = new System.Drawing.Size(177, 20);
             this.textBox5.TabIndex = 11;
             // 
             // label6
             // 
-            this.label6.AutoSize = true;
-            this.label6.Location = new System.Drawing.Point(268, 137);
+            this.label6.AutoSize = false;
+            this.label6.Location = new System.Drawing.Point(268, 136);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(94, 13);
+            this.label6.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label6.Size = new System.Drawing.Size(192, 20);
             this.label6.TabIndex = 14;
-            this.label6.Text = "Name of TUJ 2 (?)";
+            this.label6.Text = "Unused text";
             // 
             // textBox6
             // 
-            this.textBox6.Location = new System.Drawing.Point(368, 134);
-            this.textBox6.MaxLength = 32;
+            this.textBox6.Location = new System.Drawing.Point(462, 136);
+            this.textBox6.MaxLength = 31;
             this.textBox6.Name = "textBox6";
-            this.textBox6.Size = new System.Drawing.Size(274, 20);
+            this.textBox6.Size = new System.Drawing.Size(177, 20);
             this.textBox6.TabIndex = 13;
             // 
             // button2
             // 
-            this.button2.Location = new System.Drawing.Point(0, 396);
+            this.button2.Location = new System.Drawing.Point(0, 501);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(88, 23);
             this.button2.TabIndex = 15;
@@ -376,7 +401,7 @@ namespace NSUNS4_Character_Manager.Tools {
             // 
             // button3
             // 
-            this.button3.Location = new System.Drawing.Point(88, 396);
+            this.button3.Location = new System.Drawing.Point(88, 501);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(87, 23);
             this.button3.TabIndex = 16;
@@ -386,7 +411,7 @@ namespace NSUNS4_Character_Manager.Tools {
             // 
             // button4
             // 
-            this.button4.Location = new System.Drawing.Point(175, 396);
+            this.button4.Location = new System.Drawing.Point(175, 501);
             this.button4.Name = "button4";
             this.button4.Size = new System.Drawing.Size(87, 23);
             this.button4.TabIndex = 17;
@@ -396,7 +421,7 @@ namespace NSUNS4_Character_Manager.Tools {
             // 
             // button5
             // 
-            this.button5.Location = new System.Drawing.Point(175, 396);
+            this.button5.Location = new System.Drawing.Point(175, 501);
             this.button5.Name = "button5";
             this.button5.Size = new System.Drawing.Size(87, 23);
             this.button5.TabIndex = 23;
@@ -406,7 +431,7 @@ namespace NSUNS4_Character_Manager.Tools {
             // 
             // button6
             // 
-            this.button6.Location = new System.Drawing.Point(88, 396);
+            this.button6.Location = new System.Drawing.Point(88, 501);
             this.button6.Name = "button6";
             this.button6.Size = new System.Drawing.Size(87, 23);
             this.button6.TabIndex = 22;
@@ -416,7 +441,7 @@ namespace NSUNS4_Character_Manager.Tools {
             // 
             // button7
             // 
-            this.button7.Location = new System.Drawing.Point(0, 396);
+            this.button7.Location = new System.Drawing.Point(0, 501);
             this.button7.Name = "button7";
             this.button7.Size = new System.Drawing.Size(88, 23);
             this.button7.TabIndex = 21;
@@ -426,7 +451,7 @@ namespace NSUNS4_Character_Manager.Tools {
             // 
             // button8
             // 
-            this.button8.Location = new System.Drawing.Point(187, 420);
+            this.button8.Location = new System.Drawing.Point(187, 525);
             this.button8.Name = "button8";
             this.button8.Size = new System.Drawing.Size(75, 23);
             this.button8.TabIndex = 20;
@@ -434,9 +459,107 @@ namespace NSUNS4_Character_Manager.Tools {
             this.button8.UseVisualStyleBackColor = true;
             this.button8.Click += new System.EventHandler(this.button8_Click);
             // 
+            // label24
+            // 
+            this.label24.Name = "label24";
+            this.label24.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label24.Text = "Sound name in file";
+            this.label24.Size = new System.Drawing.Size(192, 20);
+            this.label24.Location = new System.Drawing.Point(268, 58);
+            this.label24.AutoSize = false;
+            this.label24.TabIndex = 60;
+            // 
+            // textBox24
+            // 
+            this.textBox24.Name = "textBox24";
+            this.textBox24.MaxLength = 31;
+            this.textBox24.Size = new System.Drawing.Size(177, 20);
+            this.textBox24.Location = new System.Drawing.Point(462, 58);
+            this.textBox24.TabIndex = 61;
+            // 
+            // label25
+            // 
+            this.label25.Name = "label25";
+            this.label25.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label25.Text = "Unused text slot";
+            this.label25.Size = new System.Drawing.Size(192, 20);
+            this.label25.Location = new System.Drawing.Point(268, 448);
+            this.label25.AutoSize = false;
+            this.label25.TabIndex = 62;
+            // 
+            // comboBox1
+            // 
+            this.comboBox1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboBox1.FormattingEnabled = true;
+            this.comboBox1.Items.AddRange(new object[] {
+            "Unused text 1",
+            "Unused text 2",
+            "Unused text 3",
+            "Unused text 4",
+            "Unused text 5",
+            "Unused text 6",
+            "Unused text 7",
+            "Unused text 8",
+            "Unused text 9",
+            "Unused text 10",
+            "Unused text 11",
+            "Unused text 12 (copy of event file)",
+            "Unused text 13",
+            "Unused text 14"});
+            this.comboBox1.Name = "comboBox1";
+            this.comboBox1.Size = new System.Drawing.Size(177, 20);
+            this.comboBox1.Location = new System.Drawing.Point(462, 448);
+            this.comboBox1.TabIndex = 63;
+            this.comboBox1.SelectedIndexChanged += new System.EventHandler(this.comboBox1_SelectedIndexChanged);
+            // 
+            // label26
+            // 
+            this.label26.Name = "label26";
+            this.label26.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label26.Text = "Unused text";
+            this.label26.Size = new System.Drawing.Size(192, 20);
+            this.label26.Location = new System.Drawing.Point(268, 474);
+            this.label26.AutoSize = false;
+            this.label26.TabIndex = 64;
+            // 
+            // textBox25
+            // 
+            this.textBox25.Name = "textBox25";
+            this.textBox25.MaxLength = 31;
+            this.textBox25.Size = new System.Drawing.Size(177, 20);
+            this.textBox25.Location = new System.Drawing.Point(462, 474);
+            this.textBox25.TabIndex = 65;
+            // 
+            // label27
+            // 
+            this.label27.Name = "label27";
+            this.label27.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label27.Text = "Unused value";
+            this.label27.Size = new System.Drawing.Size(192, 20);
+            this.label27.Location = new System.Drawing.Point(268, 500);
+            this.label27.AutoSize = false;
+            this.label27.TabIndex = 66;
+            // 
+            // numericUpDown2
+            // 
+            this.numericUpDown2.Maximum = new decimal(new int[] {
+            2147483647,
+            0,
+            0,
+            0});
+            this.numericUpDown2.Minimum = new decimal(new int[] {
+            -2147483648,
+            -1,
+            -1,
+            -2147483648});
+            this.numericUpDown2.Name = "numericUpDown2";
+            this.numericUpDown2.Size = new System.Drawing.Size(177, 20);
+            this.numericUpDown2.Location = new System.Drawing.Point(462, 500);
+            this.numericUpDown2.TabIndex = 67;
+            // 
             // textBox7
             // 
-            this.textBox7.Location = new System.Drawing.Point(0, 422);
+            this.textBox7.Location = new System.Drawing.Point(0, 527);
             this.textBox7.Name = "textBox7";
             this.textBox7.Size = new System.Drawing.Size(186, 20);
             this.textBox7.TabIndex = 19;
@@ -446,294 +569,336 @@ namespace NSUNS4_Character_Manager.Tools {
             this.listBox2.FormattingEnabled = true;
             this.listBox2.Location = new System.Drawing.Point(0, 0);
             this.listBox2.Name = "listBox2";
-            this.listBox2.Size = new System.Drawing.Size(262, 394);
+            this.listBox2.Size = new System.Drawing.Size(262, 499);
             this.listBox2.TabIndex = 18;
             this.listBox2.SelectedIndexChanged += new System.EventHandler(this.listBox2_SelectedIndexChanged);
             // 
             // textBox8
             // 
             this.textBox8.Location = new System.Drawing.Point(462, 6);
-            this.textBox8.MaxLength = 32;
+            this.textBox8.MaxLength = 31;
             this.textBox8.Name = "textBox8";
             this.textBox8.Size = new System.Drawing.Size(177, 20);
             this.textBox8.TabIndex = 24;
             // 
             // label7
             // 
-            this.label7.AutoSize = true;
-            this.label7.Location = new System.Drawing.Point(403, 9);
+            this.label7.AutoSize = false;
+            this.label7.Location = new System.Drawing.Point(268, 6);
             this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(59, 13);
+            this.label7.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label7.Size = new System.Drawing.Size(192, 20);
             this.label7.TabIndex = 25;
-            this.label7.Text = "Characode";
+            this.label7.Text = "Character code";
             // 
             // label8
             // 
-            this.label8.AutoSize = true;
-            this.label8.Location = new System.Drawing.Point(368, 35);
+            this.label8.AutoSize = false;
+            this.label8.Location = new System.Drawing.Point(268, 32);
             this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(93, 13);
+            this.label8.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label8.Size = new System.Drawing.Size(192, 20);
             this.label8.TabIndex = 27;
-            this.label8.Text = "Pl sound file name";
+            this.label8.Text = "Sound file";
             // 
             // textBox9
             // 
             this.textBox9.Location = new System.Drawing.Point(462, 32);
-            this.textBox9.MaxLength = 32;
+            this.textBox9.MaxLength = 31;
             this.textBox9.Name = "textBox9";
             this.textBox9.Size = new System.Drawing.Size(177, 20);
             this.textBox9.TabIndex = 26;
             // 
             // label9
             // 
-            this.label9.AutoSize = true;
-            this.label9.Location = new System.Drawing.Point(298, 61);
+            this.label9.AutoSize = false;
+            this.label9.Location = new System.Drawing.Point(268, 84);
             this.label9.Name = "label9";
-            this.label9.Size = new System.Drawing.Size(163, 13);
+            this.label9.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label9.Size = new System.Drawing.Size(192, 20);
             this.label9.TabIndex = 29;
-            this.label9.Text = "Pl sound file name for awakening";
+            this.label9.Text = "Awakening sound file";
             // 
             // textBox10
             // 
-            this.textBox10.Location = new System.Drawing.Point(462, 58);
-            this.textBox10.MaxLength = 32;
+            this.textBox10.Location = new System.Drawing.Point(462, 84);
+            this.textBox10.MaxLength = 31;
             this.textBox10.Name = "textBox10";
             this.textBox10.Size = new System.Drawing.Size(177, 20);
             this.textBox10.TabIndex = 28;
             // 
             // label10
             // 
-            this.label10.AutoSize = true;
-            this.label10.Location = new System.Drawing.Point(289, 87);
+            this.label10.AutoSize = false;
+            this.label10.Location = new System.Drawing.Point(268, 110);
             this.label10.Name = "label10";
-            this.label10.Size = new System.Drawing.Size(172, 13);
+            this.label10.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label10.Size = new System.Drawing.Size(192, 20);
             this.label10.TabIndex = 31;
-            this.label10.Text = "Pl sound file name for awakening 2";
+            this.label10.Text = "Awakening sound name in file";
             // 
             // textBox11
             // 
-            this.textBox11.Location = new System.Drawing.Point(462, 84);
-            this.textBox11.MaxLength = 32;
+            this.textBox11.Location = new System.Drawing.Point(462, 110);
+            this.textBox11.MaxLength = 31;
             this.textBox11.Name = "textBox11";
             this.textBox11.Size = new System.Drawing.Size(177, 20);
             this.textBox11.TabIndex = 30;
             // 
             // label11
             // 
-            this.label11.AutoSize = true;
-            this.label11.Location = new System.Drawing.Point(304, 113);
+            this.label11.AutoSize = false;
+            this.label11.Location = new System.Drawing.Point(268, 136);
             this.label11.Name = "label11";
-            this.label11.Size = new System.Drawing.Size(157, 13);
+            this.label11.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label11.Size = new System.Drawing.Size(192, 20);
             this.label11.TabIndex = 33;
-            this.label11.Text = "Player SFX _ev sound file name";
+            this.label11.Text = "Event sound file";
             // 
             // textBox12
             // 
-            this.textBox12.Location = new System.Drawing.Point(462, 110);
-            this.textBox12.MaxLength = 32;
+            this.textBox12.Location = new System.Drawing.Point(462, 136);
+            this.textBox12.MaxLength = 31;
             this.textBox12.Name = "textBox12";
             this.textBox12.Size = new System.Drawing.Size(177, 20);
             this.textBox12.TabIndex = 32;
             // 
             // textBox13
             // 
-            this.textBox13.Location = new System.Drawing.Point(462, 136);
-            this.textBox13.MaxLength = 32;
+            this.textBox13.Location = new System.Drawing.Point(462, 162);
+            this.textBox13.MaxLength = 31;
             this.textBox13.Name = "textBox13";
             this.textBox13.Size = new System.Drawing.Size(177, 20);
             this.textBox13.TabIndex = 34;
             // 
             // label13
             // 
-            this.label13.AutoSize = true;
-            this.label13.Location = new System.Drawing.Point(288, 141);
+            this.label13.AutoSize = false;
+            this.label13.Location = new System.Drawing.Point(268, 162);
             this.label13.Name = "label13";
-            this.label13.Size = new System.Drawing.Size(173, 13);
+            this.label13.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label13.Size = new System.Drawing.Size(192, 20);
             this.label13.TabIndex = 37;
-            this.label13.Text = "Player Ult SFX _ev sound file name";
+            this.label13.Text = "Ultimate sound file";
             // 
             // textBox14
             // 
-            this.textBox14.Location = new System.Drawing.Point(462, 162);
-            this.textBox14.MaxLength = 32;
+            this.textBox14.Location = new System.Drawing.Point(462, 188);
+            this.textBox14.MaxLength = 31;
             this.textBox14.Name = "textBox14";
             this.textBox14.Size = new System.Drawing.Size(177, 20);
             this.textBox14.TabIndex = 36;
             // 
             // label14
             // 
-            this.label14.AutoSize = true;
-            this.label14.Location = new System.Drawing.Point(274, 167);
+            this.label14.AutoSize = false;
+            this.label14.Location = new System.Drawing.Point(268, 188);
             this.label14.Name = "label14";
-            this.label14.Size = new System.Drawing.Size(187, 13);
+            this.label14.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label14.Size = new System.Drawing.Size(192, 20);
             this.label14.TabIndex = 39;
-            this.label14.Text = "Player Ult 1 CutIn sound section name";
+            this.label14.Text = "Ultimate 1 cut-in sound";
             // 
             // textBox15
             // 
-            this.textBox15.Location = new System.Drawing.Point(462, 188);
-            this.textBox15.MaxLength = 32;
+            this.textBox15.Location = new System.Drawing.Point(462, 214);
+            this.textBox15.MaxLength = 31;
             this.textBox15.Name = "textBox15";
             this.textBox15.Size = new System.Drawing.Size(177, 20);
             this.textBox15.TabIndex = 38;
             // 
             // label15
             // 
-            this.label15.AutoSize = true;
-            this.label15.Location = new System.Drawing.Point(283, 193);
+            this.label15.AutoSize = false;
+            this.label15.Location = new System.Drawing.Point(268, 214);
             this.label15.Name = "label15";
-            this.label15.Size = new System.Drawing.Size(178, 13);
+            this.label15.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label15.Size = new System.Drawing.Size(192, 20);
             this.label15.TabIndex = 41;
-            this.label15.Text = "Player Ult 1 Atk sound section name";
+            this.label15.Text = "Ultimate 1 attack sound";
             // 
             // textBox16
             // 
-            this.textBox16.Location = new System.Drawing.Point(462, 214);
-            this.textBox16.MaxLength = 32;
+            this.textBox16.Location = new System.Drawing.Point(462, 240);
+            this.textBox16.MaxLength = 31;
             this.textBox16.Name = "textBox16";
             this.textBox16.Size = new System.Drawing.Size(177, 20);
             this.textBox16.TabIndex = 40;
             // 
             // label16
             // 
-            this.label16.AutoSize = true;
-            this.label16.Location = new System.Drawing.Point(283, 244);
+            this.label16.AutoSize = false;
+            this.label16.Location = new System.Drawing.Point(268, 266);
             this.label16.Name = "label16";
-            this.label16.Size = new System.Drawing.Size(178, 13);
+            this.label16.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label16.Size = new System.Drawing.Size(192, 20);
             this.label16.TabIndex = 45;
-            this.label16.Text = "Player Ult 2 Atk sound section name";
+            this.label16.Text = "Ultimate 2 attack sound";
             // 
             // textBox17
             // 
-            this.textBox17.Location = new System.Drawing.Point(462, 242);
-            this.textBox17.MaxLength = 32;
+            this.textBox17.Location = new System.Drawing.Point(462, 266);
+            this.textBox17.MaxLength = 31;
             this.textBox17.Name = "textBox17";
             this.textBox17.Size = new System.Drawing.Size(177, 20);
             this.textBox17.TabIndex = 44;
             // 
             // label17
             // 
-            this.label17.AutoSize = true;
-            this.label17.Location = new System.Drawing.Point(274, 218);
+            this.label17.AutoSize = false;
+            this.label17.Location = new System.Drawing.Point(268, 240);
             this.label17.Name = "label17";
-            this.label17.Size = new System.Drawing.Size(187, 13);
+            this.label17.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label17.Size = new System.Drawing.Size(192, 20);
             this.label17.TabIndex = 43;
-            this.label17.Text = "Player Ult 2 CutIn sound section name";
+            this.label17.Text = "Ultimate 2 cut-in sound";
             // 
             // textBox18
             // 
-            this.textBox18.Location = new System.Drawing.Point(462, 266);
-            this.textBox18.MaxLength = 32;
+            this.textBox18.Location = new System.Drawing.Point(462, 292);
+            this.textBox18.MaxLength = 31;
             this.textBox18.Name = "textBox18";
             this.textBox18.Size = new System.Drawing.Size(177, 20);
             this.textBox18.TabIndex = 42;
             // 
             // label18
             // 
-            this.label18.AutoSize = true;
-            this.label18.Location = new System.Drawing.Point(283, 296);
+            this.label18.AutoSize = false;
+            this.label18.Location = new System.Drawing.Point(268, 318);
             this.label18.Name = "label18";
-            this.label18.Size = new System.Drawing.Size(178, 13);
+            this.label18.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label18.Size = new System.Drawing.Size(192, 20);
             this.label18.TabIndex = 49;
-            this.label18.Text = "Player Ult 3 Atk sound section name";
+            this.label18.Text = "Ultimate 3 attack sound";
             // 
             // textBox19
             // 
-            this.textBox19.Location = new System.Drawing.Point(462, 294);
-            this.textBox19.MaxLength = 32;
+            this.textBox19.Location = new System.Drawing.Point(462, 318);
+            this.textBox19.MaxLength = 31;
             this.textBox19.Name = "textBox19";
             this.textBox19.Size = new System.Drawing.Size(177, 20);
             this.textBox19.TabIndex = 48;
             // 
             // label19
             // 
-            this.label19.AutoSize = true;
-            this.label19.Location = new System.Drawing.Point(274, 270);
+            this.label19.AutoSize = false;
+            this.label19.Location = new System.Drawing.Point(268, 292);
             this.label19.Name = "label19";
-            this.label19.Size = new System.Drawing.Size(187, 13);
+            this.label19.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label19.Size = new System.Drawing.Size(192, 20);
             this.label19.TabIndex = 47;
-            this.label19.Text = "Player Ult 3 CutIn sound section name";
+            this.label19.Text = "Ultimate 3 cut-in sound";
             // 
             // textBox20
             // 
-            this.textBox20.Location = new System.Drawing.Point(462, 318);
-            this.textBox20.MaxLength = 32;
+            this.textBox20.Location = new System.Drawing.Point(462, 344);
+            this.textBox20.MaxLength = 31;
             this.textBox20.Name = "textBox20";
             this.textBox20.Size = new System.Drawing.Size(177, 20);
             this.textBox20.TabIndex = 46;
             // 
             // label20
             // 
-            this.label20.AutoSize = true;
-            this.label20.Location = new System.Drawing.Point(277, 348);
+            this.label20.AutoSize = false;
+            this.label20.Location = new System.Drawing.Point(268, 370);
             this.label20.Name = "label20";
-            this.label20.Size = new System.Drawing.Size(184, 13);
+            this.label20.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label20.Size = new System.Drawing.Size(192, 20);
             this.label20.TabIndex = 53;
-            this.label20.Text = "Player Ult Alt Atk sound section name";
+            this.label20.Text = "Ultimate 1 alternate attack sound";
             // 
             // textBox21
             // 
-            this.textBox21.Location = new System.Drawing.Point(462, 344);
-            this.textBox21.MaxLength = 32;
+            this.textBox21.Location = new System.Drawing.Point(462, 370);
+            this.textBox21.MaxLength = 31;
             this.textBox21.Name = "textBox21";
             this.textBox21.Size = new System.Drawing.Size(177, 20);
             this.textBox21.TabIndex = 52;
             // 
             // label21
             // 
-            this.label21.AutoSize = true;
-            this.label21.Location = new System.Drawing.Point(268, 322);
+            this.label21.AutoSize = false;
+            this.label21.Location = new System.Drawing.Point(268, 344);
             this.label21.Name = "label21";
-            this.label21.Size = new System.Drawing.Size(193, 13);
+            this.label21.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label21.Size = new System.Drawing.Size(192, 20);
             this.label21.TabIndex = 51;
-            this.label21.Text = "Player Ult Alt CutIn sound section name";
+            this.label21.Text = "Ultimate 1 alternate cut-in sound";
             // 
             // textBox22
             // 
-            this.textBox22.Location = new System.Drawing.Point(462, 369);
-            this.textBox22.MaxLength = 32;
+            this.textBox22.Location = new System.Drawing.Point(462, 396);
+            this.textBox22.MaxLength = 31;
             this.textBox22.Name = "textBox22";
             this.textBox22.Size = new System.Drawing.Size(177, 20);
             this.textBox22.TabIndex = 50;
             // 
             // label22
             // 
-            this.label22.AutoSize = true;
-            this.label22.Location = new System.Drawing.Point(333, 374);
+            this.label22.AutoSize = false;
+            this.label22.Location = new System.Drawing.Point(268, 396);
             this.label22.Name = "label22";
-            this.label22.Size = new System.Drawing.Size(128, 13);
+            this.label22.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label22.Size = new System.Drawing.Size(192, 20);
             this.label22.TabIndex = 55;
-            this.label22.Text = "Partner Characode sound";
+            this.label22.Text = "Partner character code";
             // 
             // textBox23
             // 
-            this.textBox23.Location = new System.Drawing.Point(462, 395);
-            this.textBox23.MaxLength = 32;
+            this.textBox23.Location = new System.Drawing.Point(462, 422);
+            this.textBox23.MaxLength = 31;
             this.textBox23.Name = "textBox23";
             this.textBox23.Size = new System.Drawing.Size(177, 20);
             this.textBox23.TabIndex = 54;
             // 
             // label23
             // 
-            this.label23.AutoSize = true;
-            this.label23.Location = new System.Drawing.Point(277, 397);
+            this.label23.AutoSize = false;
+            this.label23.Location = new System.Drawing.Point(268, 422);
             this.label23.Name = "label23";
-            this.label23.Size = new System.Drawing.Size(184, 13);
+            this.label23.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            this.label23.Size = new System.Drawing.Size(192, 20);
             this.label23.TabIndex = 57;
-            this.label23.Text = "Partner Characode Awakening sound";
+            this.label23.Text = "Second partner character code";
             // 
-            // Tool_cmnparamEditor
+            // Tool_CmnparamEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(655, 495);
+            this.toolTip1.SetToolTip(this.label1, "Team ultimate ID. The game matches it to the ID of the team ultimate being used. It is stored as a decimal number, but the game only uses the whole number. If no entry has the ID, the game uses the last entry in this list. IDs equal to or higher than the number of entries play no sound.");
+            this.toolTip1.SetToolTip(this.label2, "Name of the sound event file the game loads for this team ultimate when the team enters battle.");
+            this.toolTip1.SetToolTip(this.label3, "Name of the cut-in sound inside the sound event file, played during the team ultimate's cut-in.");
+            this.toolTip1.SetToolTip(this.label4, "Name of the attack sound inside the sound event file, played during the team ultimate's attack.");
+            this.toolTip1.SetToolTip(this.label5, "The game never reads this. The editor uses it as the entry's name in the list.");
+            this.toolTip1.SetToolTip(this.label6, "The game never reads this text. It is saved unchanged.");
+            this.toolTip1.SetToolTip(this.label7, "Character code this entry belongs to, e.g. 2nrt. The game finds a character's sounds by this code.");
+            this.toolTip1.SetToolTip(this.label8, "Sound file the game loads for this character in battle, e.g. 2nrt_pl.");
+            this.toolTip1.SetToolTip(this.label24, "Name of the sound bank inside the sound file. The game loads the file named in Sound file, then this bank from it. In every stock entry it is the same as Sound file.");
+            this.toolTip1.SetToolTip(this.label9, "Extra sound file loaded for awakening, e.g. 2nrt_pl_awa. Empty (NULL) means the character has none.");
+            this.toolTip1.SetToolTip(this.label10, "Name of the sound bank inside the awakening sound file, e.g. 2nrt_pl_awa2.");
+            this.toolTip1.SetToolTip(this.label11, "Sound event file for this character's moves, e.g. 2nrt_ev.");
+            this.toolTip1.SetToolTip(this.label13, "Sound event file for this character's ultimate jutsu, e.g. 2nrt_ev_spl.");
+            this.toolTip1.SetToolTip(this.label14, "Cut-in sound for ultimate jutsu 1, inside the ultimate sound file.");
+            this.toolTip1.SetToolTip(this.label15, "Attack sound for ultimate jutsu 1, inside the ultimate sound file.");
+            this.toolTip1.SetToolTip(this.label17, "Cut-in sound for ultimate jutsu 2, inside the ultimate sound file.");
+            this.toolTip1.SetToolTip(this.label16, "Attack sound for ultimate jutsu 2, inside the ultimate sound file.");
+            this.toolTip1.SetToolTip(this.label19, "Cut-in sound for ultimate jutsu 3, inside the ultimate sound file.");
+            this.toolTip1.SetToolTip(this.label18, "Attack sound for ultimate jutsu 3, inside the ultimate sound file.");
+            this.toolTip1.SetToolTip(this.label21, "Cut-in sound for the alternate version of ultimate jutsu 1 (e.g. 2karspl1a).");
+            this.toolTip1.SetToolTip(this.label20, "Attack sound for the alternate version of ultimate jutsu 1.");
+            this.toolTip1.SetToolTip(this.label22, "Character code of a partner whose sounds are loaded and unloaded together with this character, e.g. 2krs.");
+            this.toolTip1.SetToolTip(this.label23, "A second partner, handled the same way as Partner character code.");
+            this.toolTip1.SetToolTip(this.label25, "Text slots the game never reads. Pick one to see or edit it; it is saved with the entry. Unused text 12 holds a copy of the event sound file in the stock file.");
+            this.toolTip1.SetToolTip(this.label26, "Text in the unused slot picked above. The game never reads it.");
+            this.toolTip1.SetToolTip(this.label27, "The last 4 bytes of the entry. The game copies them when it loads the file but never reads them.");
+            this.ClientSize = new System.Drawing.Size(655, 600);
             this.Controls.Add(this.tabControl1);
             this.Controls.Add(this.menuStrip1);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.Name = "Tool_cmnparamEditor";
+            this.Name = "Tool_CmnparamEditor";
             this.Text = "CmnParam Editor";
             this.Load += new System.EventHandler(this.Tool_cmnparamEditor_Load);
             this.menuStrip1.ResumeLayout(false);
@@ -744,6 +909,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.tabPage2.ResumeLayout(false);
             this.tabPage2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown2)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -816,5 +982,14 @@ namespace NSUNS4_Character_Manager.Tools {
         private System.Windows.Forms.Button button8;
         private System.Windows.Forms.TextBox textBox7;
         private System.Windows.Forms.ListBox listBox2;
+        private System.Windows.Forms.ToolTip toolTip1;
+        private System.Windows.Forms.Label label24;
+        private System.Windows.Forms.TextBox textBox24;
+        private System.Windows.Forms.Label label25;
+        private System.Windows.Forms.ComboBox comboBox1;
+        private System.Windows.Forms.Label label26;
+        private System.Windows.Forms.TextBox textBox25;
+        private System.Windows.Forms.Label label27;
+        private System.Windows.Forms.NumericUpDown numericUpDown2;
     }
 }

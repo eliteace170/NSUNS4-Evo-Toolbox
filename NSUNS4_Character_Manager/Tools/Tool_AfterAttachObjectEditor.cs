@@ -12,9 +12,9 @@ using System.Windows.Forms;
 
 namespace NSUNS4_Character_Manager.Tools
 {
-    public partial class Tool_afterAttachObject : Form
+    public partial class Tool_AfterAttachObjectEditor : Form
     {
-        public Tool_afterAttachObject()
+        public Tool_AfterAttachObjectEditor()
         {
             InitializeComponent();
 

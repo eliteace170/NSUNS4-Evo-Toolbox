@@ -33,6 +33,7 @@ namespace NSUNS4_Character_Manager
         private CheckBox clonesFlagCheckBox;
         private NumericUpDown clonesCountValue;
         private NumericUpDown unkValue;
+        private ToolTip toolTip1;
 
         protected override void Dispose(bool disposing)
         {
@@ -43,6 +44,15 @@ namespace NSUNS4_Character_Manager
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+            this.clonesFlagCheckBox = new System.Windows.Forms.CheckBox();
+            this.awakeningModelFlagCheckBox = new System.Windows.Forms.CheckBox();
+            this.unkLabel = new System.Windows.Forms.Label();
+            this.clonesCountLabel = new System.Windows.Forms.Label();
+            this.pathLabel = new System.Windows.Forms.Label();
+            this.costumeIndexLabel = new System.Windows.Forms.Label();
+            this.charaCodeLabel = new System.Windows.Forms.Label();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -59,16 +69,9 @@ namespace NSUNS4_Character_Manager
             this.editorPanel = new System.Windows.Forms.Panel();
             this.unkValue = new System.Windows.Forms.NumericUpDown();
             this.clonesCountValue = new System.Windows.Forms.NumericUpDown();
-            this.clonesFlagCheckBox = new System.Windows.Forms.CheckBox();
-            this.awakeningModelFlagCheckBox = new System.Windows.Forms.CheckBox();
             this.pathTextBox = new System.Windows.Forms.TextBox();
             this.costumeIndexValue = new System.Windows.Forms.NumericUpDown();
             this.charaCodeValue = new System.Windows.Forms.NumericUpDown();
-            this.unkLabel = new System.Windows.Forms.Label();
-            this.clonesCountLabel = new System.Windows.Forms.Label();
-            this.pathLabel = new System.Windows.Forms.Label();
-            this.costumeIndexLabel = new System.Windows.Forms.Label();
-            this.charaCodeLabel = new System.Windows.Forms.Label();
             this.menuStrip1.SuspendLayout();
             this.editorPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.unkValue)).BeginInit();
@@ -76,6 +79,80 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.costumeIndexValue)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.charaCodeValue)).BeginInit();
             this.SuspendLayout();
+            // 
+            // clonesFlagCheckBox
+            // 
+            this.clonesFlagCheckBox.AutoSize = true;
+            this.clonesFlagCheckBox.Location = new System.Drawing.Point(103, 114);
+            this.clonesFlagCheckBox.Name = "clonesFlagCheckBox";
+            this.clonesFlagCheckBox.Size = new System.Drawing.Size(58, 17);
+            this.clonesFlagCheckBox.TabIndex = 8;
+            this.clonesFlagCheckBox.Text = "Clones";
+            this.toolTip1.SetToolTip(this.clonesFlagCheckBox, "On: loads Body File Count files (bod1_ to bodN_). Off: loads only bod1_.");
+            this.clonesFlagCheckBox.UseVisualStyleBackColor = true;
+            this.clonesFlagCheckBox.CheckedChanged += new System.EventHandler(this.clonesFlagCheckBox_CheckedChanged);
+            // 
+            // awakeningModelFlagCheckBox
+            // 
+            this.awakeningModelFlagCheckBox.AutoSize = true;
+            this.awakeningModelFlagCheckBox.Location = new System.Drawing.Point(103, 92);
+            this.awakeningModelFlagCheckBox.Name = "awakeningModelFlagCheckBox";
+            this.awakeningModelFlagCheckBox.Size = new System.Drawing.Size(111, 17);
+            this.awakeningModelFlagCheckBox.TabIndex = 7;
+            this.awakeningModelFlagCheckBox.Text = "Awakening Model";
+            this.toolTip1.SetToolTip(this.awakeningModelFlagCheckBox, "Also loads a costume break model for the awakened form.");
+            this.awakeningModelFlagCheckBox.UseVisualStyleBackColor = true;
+            // 
+            // unkLabel
+            // 
+            this.unkLabel.AutoSize = true;
+            this.unkLabel.Location = new System.Drawing.Point(15, 162);
+            this.unkLabel.Name = "unkLabel";
+            this.unkLabel.Size = new System.Drawing.Size(47, 13);
+            this.unkLabel.TabIndex = 4;
+            this.unkLabel.Text = "Unused:";
+            this.toolTip1.SetToolTip(this.unkLabel, "The game never reads this value. Saved as entered.");
+            // 
+            // clonesCountLabel
+            // 
+            this.clonesCountLabel.AutoSize = true;
+            this.clonesCountLabel.Location = new System.Drawing.Point(15, 137);
+            this.clonesCountLabel.Name = "clonesCountLabel";
+            this.clonesCountLabel.Size = new System.Drawing.Size(84, 13);
+            this.clonesCountLabel.TabIndex = 3;
+            this.clonesCountLabel.Text = "Body File Count:";
+            this.toolTip1.SetToolTip(this.clonesCountLabel, "How many body files to load when Multiple body files is on.");
+            // 
+            // pathLabel
+            // 
+            this.pathLabel.AutoSize = true;
+            this.pathLabel.Location = new System.Drawing.Point(15, 69);
+            this.pathLabel.Name = "pathLabel";
+            this.pathLabel.Size = new System.Drawing.Size(32, 13);
+            this.pathLabel.TabIndex = 2;
+            this.pathLabel.Text = "Path:";
+            this.toolTip1.SetToolTip(this.pathLabel, "Folder of the costume break files (for example data/spc/). The game adds <model c" +
+        "ode>bod<N>_dmgXX.xfbin.");
+            // 
+            // costumeIndexLabel
+            // 
+            this.costumeIndexLabel.AutoSize = true;
+            this.costumeIndexLabel.Location = new System.Drawing.Point(15, 44);
+            this.costumeIndexLabel.Name = "costumeIndexLabel";
+            this.costumeIndexLabel.Size = new System.Drawing.Size(80, 13);
+            this.costumeIndexLabel.TabIndex = 1;
+            this.costumeIndexLabel.Text = "Costume Index:";
+            this.toolTip1.SetToolTip(this.costumeIndexLabel, "Costume slot this entry is for.");
+            // 
+            // charaCodeLabel
+            // 
+            this.charaCodeLabel.AutoSize = true;
+            this.charaCodeLabel.Location = new System.Drawing.Point(15, 19);
+            this.charaCodeLabel.Name = "charaCodeLabel";
+            this.charaCodeLabel.Size = new System.Drawing.Size(62, 13);
+            this.charaCodeLabel.TabIndex = 0;
+            this.charaCodeLabel.Text = "Characode:";
+            this.toolTip1.SetToolTip(this.charaCodeLabel, "Character this entry is for.");
             // 
             // menuStrip1
             // 
@@ -104,28 +181,28 @@ namespace NSUNS4_Character_Manager
             // openToolStripMenuItem
             // 
             this.openToolStripMenuItem.Name = "openToolStripMenuItem";
-            this.openToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.openToolStripMenuItem.Size = new System.Drawing.Size(124, 22);
             this.openToolStripMenuItem.Text = "Open";
             this.openToolStripMenuItem.Click += new System.EventHandler(this.openToolStripMenuItem_Click);
             // 
             // saveToolStripMenuItem
             // 
             this.saveToolStripMenuItem.Name = "saveToolStripMenuItem";
-            this.saveToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.saveToolStripMenuItem.Size = new System.Drawing.Size(124, 22);
             this.saveToolStripMenuItem.Text = "Save";
             this.saveToolStripMenuItem.Click += new System.EventHandler(this.saveToolStripMenuItem_Click);
             // 
             // saveAsToolStripMenuItem
             // 
             this.saveAsToolStripMenuItem.Name = "saveAsToolStripMenuItem";
-            this.saveAsToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.saveAsToolStripMenuItem.Size = new System.Drawing.Size(124, 22);
             this.saveAsToolStripMenuItem.Text = "Save As...";
             this.saveAsToolStripMenuItem.Click += new System.EventHandler(this.saveAsToolStripMenuItem_Click);
             // 
             // closeToolStripMenuItem
             // 
             this.closeToolStripMenuItem.Name = "closeToolStripMenuItem";
-            this.closeToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.closeToolStripMenuItem.Size = new System.Drawing.Size(124, 22);
             this.closeToolStripMenuItem.Text = "Close File";
             this.closeToolStripMenuItem.Click += new System.EventHandler(this.closeToolStripMenuItem_Click);
             // 
@@ -249,27 +326,6 @@ namespace NSUNS4_Character_Manager
             this.clonesCountValue.Size = new System.Drawing.Size(154, 20);
             this.clonesCountValue.TabIndex = 9;
             // 
-            // clonesFlagCheckBox
-            // 
-            this.clonesFlagCheckBox.AutoSize = true;
-            this.clonesFlagCheckBox.Location = new System.Drawing.Point(103, 114);
-            this.clonesFlagCheckBox.Name = "clonesFlagCheckBox";
-            this.clonesFlagCheckBox.Size = new System.Drawing.Size(58, 17);
-            this.clonesFlagCheckBox.TabIndex = 8;
-            this.clonesFlagCheckBox.Text = "Clones";
-            this.clonesFlagCheckBox.UseVisualStyleBackColor = true;
-            this.clonesFlagCheckBox.CheckedChanged += new System.EventHandler(this.clonesFlagCheckBox_CheckedChanged);
-            // 
-            // awakeningModelFlagCheckBox
-            // 
-            this.awakeningModelFlagCheckBox.AutoSize = true;
-            this.awakeningModelFlagCheckBox.Location = new System.Drawing.Point(103, 92);
-            this.awakeningModelFlagCheckBox.Name = "awakeningModelFlagCheckBox";
-            this.awakeningModelFlagCheckBox.Size = new System.Drawing.Size(111, 17);
-            this.awakeningModelFlagCheckBox.TabIndex = 7;
-            this.awakeningModelFlagCheckBox.Text = "Awakening Model";
-            this.awakeningModelFlagCheckBox.UseVisualStyleBackColor = true;
-            // 
             // pathTextBox
             // 
             this.pathTextBox.Location = new System.Drawing.Point(103, 67);
@@ -305,51 +361,6 @@ namespace NSUNS4_Character_Manager
             this.charaCodeValue.Name = "charaCodeValue";
             this.charaCodeValue.Size = new System.Drawing.Size(154, 20);
             this.charaCodeValue.TabIndex = 4;
-            // 
-            // unkLabel
-            // 
-            this.unkLabel.AutoSize = true;
-            this.unkLabel.Location = new System.Drawing.Point(15, 162);
-            this.unkLabel.Name = "unkLabel";
-            this.unkLabel.Size = new System.Drawing.Size(30, 13);
-            this.unkLabel.TabIndex = 4;
-            this.unkLabel.Text = "Unk:";
-            // 
-            // clonesCountLabel
-            // 
-            this.clonesCountLabel.AutoSize = true;
-            this.clonesCountLabel.Location = new System.Drawing.Point(15, 137);
-            this.clonesCountLabel.Name = "clonesCountLabel";
-            this.clonesCountLabel.Size = new System.Drawing.Size(73, 13);
-            this.clonesCountLabel.TabIndex = 3;
-            this.clonesCountLabel.Text = "Clones Count:";
-            // 
-            // pathLabel
-            // 
-            this.pathLabel.AutoSize = true;
-            this.pathLabel.Location = new System.Drawing.Point(15, 69);
-            this.pathLabel.Name = "pathLabel";
-            this.pathLabel.Size = new System.Drawing.Size(32, 13);
-            this.pathLabel.TabIndex = 2;
-            this.pathLabel.Text = "Path:";
-            // 
-            // costumeIndexLabel
-            // 
-            this.costumeIndexLabel.AutoSize = true;
-            this.costumeIndexLabel.Location = new System.Drawing.Point(15, 44);
-            this.costumeIndexLabel.Name = "costumeIndexLabel";
-            this.costumeIndexLabel.Size = new System.Drawing.Size(80, 13);
-            this.costumeIndexLabel.TabIndex = 1;
-            this.costumeIndexLabel.Text = "Costume Index:";
-            // 
-            // charaCodeLabel
-            // 
-            this.charaCodeLabel.AutoSize = true;
-            this.charaCodeLabel.Location = new System.Drawing.Point(15, 19);
-            this.charaCodeLabel.Name = "charaCodeLabel";
-            this.charaCodeLabel.Size = new System.Drawing.Size(62, 13);
-            this.charaCodeLabel.TabIndex = 0;
-            this.charaCodeLabel.Text = "Characode:";
             // 
             // Tool_CostumeBreakParamEditor
             // 

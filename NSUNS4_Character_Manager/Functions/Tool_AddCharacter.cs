@@ -179,7 +179,7 @@ namespace NSUNS4_Character_Manager
             psp.CharacodeList[pspIndex] = BitConverter.GetBytes(charaindex);
 
             // Open roster tool
-            Tool_RosterEditor csp = new Tool_RosterEditor();
+            Tool_CharacterSelectParamEditor csp = new Tool_CharacterSelectParamEditor();
             csp.OpenFile(Main.cspPath);
 
             // Find roster ID

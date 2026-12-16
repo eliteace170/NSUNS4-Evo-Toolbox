@@ -45,7 +45,7 @@ namespace NSUNS4_Character_Manager
             return new XfbinParserBackend(SourceFilePath, container.Source);
         }
 
-        internal void AddBinaryChunkPage(string name, string path, byte[] data, int version, int attribute)
+        internal XfbinBinaryChunkItem AddBinaryChunkPage(string name, string path, byte[] data, int version, int attribute)
         {
             EnsureOpen();
             var identity = new XfbinParserChunkMap { Name = name, Path = path, Type = BinaryChunkType };
@@ -59,6 +59,28 @@ namespace NSUNS4_Character_Manager
                 container.Identity(page, page.Chunks[page.Chunks.Count - 1]),
                 container.Identity(page.Maps[2])
             });
+            return Item(page, chunk, container.Pages.Count - 1, 0);
+        }
+
+        internal void ReorderBinaryChunkPages(IList<XfbinBinaryChunkItem> orderedItems)
+        {
+            EnsureOpen();
+            if (orderedItems == null) throw new ArgumentNullException(nameof(orderedItems));
+            var pages = new List<XfbinContainer.Page>(orderedItems.Count);
+            var seenPages = new HashSet<XfbinContainer.Page>();
+            foreach (var item in orderedItems)
+            {
+                ValidateItem(item);
+                string type = container.Type(item.SourcePage, item.SourceChunk);
+                if (!string.Equals(type, BinaryChunkType, StringComparison.OrdinalIgnoreCase) || XfbinContainer.IsControl(type))
+                    throw new ArgumentException("Only binary chunks can be reordered.", nameof(orderedItems));
+                if (!seenPages.Add(item.SourcePage))
+                    throw new InvalidOperationException("Cannot reorder multiple binary chunks stored on the same page.");
+                if (item.SourcePage.Chunks.Count(chunk => !XfbinContainer.IsControl(container.Type(item.SourcePage, chunk))) != 1)
+                    throw new InvalidOperationException("Cannot reorder a page that contains multiple data chunks.");
+                pages.Add(item.SourcePage);
+            }
+            container.ReorderPages(pages);
         }
 
         internal void RemoveBinaryChunk(XfbinBinaryChunkItem item)

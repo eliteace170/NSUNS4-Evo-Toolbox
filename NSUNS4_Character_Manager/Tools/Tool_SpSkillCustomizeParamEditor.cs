@@ -434,10 +434,10 @@ namespace NSUNS4_Character_Manager.Tools
                 float spl2_chUsageCountValueFloat = Main.b_ReadFloat(spl2_chUsageCountValue, 0);
                 float spl3_chUsageCountValueFloat = Main.b_ReadFloat(spl3_chUsageCountValue, 0);
                 float spl4_chUsageCountValueFloat = Main.b_ReadFloat(spl4_chUsageCountValue, 0);
-                int spl1_prior = Main.b_ReadIntFromTwoBytes(FileBytes,(int)_ptr + 56);
-                int spl2_prior = Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 72);
-                int spl3_prior = Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 88);
-                int spl4_prior = Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 104);
+                int spl1_prior = BitConverter.ToInt32(FileBytes, (int)_ptr + 56);
+                int spl2_prior = BitConverter.ToInt32(FileBytes, (int)_ptr + 72);
+                int spl3_prior = BitConverter.ToInt32(FileBytes, (int)_ptr + 88);
+                int spl4_prior = BitConverter.ToInt32(FileBytes, (int)_ptr + 104);
                 byte[] unusedBytes = new byte[4]
                 {
                     FileBytes[_ptr + 20],
@@ -447,65 +447,13 @@ namespace NSUNS4_Character_Manager.Tools
                 };
 
                 string Spl1Name = "";
-                long _ptrSpl1Name3 = FileBytes[_ptr + 48] + FileBytes[_ptr + 49] * 256 + FileBytes[_ptr + 50] * 65536 + FileBytes[_ptr + 51] * 16777216;
-                for (int a2 = 0; a2 < 20; a2++)
-                {
-                    if (FileBytes[_ptr + 48 + _ptrSpl1Name3 + a2] != 0)
-                    {
-                        string str2 = Spl1Name;
-                        char c = (char)FileBytes[_ptr + 48 + _ptrSpl1Name3 + a2];
-                        Spl1Name = str2 + c;
-                    }
-                    else
-                    {
-                        a2 = 20;
-                    }
-                }
+                Spl1Name = ReadName(FileBytes, (int)_ptr + 48);
                 string Spl2Name = "";
-                long _ptrSpl2Name3 = FileBytes[_ptr + 64] + FileBytes[_ptr + 65] * 256 + FileBytes[_ptr + 66] * 65536 + FileBytes[_ptr + 67] * 16777216;
-                for (int a2 = 0; a2 < 20; a2++)
-                {
-                    if (FileBytes[_ptr + 64 + _ptrSpl2Name3 + a2] != 0)
-                    {
-                        string str2 = Spl2Name;
-                        char c = (char)FileBytes[_ptr + 64 + _ptrSpl2Name3 + a2];
-                        Spl2Name = str2 + c;
-                    }
-                    else
-                    {
-                        a2 = 20;
-                    }
-                }
+                Spl2Name = ReadName(FileBytes, (int)_ptr + 64);
                 string Spl3Name = "";
-                long _ptrSpl3Name3 = FileBytes[_ptr + 80] + FileBytes[_ptr + 81] * 256 + FileBytes[_ptr + 82] * 65536 + FileBytes[_ptr + 83] * 16777216;
-                for (int a2 = 0; a2 < 20; a2++)
-                {
-                    if (FileBytes[_ptr + 80 + _ptrSpl3Name3 + a2] != 0)
-                    {
-                        string str2 = Spl3Name;
-                        char c = (char)FileBytes[_ptr + 80 + _ptrSpl3Name3 + a2];
-                        Spl3Name = str2 + c;
-                    }
-                    else
-                    {
-                        a2 = 20;
-                    }
-                }
+                Spl3Name = ReadName(FileBytes, (int)_ptr + 80);
                 string Spl4Name = "";
-                long _ptrSpl4Name3 = FileBytes[_ptr + 96] + FileBytes[_ptr + 97] * 256 + FileBytes[_ptr + 98] * 65536 + FileBytes[_ptr + 99] * 16777216;
-                for (int a2 = 0; a2 < 20; a2++)
-                {
-                    if (FileBytes[_ptr + 96 + _ptrSpl4Name3 + a2] != 0)
-                    {
-                        string str2 = Spl4Name;
-                        char c = (char)FileBytes[_ptr + 96 + _ptrSpl4Name3 + a2];
-                        Spl4Name = str2 + c;
-                    }
-                    else
-                    {
-                        a2 = 20;
-                    }
-                }
+                Spl4Name = ReadName(FileBytes, (int)_ptr + 96);
                 float[] damageMultipliers = ReadDamageMultipliers(FileBytes, _ptr);
                 CharacodeList.Add(Characode);
                 spl1_chUsageCountValueList.Add(spl1_chUsageCountValue);
@@ -852,6 +800,22 @@ namespace NSUNS4_Character_Manager.Tools
             if (basepath == "")
                 MessageBox.Show("File saved to " + FilePath + ".");
         }
+        // Reads the zero-terminated name that the relative pointer at fieldPos points to ("" when there is none).
+        private static string ReadName(byte[] bytes, int fieldPos)
+        {
+            long relative = BitConverter.ToInt64(bytes, fieldPos);
+            if (relative == 0)
+                return "";
+            long pos = fieldPos + relative;
+            StringBuilder sb = new StringBuilder();
+            while (pos >= 0 && pos < bytes.Length && bytes[pos] != 0)
+            {
+                sb.Append((char)bytes[pos]);
+                pos++;
+            }
+            return sb.ToString();
+        }
+
         public byte[] ConvertToFile()
         {
             List<byte> file = new List<byte>();
@@ -884,10 +848,6 @@ namespace NSUNS4_Character_Manager.Tools
                     for (int a16 = nameLength3; a16 < nameLength3 + 1; a16++) {
                         file.Add(0);
                     }
-                    o_d = BitConverter.GetBytes(spl1_PriorList[x2]);
-                    for (int a8 = 0; a8 < 4; a8++) {
-                        file[320 + 112 * x2 + 56 + a8] = o_d[a8];
-                    }
                 }
                 
                 Spl2NamePointer.Add(file.Count);
@@ -899,10 +859,6 @@ namespace NSUNS4_Character_Manager.Tools
                     }
                     for (int a16 = nameLength4; a16 < nameLength4 + 1; a16++) {
                         file.Add(0);
-                    }
-                    o_d = BitConverter.GetBytes(spl2_PriorList[x2]);
-                    for (int a8 = 0; a8 < 4; a8++) {
-                        file[320 + 112 * x2 + 72 + a8] = o_d[a8];
                     }
                 }
                 
@@ -916,10 +872,6 @@ namespace NSUNS4_Character_Manager.Tools
                     for (int a16 = nameLength5; a16 < nameLength5 + 1; a16++) {
                         file.Add(0);
                     }
-                    o_d = BitConverter.GetBytes(spl3_PriorList[x2]);
-                    for (int a8 = 0; a8 < 4; a8++) {
-                        file[320 + 112 * x2 + 88 + a8] = o_d[a8];
-                    }
                 }
                 Spl4NamePointer.Add(file.Count);
                 nameLength5 = spl4_NameList[x2].Length;
@@ -930,10 +882,6 @@ namespace NSUNS4_Character_Manager.Tools
                     }
                     for (int a16 = nameLength5; a16 < nameLength5 + 1; a16++) {
                         file.Add(0);
-                    }
-                    o_d = BitConverter.GetBytes(spl4_PriorList[x2]);
-                    for (int a8 = 0; a8 < 4; a8++) {
-                        file[320 + 112 * x2 + 104 + a8] = o_d[a8];
                     }
                 }
                 int newPointer3 = Spl1NamePointer[x2] - 320 - 112 * x2 - 48;
@@ -966,6 +914,16 @@ namespace NSUNS4_Character_Manager.Tools
                 {
                     for (int a7 = 0; a7 < 4; a7++) {
                         file[320 + 112 * x2 + 96 + a7] = ptrBytes3[a7];
+                    }
+                }
+                // Priority of each ultimate (saved even when the ultimate has no name)
+                int[] priorities = { spl1_PriorList[x2], spl2_PriorList[x2], spl3_PriorList[x2], spl4_PriorList[x2] };
+                for (int k = 0; k < 4; k++)
+                {
+                    o_d = BitConverter.GetBytes(priorities[k]);
+                    for (int a8 = 0; a8 < 4; a8++)
+                    {
+                        file[320 + 112 * x2 + 56 + k * 16 + a8] = o_d[a8];
                     }
                 }
                 // VALUES

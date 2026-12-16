@@ -42,8 +42,16 @@ namespace NSUNS4_Character_Manager.Tools
         public List<int> SecondBoneValue_1_List = new List<int>();
         public List<int> SecondBoneValue_2_List = new List<int>();
         public List<int> SecondBoneValue_3_List = new List<int>();
+        public List<int> Unused1_List = new List<int>();
+        public List<int> Unused2_List = new List<int>();
 
 
+
+        // File layout: 296-byte header, then EntryCount records of 0x48 bytes, then the strings.
+        // String fields hold 64-bit offsets relative to the field itself (0 = no string).
+        private const int HeaderSize = 296;
+        private const int EntrySize = 0x48;
+        private const int EntryCountOffset = 284;
 
         public void OpenFile(string basepath = "") {
             OpenFileDialog o = new OpenFileDialog();
@@ -61,116 +69,134 @@ namespace NSUNS4_Character_Manager.Tools
                 return;
             }
             ClearFile();
+            try
+            {
+                byte[] FileBytes = File.ReadAllBytes(o.FileName);
+                if (FileBytes.Length < HeaderSize)
+                    throw new InvalidDataException("File is too small.");
+                int count = BitConverter.ToInt32(FileBytes, EntryCountOffset);
+                if (count < 0 || HeaderSize + (long)count * EntrySize > FileBytes.Length)
+                    throw new InvalidDataException("Entry count does not fit in the file.");
+
+                for (int x2 = 0; x2 < count; x2++)
+                {
+                    int entry = HeaderSize + EntrySize * x2;
+                    AddEntry(
+                        ReadString(FileBytes, entry + 0),
+                        ReadString(FileBytes, entry + 16),
+                        ReadString(FileBytes, entry + 24),
+                        ReadString(FileBytes, entry + 40),
+                        ReadString(FileBytes, entry + 56),
+                        BitConverter.ToInt32(FileBytes, entry + 12),
+                        BitConverter.ToInt32(FileBytes, entry + 8),
+                        BitConverter.ToInt32(FileBytes, entry + 32),
+                        BitConverter.ToInt32(FileBytes, entry + 48),
+                        BitConverter.ToInt32(FileBytes, entry + 64),
+                        BitConverter.ToInt32(FileBytes, entry + 68),
+                        BitConverter.ToInt32(FileBytes, entry + 36),
+                        BitConverter.ToInt32(FileBytes, entry + 52));
+                }
+            }
+            catch (Exception ex)
+            {
+                ClearFile();
+                FileOpen = false;
+                FilePath = "";
+                MessageBox.Show("Could not read " + o.FileName + ":\n" + ex.Message);
+                return;
+            }
             FileOpen = true;
             FilePath = o.FileName;
-            byte[] FileBytes = File.ReadAllBytes(FilePath);
-            EntryCount = FileBytes[284] + FileBytes[285] * 256 + FileBytes[286] * 65536 + FileBytes[287] * 16777216;
+        }
 
-			for (int x2 = 0; x2 < EntryCount; x2++)
-			{
-				long _ptr = 296 + 0x48 * x2;
-				string Characode = "";
-				long _ptrCharacter3 = FileBytes[_ptr] + FileBytes[_ptr + 1] * 0x100 + FileBytes[_ptr + 2] * 0x10000 + FileBytes[_ptr + 3] * 0x1000000;
-				for (int a = 0; a < 12; a++)
-				{
-					if (FileBytes[_ptr + _ptrCharacter3 + a] != 0)
-					{
-						string str3 = Characode;
-						char c = (char)FileBytes[_ptr + _ptrCharacter3 + a];
-						Characode = str3 + c;
-					}
-					else
-					{
-						a = 12;
-					}
-				}
-                string Skill = "";
-                _ptrCharacter3 = FileBytes[_ptr + 16] + FileBytes[_ptr + 17] * 0x100 + FileBytes[_ptr + 18] * 0x10000 + FileBytes[_ptr + 19] * 0x1000000;
-                for (int a = 0; a < 32; a++)
-                {
-                    if (FileBytes[_ptr + 16 + _ptrCharacter3 + a] != 0)
-                    {
-                        string str3 = Skill;
-                        char c = (char)FileBytes[_ptr + 16 +_ptrCharacter3 + a];
-                        Skill = str3 + c;
-                    }
-                    else
-                    {
-                        a = 32;
-                    }
-                }
-                string Effect = "";
-                _ptrCharacter3 = FileBytes[_ptr + 24] + FileBytes[_ptr + 25] * 0x100 + FileBytes[_ptr + 26] * 0x10000 + FileBytes[_ptr + 27] * 0x1000000;
-                for (int a = 0; a < 32; a++)
-                {
-                    if (FileBytes[_ptr + 24 + _ptrCharacter3 + a] != 0)
-                    {
-                        string str3 = Effect;
-                        char c = (char)FileBytes[_ptr + 24 + _ptrCharacter3 + a];
-                        Effect = str3 + c;
-                    }
-                    else
-                    {
-                        a = 32;
-                    }
-                }
-                string MainBone = "";
-                _ptrCharacter3 = FileBytes[_ptr + 40] + FileBytes[_ptr + 41] * 0x100 + FileBytes[_ptr + 42] * 0x10000 + FileBytes[_ptr + 43] * 0x1000000;
-                for (int a = 0; a < 32; a++)
-                {
-                    if (FileBytes[_ptr + 40 + _ptrCharacter3 + a] != 0)
-                    {
-                        string str3 = MainBone;
-                        char c = (char)FileBytes[_ptr + 40 + _ptrCharacter3 + a];
-                        MainBone = str3 + c;
-                    }
-                    else
-                    {
-                        a = 32;
-                    }
-                }
-                string SecondBone = "";
-                _ptrCharacter3 = FileBytes[_ptr + 56] + FileBytes[_ptr + 57] * 0x100 + FileBytes[_ptr + 58] * 0x10000 + FileBytes[_ptr + 59] * 0x1000000;
-                for (int a = 0; a < 32; a++)
-                {
-                    if (FileBytes[_ptr + 56 + _ptrCharacter3 + a] != 0)
-                    {
-                        string str3 = SecondBone;
-                        char c = (char)FileBytes[_ptr + 56 + _ptrCharacter3 + a];
-                        SecondBone = str3 + c;
-                    }
-                    else
-                    {
-                        a = 32;
-                    }
-                }
-                int AwakeModeValue_false = FileBytes[_ptr + 8] + FileBytes[_ptr + 9] * 0x100 + FileBytes[_ptr + 10] * 0x10000 + FileBytes[_ptr + 11] * 0x1000000;
-                int AwakeModeValue_true = FileBytes[_ptr + 12] + FileBytes[_ptr + 13] * 0x100 + FileBytes[_ptr + 14] * 0x10000 + FileBytes[_ptr + 15] * 0x1000000;
-                int ConstantValue = FileBytes[_ptr + 32] + FileBytes[_ptr + 33] * 0x100 + FileBytes[_ptr + 34] * 0x10000 + FileBytes[_ptr + 35] * 0x1000000;
-                int SecondBoneValue_1 = FileBytes[_ptr + 48] + FileBytes[_ptr + 49] * 0x100 + FileBytes[_ptr + 50] * 0x10000 + FileBytes[_ptr + 51] * 0x1000000;
-                int SecondBoneValue_2 = FileBytes[_ptr + 64] + FileBytes[_ptr + 65] * 0x100 + FileBytes[_ptr + 66] * 0x10000 + FileBytes[_ptr + 67] * 0x1000000;
-                int SecondBoneValue_3 = FileBytes[_ptr + 68] + FileBytes[_ptr + 69] * 0x100 + FileBytes[_ptr + 70] * 0x10000 + FileBytes[_ptr + 71] * 0x1000000;
-                CharacodeList.Add(Characode);
-                SkillFileList.Add(Skill);
-                EffectList.Add(Effect);
-                MainBoneList.Add(MainBone);
-                SecondBoneList.Add(SecondBone);
-
-                AwakeModeValue_true_List.Add(AwakeModeValue_true);
-                AwakeModeValue_false_List.Add(AwakeModeValue_false);
-                ConstantValue_List.Add(ConstantValue);
-                SecondBoneValue_1_List.Add(SecondBoneValue_1);
-                SecondBoneValue_2_List.Add(SecondBoneValue_2);
-                SecondBoneValue_3_List.Add(SecondBoneValue_3);
+        // Reads the zero-terminated string that the 64-bit relative pointer at fieldPos points to.
+        private static string ReadString(byte[] bytes, int fieldPos)
+        {
+            long relative = BitConverter.ToInt64(bytes, fieldPos);
+            if (relative == 0)
+                return "";
+            long pos = fieldPos + relative;
+            if (pos < 0 || pos >= bytes.Length)
+                throw new InvalidDataException("String pointer at 0x" + fieldPos.ToString("X") + " points outside the file.");
+            StringBuilder sb = new StringBuilder();
+            while (pos < bytes.Length && bytes[pos] != 0)
+            {
+                sb.Append((char)bytes[pos]);
+                pos++;
             }
-			for (int x = 0; x < EntryCount; x++)
-			{
-				string NewItem = "Characode:" + CharacodeList[x];
-				listBox1.Items.Add(NewItem);
-			}
-		}
+            return sb.ToString();
+        }
 
+        // Adds one entry to every list and to the list box. All entry adds go through here so the lists stay the same length.
+        public void AddEntry(string characode, string skill, string effect, string mainBone, string secondBone,
+            int awakeModeTrue, int awakeModeFalse, int constant, int secondValue1, int secondValue2, int secondValue3,
+            int unused1, int unused2)
+        {
+            CharacodeList.Add(characode);
+            SkillFileList.Add(skill);
+            EffectList.Add(effect);
+            MainBoneList.Add(mainBone);
+            SecondBoneList.Add(secondBone);
+            AwakeModeValue_true_List.Add(awakeModeTrue);
+            AwakeModeValue_false_List.Add(awakeModeFalse);
+            ConstantValue_List.Add(constant);
+            SecondBoneValue_1_List.Add(secondValue1);
+            SecondBoneValue_2_List.Add(secondValue2);
+            SecondBoneValue_3_List.Add(secondValue3);
+            Unused1_List.Add(unused1);
+            Unused2_List.Add(unused2);
+            EntryCount++;
+            listBox1.Items.Add("Characode:" + characode);
+        }
 
+        // Copies entry `index` of another awakeAura file into this one (used by Import Character).
+        public void AddEntryFrom(Tool_AwakeAuraEditor source, int index)
+        {
+            AddEntry(source.CharacodeList[index], source.SkillFileList[index], source.EffectList[index],
+                source.MainBoneList[index], source.SecondBoneList[index],
+                source.AwakeModeValue_true_List[index], source.AwakeModeValue_false_List[index],
+                source.ConstantValue_List[index], source.SecondBoneValue_1_List[index],
+                source.SecondBoneValue_2_List[index], source.SecondBoneValue_3_List[index],
+                source.Unused1_List[index], source.Unused2_List[index]);
+        }
+
+        // Removes one entry from every list and from the list box.
+        public void RemoveEntry(int index)
+        {
+            CharacodeList.RemoveAt(index);
+            SkillFileList.RemoveAt(index);
+            EffectList.RemoveAt(index);
+            MainBoneList.RemoveAt(index);
+            SecondBoneList.RemoveAt(index);
+            AwakeModeValue_true_List.RemoveAt(index);
+            AwakeModeValue_false_List.RemoveAt(index);
+            ConstantValue_List.RemoveAt(index);
+            SecondBoneValue_1_List.RemoveAt(index);
+            SecondBoneValue_2_List.RemoveAt(index);
+            SecondBoneValue_3_List.RemoveAt(index);
+            Unused1_List.RemoveAt(index);
+            Unused2_List.RemoveAt(index);
+            EntryCount--;
+            if (index < listBox1.Items.Count)
+                listBox1.Items.RemoveAt(index);
+        }
+
+        // Text fields are written as single bytes, so only printable ASCII can be saved.
+        private bool CheckText(params string[] values)
+        {
+            foreach (string value in values)
+            {
+                foreach (char c in value)
+                {
+                    if (c < 0x20 || c > 0x7E)
+                    {
+                        MessageBox.Show("\"" + value + "\" contains a character that can't be saved. Use only English letters, numbers and symbols.");
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
 
         private void button1_Click(object sender, EventArgs e)
         {
@@ -196,7 +222,7 @@ namespace NSUNS4_Character_Manager.Tools
             using (MemoryStream stream = new MemoryStream())
             using (BinaryWriter writer = new BinaryWriter(stream))
             {
-                writer.Write(1);
+                writer.Write(2);
                 writer.Write(CharacodeList[index]);
                 writer.Write(SkillFileList[index]);
                 writer.Write(EffectList[index]);
@@ -208,6 +234,8 @@ namespace NSUNS4_Character_Manager.Tools
                 writer.Write(SecondBoneValue_1_List[index]);
                 writer.Write(SecondBoneValue_2_List[index]);
                 writer.Write(SecondBoneValue_3_List[index]);
+                writer.Write(Unused1_List[index]);
+                writer.Write(Unused2_List[index]);
                 writer.Flush();
 
                 Clipboard.SetText(AwakeAuraClipboardPrefix + Convert.ToBase64String(stream.ToArray()));
@@ -243,7 +271,8 @@ namespace NSUNS4_Character_Manager.Tools
                 using (MemoryStream stream = new MemoryStream(payload))
                 using (BinaryReader reader = new BinaryReader(stream))
                 {
-                    if (reader.ReadInt32() != 1)
+                    int clipVersion = reader.ReadInt32();
+                    if (clipVersion != 1 && clipVersion != 2)
                     {
                         MessageBox.Show("The AwakeAura clipboard entry is not supported.");
                         return;
@@ -260,6 +289,8 @@ namespace NSUNS4_Character_Manager.Tools
                     int secondValue1 = reader.ReadInt32();
                     int secondValue2 = reader.ReadInt32();
                     int secondValue3 = reader.ReadInt32();
+                    int unused1 = clipVersion >= 2 ? reader.ReadInt32() : 0;
+                    int unused2 = clipVersion >= 2 ? reader.ReadInt32() : 0;
 
                     if (stream.Position != stream.Length)
                     {
@@ -267,21 +298,12 @@ namespace NSUNS4_Character_Manager.Tools
                         return;
                     }
 
-                    CharacodeList.Add(characode);
-                    SkillFileList.Add(skill);
-                    EffectList.Add(effect);
-                    MainBoneList.Add(mainBone);
-                    SecondBoneList.Add(secondBone);
-                    AwakeModeValue_true_List.Add(awakeModeTrue);
-                    AwakeModeValue_false_List.Add(awakeModeFalse);
-                    ConstantValue_List.Add(constant);
-                    SecondBoneValue_1_List.Add(secondValue1);
-                    SecondBoneValue_2_List.Add(secondValue2);
-                    SecondBoneValue_3_List.Add(secondValue3);
+                    if (!CheckText(characode, skill, effect, mainBone, secondBone))
+                        return;
+                    AddEntry(characode, skill, effect, mainBone, secondBone, awakeModeTrue, awakeModeFalse,
+                        constant, secondValue1, secondValue2, secondValue3, unused1, unused2);
                 }
 
-                listBox1.Items.Add("Characode:" + CharacodeList[EntryCount]);
-                EntryCount++;
                 listBox1.SelectedIndex = listBox1.Items.Count - 1;
                 MessageBox.Show("Entry pasted from clipboard.");
             }
@@ -296,35 +318,12 @@ namespace NSUNS4_Character_Manager.Tools
             // Generate new preset ID
             if (listBox1.SelectedIndex != -1)
             {
-                string Characode = Characode_text.Text;
-                string Skill = SkillFile_text.Text;
-                string Effect = Effect_text.Text;
-                string MainBone = MainBone_text.Text;
-                string SecondBone = SecondBone_text.Text;
-                int Constant = 1;
-                int AwakeMode_true = AwakeModeValue_true_List[listBox1.SelectedIndex];
-                int AwakeMode_false = AwakeModeValue_false_List[listBox1.SelectedIndex];
-                int SecondValue_1 = SecondBoneValue_1_List[listBox1.SelectedIndex];
-                int SecondValue_2 = SecondBoneValue_2_List[listBox1.SelectedIndex];
-                int SecondValue_3 = SecondBoneValue_3_List[listBox1.SelectedIndex];
-
-                CharacodeList.Add(Characode);
-                SkillFileList.Add(Skill);
-                EffectList.Add(Effect);
-                MainBoneList.Add(MainBone);
-                SecondBoneList.Add(SecondBone);
-
-                ConstantValue_List.Add(Constant);
-                AwakeModeValue_true_List.Add(AwakeMode_true);
-                AwakeModeValue_false_List.Add(AwakeMode_false);
-                SecondBoneValue_1_List.Add(SecondValue_1);
-                SecondBoneValue_2_List.Add(SecondValue_2);
-                SecondBoneValue_3_List.Add(SecondValue_3);
-
-                int x = EntryCount;
-                string NewItem = "Characode:" + CharacodeList[x];
-                listBox1.Items.Add(NewItem);
-                EntryCount++;
+                if (!CheckText(Characode_text.Text, SkillFile_text.Text, Effect_text.Text, MainBone_text.Text, SecondBone_text.Text))
+                    return;
+                AddEntry(Characode_text.Text, SkillFile_text.Text, Effect_text.Text, MainBone_text.Text, SecondBone_text.Text,
+                    awakeCheck.Checked ? 1 : 0, normalCheck.Checked ? 1 : 0, mainPrefixCheck.Checked ? 1 : 0,
+                    secondPrefixCheck.Checked ? 1 : 0, GetPlacement(), altTextureCheck.Checked ? 1 : 0,
+                    (int)unused1Box.Value, (int)unused2Box.Value);
                 listBox1.SelectedIndex = listBox1.Items.Count - 1;
                 MessageBox.Show("New entry added.");
             }
@@ -346,36 +345,21 @@ namespace NSUNS4_Character_Manager.Tools
         }
         public void RemoveID(int Index)
         {
-            if (listBox1.Items.Count > Index)
+            if (Index < 0 || Index >= EntryCount)
             {
-                if (listBox1.SelectedIndex > 0)
-                {
-                    listBox1.SelectedIndex--;
-                }
-                else
-                {
-                    listBox1.ClearSelected();
-                }
-
-                CharacodeList.RemoveAt(Index);
-                SkillFileList.RemoveAt(Index);
-                EffectList.RemoveAt(Index);
-                MainBoneList.RemoveAt(Index);
-                SecondBoneList.RemoveAt(Index);
-                AwakeModeValue_false_List.RemoveAt(Index);
-                AwakeModeValue_true_List.RemoveAt(Index);
-                SecondBoneValue_1_List.RemoveAt(Index);
-                SecondBoneValue_2_List.RemoveAt(Index);
-                SecondBoneValue_3_List.RemoveAt(Index);
-                ConstantValue_List.RemoveAt(Index);
-                EntryCount--;
-                listBox1.Items.RemoveAt(Index);
-                MessageBox.Show("Entry deleted.");
+                MessageBox.Show("No item to delete...");
+                return;
+            }
+            if (listBox1.SelectedIndex > 0)
+            {
+                listBox1.SelectedIndex--;
             }
             else
             {
-                MessageBox.Show("No item to delete...");
+                listBox1.ClearSelected();
             }
+            RemoveEntry(Index);
+            MessageBox.Show("Entry deleted.");
         }
         private void openToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -394,6 +378,8 @@ namespace NSUNS4_Character_Manager.Tools
             SecondBoneValue_1_List = new List<int>();
             SecondBoneValue_2_List = new List<int>();
             SecondBoneValue_3_List = new List<int>();
+            Unused1_List = new List<int>();
+            Unused2_List = new List<int>();
             EntryCount = 0;
             listBox1.Items.Clear();
         }
@@ -409,48 +395,15 @@ namespace NSUNS4_Character_Manager.Tools
                 MainBone_text.Text = MainBoneList[x];
                 SecondBone_text.Text = SecondBoneList[x];
 
-                if (AwakeModeValue_false_List[x] == 1 && AwakeModeValue_true_List[x] == 0)
-                {
-                    comboBox1.SelectedIndex = 1;
-                }
-                else
-                {
-                    comboBox1.SelectedIndex = 0;
-                }
-                if (SecondBoneValue_1_List[x] == 1 && SecondBoneValue_2_List[x] == 2 && SecondBoneValue_3_List[x] == 1)
-                {
-                    checkBox1.Checked = true;
-                }
-                else
-                {
-                    checkBox1.Checked = false;
-                }
+                awakeCheck.Checked = AwakeModeValue_true_List[x] != 0;
+                normalCheck.Checked = AwakeModeValue_false_List[x] != 0;
+                mainPrefixCheck.Checked = ConstantValue_List[x] != 0;
+                secondPrefixCheck.Checked = SecondBoneValue_1_List[x] != 0;
+                SetPlacement(SecondBoneValue_2_List[x]);
+                altTextureCheck.Checked = SecondBoneValue_3_List[x] != 0;
+                unused1Box.Value = Unused1_List[x];
+                unused2Box.Value = Unused2_List[x];
             }
-        }
-
-        private void SecondBone_mode_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void button4_Click(object sender, EventArgs e)
-        {
-            
-        }
-
-        private void button7_Click(object sender, EventArgs e)
-        {
-            
-        }
-
-        private void button5_Click(object sender, EventArgs e)
-        {
-            
-        }
-
-        private void button6_Click(object sender, EventArgs e)
-        {
-            
         }
 
         private void button2_Click(object sender, EventArgs e)
@@ -469,6 +422,8 @@ namespace NSUNS4_Character_Manager.Tools
             int x = listBox1.SelectedIndex;
             if (x > -1)
             {
+                if (!CheckText(Characode_text.Text, SkillFile_text.Text, Effect_text.Text, MainBone_text.Text, SecondBone_text.Text))
+                    return;
                 string Characode = Characode_text.Text;
                 string Skill = SkillFile_text.Text;
                 string Effect = Effect_text.Text;
@@ -481,14 +436,14 @@ namespace NSUNS4_Character_Manager.Tools
                 MainBoneList[x] = MainBone;
                 SecondBoneList[x] = SecondBone;
 
-                if (comboBox1.SelectedIndex == 0) {
-                    AwakeModeValue_false_List[x] = 0;
-                    AwakeModeValue_true_List[x] = 1;
-                }
-                else {
-                    AwakeModeValue_false_List[x] = 1;
-                    AwakeModeValue_true_List[x] = 0;
-                }
+                AwakeModeValue_true_List[x] = awakeCheck.Checked ? 1 : 0;
+                AwakeModeValue_false_List[x] = normalCheck.Checked ? 1 : 0;
+                ConstantValue_List[x] = mainPrefixCheck.Checked ? 1 : 0;
+                SecondBoneValue_1_List[x] = secondPrefixCheck.Checked ? 1 : 0;
+                SecondBoneValue_2_List[x] = GetPlacement();
+                SecondBoneValue_3_List[x] = altTextureCheck.Checked ? 1 : 0;
+                Unused1_List[x] = (int)unused1Box.Value;
+                Unused2_List[x] = (int)unused2Box.Value;
 
                 string NewItem = "Characode:" + CharacodeList[x];
                 listBox1.Items[x] = NewItem;
@@ -549,11 +504,7 @@ namespace NSUNS4_Character_Manager.Tools
         {
             if (FilePath != "")
             {
-                if (File.Exists(FilePath + ".backup"))
-                {
-                    File.Delete(FilePath + ".backup");
-                }
-                File.Copy(FilePath, FilePath + ".backup");
+                MakeBackup();
                 File.WriteAllBytes(FilePath, ConvertToFile());
                 if (this.Visible) MessageBox.Show("File saved to " + FilePath + ".");
             }
@@ -580,11 +531,7 @@ namespace NSUNS4_Character_Manager.Tools
             }
             if (s.FileName == FilePath)
             {
-                if (File.Exists(FilePath + ".backup"))
-                {
-                    File.Delete(FilePath + ".backup");
-                }
-                File.Copy(FilePath, FilePath + ".backup");
+                MakeBackup();
             }
             else
             {
@@ -595,10 +542,16 @@ namespace NSUNS4_Character_Manager.Tools
                 MessageBox.Show("File saved to " + FilePath + ".");
         }
 
+        private void MakeBackup()
+        {
+            if (!File.Exists(FilePath))
+                return;
+            File.Copy(FilePath, FilePath + ".backup", true);
+        }
+
         public byte[] ConvertToFile()
         {
-            List<byte> file = new List<byte>();
-            byte[] header = new byte[296]
+            byte[] header = new byte[HeaderSize]
             {
                 0x4E,
                 0x55,
@@ -897,228 +850,79 @@ namespace NSUNS4_Character_Manager.Tools
                 0x00,
                 0x00
             };
-            for (int x4 = 0; x4 < header.Length; x4++)
-            {
-                file.Add(header[x4]);
-            }
-            for (int x3 = 0; x3 < EntryCount * 72; x3++)
-            {
-                file.Add(0);
-            }
-            List<int> CharacodePointer = new List<int>();
-            List<int> SkillFilePointer = new List<int>();
-            List<int> EffectPointer = new List<int>();
-            List<int> Bone1Pointer = new List<int>();
-            List<int> Bone2Pointer = new List<int>();
+            List<byte> file = new List<byte>(header);
+            file.AddRange(new byte[EntryCount * EntrySize]);
 
             for (int x2 = 0; x2 < EntryCount; x2++)
             {
-                CharacodePointer.Add(file.Count);
-                int nameLength3 = CharacodeList[x2].Length;
-                if (CharacodeList[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int a17 = 0; a17 < nameLength3; a17++)
-                    {
-                        file.Add((byte)CharacodeList[x2][a17]);
-                    }
-                    for (int a16 = nameLength3; a16 < 16; a16++)
-                    {
-                        file.Add(0);
-                    }
-                }
-                SkillFilePointer.Add(file.Count);
-                nameLength3 = SkillFileList[x2].Length;
-                if (SkillFileList[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int a15 = 0; a15 < nameLength3; a15++)
-                    {
-                        file.Add((byte)SkillFileList[x2][a15]);
-                    }
-                    for (int a14 = nameLength3; a14 < 32; a14++)
-                    {
-                        file.Add(0);
-                    }
-                }
-                EffectPointer.Add(file.Count);
-                nameLength3 = EffectList[x2].Length;
-                if (EffectList[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int b15 = 0; b15 < nameLength3; b15++)
-                    {
-                        file.Add((byte)EffectList[x2][b15]);
-                    }
-                    for (int b14 = nameLength3; b14 < 48; b14++)
-                    {
-                        file.Add(0);
-                    }
-                }
-                Bone1Pointer.Add(file.Count);
-                nameLength3 = MainBoneList[x2].Length;
-                if (MainBoneList[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int c15 = 0; c15 < nameLength3; c15++)
-                    {
-                        file.Add((byte)MainBoneList[x2][c15]);
-                    }
-                    for (int c14 = nameLength3; c14 < 48; c14++)
-                    {
-                        file.Add(0);
-                    }
-                }
-                Bone2Pointer.Add(file.Count);
-                nameLength3 = SecondBoneList[x2].Length;
-                if (SecondBoneList[x2] == "")
-                {
-                    nameLength3 = 0;
-                }
-                else
-                {
-                    for (int d15 = 0; d15 < nameLength3; d15++)
-                    {
-                        file.Add((byte)SecondBoneList[x2][d15]);
-                    }
-                    for (int d14 = nameLength3; d14 < 16; d14++)
-                    {
-                        file.Add(0);
-                    }
-                }
-                int newPointer3 = CharacodePointer[x2] - 296 - 72 * x2;
-                byte[] ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                for (int a7 = 0; a7 < 4; a7++)
-                {
-                    file[296 + 72 * x2 + a7] = ptrBytes3[a7];
-                }
-                newPointer3 = SkillFilePointer[x2] - 296 - 72 * x2 - 16;
-                ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                for (int a7 = 0; a7 < 4; a7++)
-                {
-                    file[296 + 72 * x2 + 16 + a7] = ptrBytes3[a7];
-                }
-                newPointer3 = EffectPointer[x2] - 296 - 72 * x2 - 24;
-                ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                for (int a7 = 0; a7 < 4; a7++)
-                {
-                    file[296 + 72 * x2 + 24 + a7] = ptrBytes3[a7];
-                }
-                newPointer3 = Bone1Pointer[x2] - 296 - 72 * x2 - 40;
-                ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                for (int a7 = 0; a7 < 4; a7++)
-                {
-                    file[296 + 72 * x2 + 40 + a7] = ptrBytes3[a7];
-                }
-                
-                if (SecondBoneValue_1_List[x2] == 1 || SecondBoneValue_2_List[x2] == 2 || SecondBoneValue_3_List[x2] == 1)
-                {
-                    newPointer3 = Bone2Pointer[x2] - 296 - 72 * x2 - 56;
-                    ptrBytes3 = BitConverter.GetBytes(newPointer3);
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[296 + 72 * x2 + 56 + a7] = ptrBytes3[a7];
-                    }
-                }
-                else
-                {
-                    newPointer3 = Bone2Pointer[x2] - 296 - 72 * x2 - 56;
-                    ptrBytes3 = BitConverter.GetBytes(0);
-                    for (int a7 = 0; a7 < 4; a7++)
-                    {
-                        file[296 + 72 * x2 + 56 + a7] = ptrBytes3[a7];
-                    }
-                }
-                
-                // VALUES
-                byte[] o_a = BitConverter.GetBytes(AwakeModeValue_false_List[x2]);
-                for (int a8 = 0; a8 < 4; a8++)
-                {
-                    file[296 + 72 * x2 + 8 + a8] = o_a[a8];
-                }
-                byte[] o_b = BitConverter.GetBytes(AwakeModeValue_true_List[x2]);
-                for (int a6 = 0; a6 < 4; a6++)
-                {
-                    file[296 + 72 * x2 + 12 + a6] = o_b[a6];
-                }
-                byte[] o_c = BitConverter.GetBytes(ConstantValue_List[x2]);
-                for (int b8 = 0; b8 < 4; b8++)
-                {
-                    file[296 + 72 * x2 + 32 + b8] = o_c[b8];
-                }
-                byte[] o_c1 = BitConverter.GetBytes(SecondBoneValue_1_List[x2]);
-                for (int c8 = 0; c8 < 4; c8++)
-                {
-                    file[296 + 72 * x2 + 48 + c8] = o_c1[c8];
-                }
-                byte[] o_c2 = BitConverter.GetBytes(SecondBoneValue_2_List[x2]);
-                for (int d8 = 0; d8 < 4; d8++)
-                {
-                    file[296 + 72 * x2 + 64 + d8] = o_c2[d8];
-                }
-                byte[] o_c3 = BitConverter.GetBytes(SecondBoneValue_3_List[x2]);
-                for (int e8 = 0; e8 < 4; e8++)
-                {
-                    file[296 + 72 * x2 + 68 + e8] = o_c3[e8];
-                }
+                int entry = HeaderSize + EntrySize * x2;
+
+                // Strings, in the same order and padding as the game's file.
+                WritePointer(file, entry + 0, AppendString(file, CharacodeList[x2], 16));
+                WritePointer(file, entry + 16, AppendString(file, SkillFileList[x2], 32));
+                WritePointer(file, entry + 24, AppendString(file, EffectList[x2], 48));
+                WritePointer(file, entry + 40, AppendString(file, MainBoneList[x2], 48));
+                // An empty second bone is stored as a null pointer, like the game's file.
+                if (SecondBoneList[x2] != "")
+                    WritePointer(file, entry + 56, AppendString(file, SecondBoneList[x2], 16));
+
+                // Values
+                WriteInt(file, entry + 8, AwakeModeValue_false_List[x2]);
+                WriteInt(file, entry + 12, AwakeModeValue_true_List[x2]);
+                WriteInt(file, entry + 32, ConstantValue_List[x2]);
+                WriteInt(file, entry + 36, Unused1_List[x2]);
+                WriteInt(file, entry + 48, SecondBoneValue_1_List[x2]);
+                WriteInt(file, entry + 52, Unused2_List[x2]);
+                WriteInt(file, entry + 64, SecondBoneValue_2_List[x2]);
+                WriteInt(file, entry + 68, SecondBoneValue_3_List[x2]);
             }
-            int FileSize3 = file.Count - 280;
-            byte[] sizeBytes3 = BitConverter.GetBytes(FileSize3);
-            int FileSize2 = file.Count - 268 + 4;
-            byte[] sizeBytes2 = BitConverter.GetBytes(FileSize3 + 4);
-            for (int a20 = 0; a20 < 4; a20++)
-            {
-                file[276 + a20] = sizeBytes3[3 - a20];
-            }
-            for (int a19 = 0; a19 < 4; a19++)
-            {
-                file[264 + a19] = sizeBytes2[3 - a19];
-            }
-            byte[] countBytes = BitConverter.GetBytes(EntryCount);
-            for (int a18 = 0; a18 < 4; a18++)
-            {
-                file[284 + a18] = countBytes[a18];
-            }
+
+            // Chunk sizes (big-endian) and entry count.
+            int chunkSize = file.Count - 280;
+            WriteIntBigEndian(file, 276, chunkSize);
+            WriteIntBigEndian(file, 264, chunkSize + 4);
+            WriteInt(file, EntryCountOffset, EntryCount);
+
             byte[] finalBytes = new byte[20]
             {
-                0,
-                0,
-                0,
-                8,
-                0,
-                0,
-                0,
-                2,
-                0,
-                121,
-                24,
-                0,
-                0,
-                0,
-                0,
-                4,
-                0,
-                0,
-                0,
-                0
+                0, 0, 0, 8, 0, 0, 0, 2, 0, 121, 24, 0, 0, 0, 0, 4, 0, 0, 0, 0
             };
-            for (int x = 0; x < finalBytes.Length; x++)
-            {
-                file.Add(finalBytes[x]);
-            }
+            file.AddRange(finalBytes);
             return file.ToArray();
+        }
+
+        // Appends a zero-terminated string padded to at least minLength bytes and returns where it starts.
+        // An empty string still gets its own zero block so the pointer never lands on the next string.
+        private static int AppendString(List<byte> file, string value, int minLength)
+        {
+            int start = file.Count;
+            foreach (char c in value)
+                file.Add((byte)c);
+            int padded = Math.Max(minLength, value.Length + 1);
+            for (int i = value.Length; i < padded; i++)
+                file.Add(0);
+            return start;
+        }
+
+        private static void WritePointer(List<byte> file, int fieldPos, int target)
+        {
+            byte[] bytes = BitConverter.GetBytes((long)(target - fieldPos));
+            for (int i = 0; i < 8; i++)
+                file[fieldPos + i] = bytes[i];
+        }
+
+        private static void WriteInt(List<byte> file, int pos, int value)
+        {
+            byte[] bytes = BitConverter.GetBytes(value);
+            for (int i = 0; i < 4; i++)
+                file[pos + i] = bytes[i];
+        }
+
+        private static void WriteIntBigEndian(List<byte> file, int pos, int value)
+        {
+            byte[] bytes = BitConverter.GetBytes(value);
+            for (int i = 0; i < 4; i++)
+                file[pos + i] = bytes[3 - i];
         }
 
         private void Search_Click(object sender, EventArgs e)
@@ -1154,26 +958,21 @@ namespace NSUNS4_Character_Manager.Tools
             }
         }
 
-        private void checkBox1_CheckedChanged(object sender, EventArgs e) {
-            int x = listBox1.SelectedIndex;
-            if (x > -1 && x < listBox1.Items.Count) {
-                if (checkBox1.Checked) {
-
-
-                    SecondBoneValue_1_List[x] = 1;
-                    SecondBoneValue_2_List[x] = 2;
-                    SecondBoneValue_3_List[x] = 1;
-                    SecondBone_text.Enabled = true;
-                } else {
-                    SecondBoneValue_1_List[x] = 0;
-                    SecondBoneValue_2_List[x] = 0;
-                    SecondBoneValue_3_List[x] = 0;
-                    SecondBoneList[x] = "";
-                    SecondBone_text.Text = "";
-                    SecondBone_text.Enabled = false;
-                }
+        // Placement (+0x40): 0 main bone, 1 ground, 2 between main and second bone. Other values are kept as "Other value".
+        private int placementOther = 0;
+        private int GetPlacement() {
+            int i = placementComboBox.SelectedIndex;
+            return i >= 0 && i < 3 ? i : placementOther;
+        }
+        private void SetPlacement(int value) {
+            while (placementComboBox.Items.Count > 3) placementComboBox.Items.RemoveAt(3);
+            if (value >= 0 && value < 3) {
+                placementComboBox.SelectedIndex = value;
+                return;
             }
-            
+            placementOther = value;
+            placementComboBox.Items.Add("Other value (" + value + ")");
+            placementComboBox.SelectedIndex = 3;
         }
     }
 }

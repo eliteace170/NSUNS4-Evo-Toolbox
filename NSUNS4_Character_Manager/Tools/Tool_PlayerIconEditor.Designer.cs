@@ -1,6 +1,6 @@
 ﻿namespace NSUNS4_Character_Manager.Tools
 {
-    partial class Tool_IconEditor
+    partial class Tool_PlayerIconEditor
     {
         /// <summary>
         /// Required designer variable.
@@ -28,6 +28,8 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -154,6 +156,7 @@
             this.label6.Size = new System.Drawing.Size(95, 15);
             this.label6.TabIndex = 22;
             this.label6.Text = "Costume Slot ID:";
+            this.toolTip1.SetToolTip(this.label6, "Costume slot this icon set is for.");
             // 
             // pid0
             // 
@@ -177,6 +180,7 @@
             this.label1.Size = new System.Drawing.Size(64, 15);
             this.label1.TabIndex = 19;
             this.label1.Text = "Characode";
+            this.toolTip1.SetToolTip(this.label1, "Characode ID of the character this icon set belongs to.");
             // 
             // IconName
             // 
@@ -195,6 +199,7 @@
             this.IconLabel.Size = new System.Drawing.Size(30, 15);
             this.IconLabel.TabIndex = 25;
             this.IconLabel.Text = "Icon";
+            this.toolTip1.SetToolTip(this.IconLabel, "Character icon. Shown on the character select screen and most other menus.");
             // 
             // AwaIconLabel
             // 
@@ -204,6 +209,7 @@
             this.AwaIconLabel.Size = new System.Drawing.Size(68, 15);
             this.AwaIconLabel.TabIndex = 27;
             this.AwaIconLabel.Text = "Awake Icon";
+            this.toolTip1.SetToolTip(this.AwaIconLabel, "Icon shown on the battle gauge while the character is awakened. Empty in about half the stock entries.");
             this.AwaIconLabel.UseMnemonic = false;
             // 
             // AwaIconName
@@ -222,6 +228,7 @@
             this.CharNameLabel.Size = new System.Drawing.Size(39, 15);
             this.CharNameLabel.TabIndex = 29;
             this.CharNameLabel.Text = "Name";
+            this.toolTip1.SetToolTip(this.CharNameLabel, "Name image shown next to the icon in tournament, league, results and online screens.");
             this.CharNameLabel.TextAlign = System.Drawing.ContentAlignment.TopCenter;
             // 
             // CharName
@@ -240,6 +247,7 @@
             this.ExNinjutsuLabel.Size = new System.Drawing.Size(99, 15);
             this.ExNinjutsuLabel.TabIndex = 31;
             this.ExNinjutsuLabel.Text = "Sub ninjutsu icon";
+            this.toolTip1.SetToolTip(this.ExNinjutsuLabel, "Icon used by the in-battle item palette. Empty in many stock entries.");
             // 
             // ExNinjutsuName
             // 
@@ -341,7 +349,7 @@
             this.button5.UseVisualStyleBackColor = true;
             this.button5.Click += new System.EventHandler(this.button5_Click);
             // 
-            // Tool_IconEditor
+            // Tool_PlayerIconEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -373,7 +381,7 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
-            this.Name = "Tool_IconEditor";
+            this.Name = "Tool_PlayerIconEditor";
             this.Text = "Player_icon Editor";
             this.Load += new System.EventHandler(this.Tool_IconEditor_Load);
             this.menuStrip1.ResumeLayout(false);
@@ -388,6 +396,8 @@
         }
 
         #endregion
+
+        private System.Windows.Forms.ToolTip toolTip1;
 
         private System.Windows.Forms.MenuStrip menuStrip1;
         private System.Windows.Forms.ToolStripMenuItem fileToolStripMenuItem;

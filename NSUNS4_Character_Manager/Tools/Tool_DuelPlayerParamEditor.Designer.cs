@@ -916,7 +916,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown15CLabel.Name = "extraUnknown15CLabel";
             this.extraUnknown15CLabel.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown15CLabel.TabIndex = 0;
-            this.extraUnknown15CLabel.Text = "Unknown 15C";
+            this.extraUnknown15CLabel.Text = "Unused 15C";
             this.fieldTips.SetToolTip(this.extraUnknown15CLabel, resources.GetString("extraUnknown15CLabel.ToolTip"));
             // 
             // extraUnknown15C
@@ -972,8 +972,10 @@ namespace NSUNS4_Character_Manager
             this.setDefaultAwaSkillIndex.Name = "setDefaultAwaSkillIndex";
             this.setDefaultAwaSkillIndex.Size = new System.Drawing.Size(256, 21);
             this.setDefaultAwaSkillIndex.TabIndex = 5;
-            this.fieldTips.SetToolTip(this.setDefaultAwaSkillIndex, "Default awakening skill number; separate from flag bit 24. The helper has charact" +
-        "er/state-dependent paths.");
+            this.fieldTips.SetToolTip(this.setDefaultAwaSkillIndex, "Jutsu slot used while truly awakened (GetUseSkillNo -> GetPlayerParamAwakeSkillNo, index 1). " +
+        "0-5 force that skill slot; -1 or any other value keeps the jutsu the player selected. " +
+        "Ignored during instant awakening (AwakeType 1). 1SSK/B1SS in costume slots 1-3 always keep the selected jutsu. " +
+        "Separate from flag bit 24.");
             // 
             // extraJobTypeLabel
             // 
@@ -1000,7 +1002,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown16CLabel.Name = "extraUnknown16CLabel";
             this.extraUnknown16CLabel.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown16CLabel.TabIndex = 8;
-            this.extraUnknown16CLabel.Text = "Unknown 16C";
+            this.extraUnknown16CLabel.Text = "Unused 16C";
             this.fieldTips.SetToolTip(this.extraUnknown16CLabel, resources.GetString("extraUnknown16CLabel.ToolTip"));
             // 
             // extraUnknown16C
@@ -1027,7 +1029,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown170Label.Name = "extraUnknown170Label";
             this.extraUnknown170Label.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown170Label.TabIndex = 10;
-            this.extraUnknown170Label.Text = "Unknown 170";
+            this.extraUnknown170Label.Text = "Unused 170";
             this.fieldTips.SetToolTip(this.extraUnknown170Label, resources.GetString("extraUnknown170Label.ToolTip"));
             // 
             // extraUnknown170
@@ -1054,7 +1056,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown174Label.Name = "extraUnknown174Label";
             this.extraUnknown174Label.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown174Label.TabIndex = 12;
-            this.extraUnknown174Label.Text = "Unknown 174";
+            this.extraUnknown174Label.Text = "Unused 174";
             this.fieldTips.SetToolTip(this.extraUnknown174Label, resources.GetString("extraUnknown174Label.ToolTip"));
             // 
             // extraUnknown174
@@ -1081,7 +1083,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown178Label.Name = "extraUnknown178Label";
             this.extraUnknown178Label.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown178Label.TabIndex = 14;
-            this.extraUnknown178Label.Text = "Unknown 178";
+            this.extraUnknown178Label.Text = "Unused 178";
             this.fieldTips.SetToolTip(this.extraUnknown178Label, resources.GetString("extraUnknown178Label.ToolTip"));
             // 
             // extraUnknown178
@@ -1129,7 +1131,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown180Label.Name = "extraUnknown180Label";
             this.extraUnknown180Label.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown180Label.TabIndex = 18;
-            this.extraUnknown180Label.Text = "Unknown 180";
+            this.extraUnknown180Label.Text = "Unused 180";
             this.fieldTips.SetToolTip(this.extraUnknown180Label, resources.GetString("extraUnknown180Label.ToolTip"));
             // 
             // extraUnknown180
@@ -1156,7 +1158,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown184Label.Name = "extraUnknown184Label";
             this.extraUnknown184Label.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown184Label.TabIndex = 20;
-            this.extraUnknown184Label.Text = "Unknown 184";
+            this.extraUnknown184Label.Text = "Unused 184";
             this.fieldTips.SetToolTip(this.extraUnknown184Label, resources.GetString("extraUnknown184Label.ToolTip"));
             // 
             // extraUnknown184
@@ -1183,7 +1185,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown188Label.Name = "extraUnknown188Label";
             this.extraUnknown188Label.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown188Label.TabIndex = 22;
-            this.extraUnknown188Label.Text = "Unknown 188";
+            this.extraUnknown188Label.Text = "Unused 188";
             this.fieldTips.SetToolTip(this.extraUnknown188Label, resources.GetString("extraUnknown188Label.ToolTip"));
             // 
             // extraUnknown188
@@ -1210,7 +1212,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown18CLabel.Name = "extraUnknown18CLabel";
             this.extraUnknown18CLabel.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown18CLabel.TabIndex = 24;
-            this.extraUnknown18CLabel.Text = "Unknown 18C";
+            this.extraUnknown18CLabel.Text = "Unused 18C";
             this.fieldTips.SetToolTip(this.extraUnknown18CLabel, resources.GetString("extraUnknown18CLabel.ToolTip"));
             // 
             // extraUnknown18C
@@ -1237,7 +1239,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown190Label.Name = "extraUnknown190Label";
             this.extraUnknown190Label.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown190Label.TabIndex = 26;
-            this.extraUnknown190Label.Text = "Unknown 190";
+            this.extraUnknown190Label.Text = "Unused 190";
             this.fieldTips.SetToolTip(this.extraUnknown190Label, resources.GetString("extraUnknown190Label.ToolTip"));
             // 
             // extraUnknown190
@@ -1264,7 +1266,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown194Label.Name = "extraUnknown194Label";
             this.extraUnknown194Label.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown194Label.TabIndex = 28;
-            this.extraUnknown194Label.Text = "Unknown 194";
+            this.extraUnknown194Label.Text = "Unused 194";
             this.fieldTips.SetToolTip(this.extraUnknown194Label, resources.GetString("extraUnknown194Label.ToolTip"));
             // 
             // extraUnknown194
@@ -1291,7 +1293,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown198Label.Name = "extraUnknown198Label";
             this.extraUnknown198Label.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown198Label.TabIndex = 30;
-            this.extraUnknown198Label.Text = "Unknown 198";
+            this.extraUnknown198Label.Text = "Unused 198";
             this.fieldTips.SetToolTip(this.extraUnknown198Label, resources.GetString("extraUnknown198Label.ToolTip"));
             // 
             // extraUnknown198
@@ -1318,7 +1320,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown19CLabel.Name = "extraUnknown19CLabel";
             this.extraUnknown19CLabel.Size = new System.Drawing.Size(216, 20);
             this.extraUnknown19CLabel.TabIndex = 32;
-            this.extraUnknown19CLabel.Text = "Unknown 19C";
+            this.extraUnknown19CLabel.Text = "Unused 19C";
             this.fieldTips.SetToolTip(this.extraUnknown19CLabel, resources.GetString("extraUnknown19CLabel.ToolTip"));
             // 
             // extraUnknown19C
@@ -1413,7 +1415,7 @@ namespace NSUNS4_Character_Manager
             this.setCameraUnknown1Label.Name = "setCameraUnknown1Label";
             this.setCameraUnknown1Label.Size = new System.Drawing.Size(230, 20);
             this.setCameraUnknown1Label.TabIndex = 2;
-            this.setCameraUnknown1Label.Text = "Unknown 1B6";
+            this.setCameraUnknown1Label.Text = "Unused 1B6";
             // 
             // setCameraUnknown1
             // 
@@ -2289,7 +2291,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown298Label.Name = "extraUnknown298Label";
             this.extraUnknown298Label.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown298Label.TabIndex = 14;
-            this.extraUnknown298Label.Text = "Unknown 298";
+            this.extraUnknown298Label.Text = "Unused 298";
             this.fieldTips.SetToolTip(this.extraUnknown298Label, resources.GetString("extraUnknown298Label.ToolTip"));
             // 
             // extraUnknown298
@@ -2322,7 +2324,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown29CLabel.Name = "extraUnknown29CLabel";
             this.extraUnknown29CLabel.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown29CLabel.TabIndex = 16;
-            this.extraUnknown29CLabel.Text = "Unknown 29C";
+            this.extraUnknown29CLabel.Text = "Unused 29C";
             this.fieldTips.SetToolTip(this.extraUnknown29CLabel, resources.GetString("extraUnknown29CLabel.ToolTip"));
             // 
             // extraUnknown29C
@@ -2355,7 +2357,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown2A0Label.Name = "extraUnknown2A0Label";
             this.extraUnknown2A0Label.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown2A0Label.TabIndex = 18;
-            this.extraUnknown2A0Label.Text = "Unknown 2A0";
+            this.extraUnknown2A0Label.Text = "Unused 2A0";
             this.fieldTips.SetToolTip(this.extraUnknown2A0Label, resources.GetString("extraUnknown2A0Label.ToolTip"));
             // 
             // extraUnknown2A0
@@ -2388,7 +2390,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown2A4Label.Name = "extraUnknown2A4Label";
             this.extraUnknown2A4Label.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown2A4Label.TabIndex = 20;
-            this.extraUnknown2A4Label.Text = "Unknown 2A4";
+            this.extraUnknown2A4Label.Text = "Unused 2A4";
             this.fieldTips.SetToolTip(this.extraUnknown2A4Label, resources.GetString("extraUnknown2A4Label.ToolTip"));
             // 
             // extraUnknown2A4
@@ -2421,7 +2423,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown2A8Label.Name = "extraUnknown2A8Label";
             this.extraUnknown2A8Label.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown2A8Label.TabIndex = 22;
-            this.extraUnknown2A8Label.Text = "Unknown 2A8";
+            this.extraUnknown2A8Label.Text = "Unused 2A8";
             this.fieldTips.SetToolTip(this.extraUnknown2A8Label, resources.GetString("extraUnknown2A8Label.ToolTip"));
             // 
             // extraUnknown2A8
@@ -2454,7 +2456,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown2ACLabel.Name = "extraUnknown2ACLabel";
             this.extraUnknown2ACLabel.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown2ACLabel.TabIndex = 24;
-            this.extraUnknown2ACLabel.Text = "Unknown 2AC";
+            this.extraUnknown2ACLabel.Text = "Unused 2AC";
             this.fieldTips.SetToolTip(this.extraUnknown2ACLabel, resources.GetString("extraUnknown2ACLabel.ToolTip"));
             // 
             // extraUnknown2AC
@@ -2487,7 +2489,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown2B0Label.Name = "extraUnknown2B0Label";
             this.extraUnknown2B0Label.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown2B0Label.TabIndex = 26;
-            this.extraUnknown2B0Label.Text = "Unknown 2B0";
+            this.extraUnknown2B0Label.Text = "Unused 2B0";
             this.fieldTips.SetToolTip(this.extraUnknown2B0Label, resources.GetString("extraUnknown2B0Label.ToolTip"));
             // 
             // extraUnknown2B0
@@ -2520,7 +2522,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown2B4Label.Name = "extraUnknown2B4Label";
             this.extraUnknown2B4Label.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown2B4Label.TabIndex = 28;
-            this.extraUnknown2B4Label.Text = "Unknown 2B4";
+            this.extraUnknown2B4Label.Text = "Unused 2B4";
             this.fieldTips.SetToolTip(this.extraUnknown2B4Label, resources.GetString("extraUnknown2B4Label.ToolTip"));
             // 
             // extraUnknown2B4
@@ -2553,7 +2555,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown2B8Label.Name = "extraUnknown2B8Label";
             this.extraUnknown2B8Label.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown2B8Label.TabIndex = 30;
-            this.extraUnknown2B8Label.Text = "Unknown 2B8";
+            this.extraUnknown2B8Label.Text = "Unused 2B8";
             this.fieldTips.SetToolTip(this.extraUnknown2B8Label, resources.GetString("extraUnknown2B8Label.ToolTip"));
             // 
             // extraUnknown2B8
@@ -2586,7 +2588,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown2BCLabel.Name = "extraUnknown2BCLabel";
             this.extraUnknown2BCLabel.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown2BCLabel.TabIndex = 32;
-            this.extraUnknown2BCLabel.Text = "Unknown 2BC (type unverified)";
+            this.extraUnknown2BCLabel.Text = "Unused 2BC";
             this.fieldTips.SetToolTip(this.extraUnknown2BCLabel, resources.GetString("extraUnknown2BCLabel.ToolTip"));
             // 
             // extraUnknown2BC
@@ -2687,7 +2689,7 @@ namespace NSUNS4_Character_Manager
             this.extraUnknown2CCLabel.Name = "extraUnknown2CCLabel";
             this.extraUnknown2CCLabel.Size = new System.Drawing.Size(230, 20);
             this.extraUnknown2CCLabel.TabIndex = 40;
-            this.extraUnknown2CCLabel.Text = "Unknown 2CC";
+            this.extraUnknown2CCLabel.Text = "Unused 2CC";
             this.fieldTips.SetToolTip(this.extraUnknown2CCLabel, resources.GetString("extraUnknown2CCLabel.ToolTip"));
             // 
             // extraUnknown2CC

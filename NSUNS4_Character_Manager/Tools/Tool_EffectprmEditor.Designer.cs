@@ -1,6 +1,6 @@
 ﻿
 namespace NSUNS4_Character_Manager.Tools {
-    partial class Tool_effectprmEditor {
+    partial class Tool_EffectprmEditor {
         /// <summary>
         /// Required designer variable.
         /// </summary>
@@ -39,14 +39,15 @@ namespace NSUNS4_Character_Manager.Tools {
             this.numericUpDown1 = new System.Windows.Forms.NumericUpDown();
             this.label1 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
-            this.numericUpDown2 = new System.Windows.Forms.NumericUpDown();
+            this.components = new System.ComponentModel.Container();
+            this.typeComboBox = new System.Windows.Forms.ComboBox();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.textBox2 = new System.Windows.Forms.TextBox();
             this.label3 = new System.Windows.Forms.Label();
             this.label4 = new System.Windows.Forms.Label();
             this.textBox3 = new System.Windows.Forms.TextBox();
             this.menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown2)).BeginInit();
             this.SuspendLayout();
             // 
             // menuStrip1
@@ -183,18 +184,31 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label2.Size = new System.Drawing.Size(62, 13);
             this.label2.TabIndex = 10;
             this.label2.Text = "Effect Type";
+            this.toolTip1.SetToolTip(this.label2, "Which kind of effect the game creates.\n0 - None: no effect is created\n1 - Standard: follows its attach point and applies the effect scale (hit sparks)\n2 - Standard, no scaling: like 1 without the scale step (smoke, shadows)\n3 - Placed once: takes the attach point\'s position when created, then stays there (ground effects)\n4 - Standard (same as 1): behaves like 1 (awakening auras)\n5 - Guard gauge: starts invisible, its opacity follows the defender\'s guard gauge (sand guard)\n6 - Follow position, double size: follows the attach point\'s position only, at double size (stun)");
             // 
-            // numericUpDown2
+            // typeComboBox
             // 
-            this.numericUpDown2.Location = new System.Drawing.Point(413, 51);
-            this.numericUpDown2.Maximum = new decimal(new int[] {
-            65535,
-            0,
-            0,
-            0});
-            this.numericUpDown2.Name = "numericUpDown2";
-            this.numericUpDown2.Size = new System.Drawing.Size(251, 20);
-            this.numericUpDown2.TabIndex = 9;
+            this.typeComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.typeComboBox.FormattingEnabled = true;
+            this.typeComboBox.Items.AddRange(new object[] {
+            "0 - None",
+            "1 - Standard",
+            "2 - Standard, no scaling",
+            "3 - Placed once (stays in place)",
+            "4 - Standard (same as 1)",
+            "5 - Guard gauge",
+            "6 - Follow position, double size"});
+            this.typeComboBox.Location = new System.Drawing.Point(413, 51);
+            this.typeComboBox.Name = "typeComboBox";
+            this.typeComboBox.Size = new System.Drawing.Size(251, 21);
+            this.typeComboBox.TabIndex = 9;
+            this.toolTip1.SetToolTip(this.typeComboBox, "Which kind of effect the game creates.\n0 - None: no effect is created\n1 - Standard: follows its attach point and applies the effect scale (hit sparks)\n2 - Standard, no scaling: like 1 without the scale step (smoke, shadows)\n3 - Placed once: takes the attach point\'s position when created, then stays there (ground effects)\n4 - Standard (same as 1): behaves like 1 (awakening auras)\n5 - Guard gauge: starts invisible, its opacity follows the defender\'s guard gauge (sand guard)\n6 - Follow position, double size: follows the attach point\'s position only, at double size (stun)");
+            // 
+            // toolTip1
+            // 
+            this.toolTip1.AutoPopDelay = 30000;
+            this.toolTip1.InitialDelay = 300;
+            this.toolTip1.ReshowDelay = 100;
             // 
             // textBox2
             // 
@@ -230,7 +244,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.textBox3.Size = new System.Drawing.Size(251, 20);
             this.textBox3.TabIndex = 13;
             // 
-            // Tool_effectprmEditor
+            // Tool_EffectprmEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -240,7 +254,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.Controls.Add(this.label3);
             this.Controls.Add(this.textBox2);
             this.Controls.Add(this.label2);
-            this.Controls.Add(this.numericUpDown2);
+            this.Controls.Add(this.typeComboBox);
             this.Controls.Add(this.label1);
             this.Controls.Add(this.numericUpDown1);
             this.Controls.Add(this.button4);
@@ -254,13 +268,12 @@ namespace NSUNS4_Character_Manager.Tools {
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.Name = "Tool_effectprmEditor";
+            this.Name = "Tool_EffectprmEditor";
             this.Text = "Effectprm Editor";
             this.Load += new System.EventHandler(this.Tool_effectprmEditor_Load);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown2)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -283,7 +296,8 @@ namespace NSUNS4_Character_Manager.Tools {
         private System.Windows.Forms.NumericUpDown numericUpDown1;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
-        private System.Windows.Forms.NumericUpDown numericUpDown2;
+        private System.Windows.Forms.ComboBox typeComboBox;
+        private System.Windows.Forms.ToolTip toolTip1;
         private System.Windows.Forms.TextBox textBox2;
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.Label label4;

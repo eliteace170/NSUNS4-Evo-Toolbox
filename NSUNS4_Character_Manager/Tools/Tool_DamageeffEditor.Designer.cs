@@ -1,6 +1,6 @@
 ﻿
 namespace NSUNS4_Character_Manager.Tools {
-    partial class Tool_damageeffEditor {
+    partial class Tool_DamageeffEditor {
         /// <summary>
         /// Required designer variable.
         /// </summary>
@@ -24,6 +24,8 @@ namespace NSUNS4_Character_Manager.Tools {
         /// the contents of this method with the code editor.
         /// </summary>
         private void InitializeComponent() {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -53,6 +55,8 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label8 = new System.Windows.Forms.Label();
             this.numericUpDown7 = new System.Windows.Forms.NumericUpDown();
             this.checkBox1 = new System.Windows.Forms.CheckBox();
+            this.label9 = new System.Windows.Forms.Label();
+            this.numericUpDown8 = new System.Windows.Forms.NumericUpDown();
             this.menuStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown2)).BeginInit();
@@ -61,6 +65,7 @@ namespace NSUNS4_Character_Manager.Tools {
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown5)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown6)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown7)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown8)).BeginInit();
             this.SuspendLayout();
             // 
             // menuStrip1
@@ -87,28 +92,28 @@ namespace NSUNS4_Character_Manager.Tools {
             // openToolStripMenuItem
             // 
             this.openToolStripMenuItem.Name = "openToolStripMenuItem";
-            this.openToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.openToolStripMenuItem.Size = new System.Drawing.Size(112, 22);
             this.openToolStripMenuItem.Text = "Open";
             this.openToolStripMenuItem.Click += new System.EventHandler(this.openToolStripMenuItem_Click);
             // 
             // saveToolStripMenuItem
             // 
             this.saveToolStripMenuItem.Name = "saveToolStripMenuItem";
-            this.saveToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.saveToolStripMenuItem.Size = new System.Drawing.Size(112, 22);
             this.saveToolStripMenuItem.Text = "Save";
             this.saveToolStripMenuItem.Click += new System.EventHandler(this.saveToolStripMenuItem_Click);
             // 
             // saveAsToolStripMenuItem
             // 
             this.saveAsToolStripMenuItem.Name = "saveAsToolStripMenuItem";
-            this.saveAsToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.saveAsToolStripMenuItem.Size = new System.Drawing.Size(112, 22);
             this.saveAsToolStripMenuItem.Text = "Save as";
             this.saveAsToolStripMenuItem.Click += new System.EventHandler(this.saveAsToolStripMenuItem_Click);
             // 
             // closeToolStripMenuItem
             // 
             this.closeToolStripMenuItem.Name = "closeToolStripMenuItem";
-            this.closeToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.closeToolStripMenuItem.Size = new System.Drawing.Size(112, 22);
             this.closeToolStripMenuItem.Text = "Close";
             this.closeToolStripMenuItem.Click += new System.EventHandler(this.closeToolStripMenuItem_Click);
             // 
@@ -194,6 +199,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label1.Size = new System.Drawing.Size(34, 13);
             this.label1.TabIndex = 8;
             this.label1.Text = "Hit ID";
+            this.toolTip1.SetToolTip(this.label1, "+0x00 Hit ID: the ID moves use to pick this entry.");
             // 
             // label2
             // 
@@ -203,6 +209,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label2.Size = new System.Drawing.Size(61, 13);
             this.label2.TabIndex = 10;
             this.label2.Text = "Extra Hit ID";
+            this.toolTip1.SetToolTip(this.label2, "+0x04 Extra Hit ID: another damageeff Hit ID. When that entry's EffectPrm ID is above 5, its effect also plays on the target's body.");
             // 
             // numericUpDown2
             // 
@@ -278,9 +285,9 @@ namespace NSUNS4_Character_Manager.Tools {
             "S_newChallenger",
             "S_battleConditions",
             "S_omoideChange"});
-            this.comboBox1.Location = new System.Drawing.Point(328, 84);
+            this.comboBox1.Location = new System.Drawing.Point(329, 83);
             this.comboBox1.Name = "comboBox1";
-            this.comboBox1.Size = new System.Drawing.Size(121, 21);
+            this.comboBox1.Size = new System.Drawing.Size(119, 21);
             this.comboBox1.TabIndex = 11;
             // 
             // label3
@@ -288,9 +295,10 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label3.AutoSize = true;
             this.label3.Location = new System.Drawing.Point(257, 87);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(65, 13);
+            this.label3.Size = new System.Drawing.Size(72, 13);
             this.label3.TabIndex = 12;
-            this.label3.Text = "Extra Sound";
+            this.label3.Text = "Attack Sound";
+            this.toolTip1.SetToolTip(this.label3, "+0x08 Sound played when the attack's hit frames start (attack, combo and similar actions), from the player sound table. -1 = no sound. Skipped when the attack's damage effect is 7 or 35.");
             // 
             // label4
             // 
@@ -300,6 +308,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label4.Size = new System.Drawing.Size(67, 13);
             this.label4.TabIndex = 14;
             this.label4.Text = "EffectPrm ID";
+            this.toolTip1.SetToolTip(this.label4, "+0x0C EffectPrm ID: hit mark effect. 0-4 = the attacker's own motion hit effects, 5 = none, 6 = random pick of three, above 6 = this effectprm entry.");
             // 
             // numericUpDown3
             // 
@@ -327,6 +336,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label5.Size = new System.Drawing.Size(52, 13);
             this.label5.TabIndex = 16;
             this.label5.Text = "Sound ID";
+            this.toolTip1.SetToolTip(this.label5, "+0x10 Hit sound played when the hit lands, from the player sound table. -1 = none.");
             // 
             // numericUpDown4
             // 
@@ -351,9 +361,10 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label6.AutoSize = true;
             this.label6.Location = new System.Drawing.Point(245, 165);
             this.label6.Name = "label6";
-            this.label6.Size = new System.Drawing.Size(77, 13);
+            this.label6.Size = new System.Drawing.Size(82, 13);
             this.label6.TabIndex = 18;
-            this.label6.Text = "unk1 (optional)";
+            this.label6.Text = "Unused (+0x14)";
+            this.toolTip1.SetToolTip(this.label6, "+0x14. Nothing in Storm 4  reads it; the game only copies it when loading. Saved as entered.");
             // 
             // numericUpDown5
             // 
@@ -378,9 +389,10 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label7.AutoSize = true;
             this.label7.Location = new System.Drawing.Point(245, 191);
             this.label7.Name = "label7";
-            this.label7.Size = new System.Drawing.Size(77, 13);
+            this.label7.Size = new System.Drawing.Size(82, 13);
             this.label7.TabIndex = 20;
-            this.label7.Text = "unk2 (optional)";
+            this.label7.Text = "Unused (+0x18)";
+            this.toolTip1.SetToolTip(this.label7, "+0x18. Nothing in Storm 4  reads it; the game only copies it when loading. Saved as entered.");
             // 
             // numericUpDown6
             // 
@@ -405,9 +417,10 @@ namespace NSUNS4_Character_Manager.Tools {
             this.label8.AutoSize = true;
             this.label8.Location = new System.Drawing.Point(232, 217);
             this.label8.Name = "label8";
-            this.label8.Size = new System.Drawing.Size(94, 26);
+            this.label8.Size = new System.Drawing.Size(83, 13);
             this.label8.TabIndex = 22;
-            this.label8.Text = "Extra EffectPrm ID\r\n(don\'t work)";
+            this.label8.Text = "Unused (+0x1C)";
+            this.toolTip1.SetToolTip(this.label8, "+0x1C (EffectIdAdditional in the game's type). Nothing in Storm 4  reads it; the game only copies it when loading. Saved as entered.");
             this.label8.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // numericUpDown7
@@ -441,11 +454,42 @@ namespace NSUNS4_Character_Manager.Tools {
             this.checkBox1.UseVisualStyleBackColor = true;
             this.checkBox1.CheckedChanged += new System.EventHandler(this.checkBox1_CheckedChanged);
             // 
-            // Tool_damageeffEditor
+            // label9
+            // 
+            this.label9.AutoSize = true;
+            this.label9.Location = new System.Drawing.Point(232, 243);
+            this.label9.Name = "label9";
+            this.label9.Size = new System.Drawing.Size(79, 13);
+            this.label9.TabIndex = 24;
+            this.label9.Text = "Extra Sound ID";
+            this.toolTip1.SetToolTip(this.label9, "+0x20 Extra hit sound, from the player sound table (PlSeTblIdAdditional). -1 = none.");
+            this.label9.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // numericUpDown8
+            // 
+            this.numericUpDown8.Hexadecimal = true;
+            this.numericUpDown8.Location = new System.Drawing.Point(329, 245);
+            this.numericUpDown8.Maximum = new decimal(new int[] {
+            2147483647,
+            0,
+            0,
+            0});
+            this.numericUpDown8.Minimum = new decimal(new int[] {
+            -2147483648,
+            0,
+            0,
+            -2147483648});
+            this.numericUpDown8.Name = "numericUpDown8";
+            this.numericUpDown8.Size = new System.Drawing.Size(120, 20);
+            this.numericUpDown8.TabIndex = 25;
+            // 
+            // Tool_DamageeffEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(461, 309);
+            this.Controls.Add(this.numericUpDown8);
+            this.Controls.Add(this.label9);
             this.Controls.Add(this.checkBox1);
             this.Controls.Add(this.label8);
             this.Controls.Add(this.numericUpDown7);
@@ -474,7 +518,7 @@ namespace NSUNS4_Character_Manager.Tools {
             this.MainMenuStrip = this.menuStrip1;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.Name = "Tool_damageeffEditor";
+            this.Name = "Tool_DamageeffEditor";
             this.Text = "damageeff Editor";
             this.Load += new System.EventHandler(this.Tool_damageeffEditor_Load);
             this.menuStrip1.ResumeLayout(false);
@@ -486,6 +530,7 @@ namespace NSUNS4_Character_Manager.Tools {
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown5)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown6)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown7)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown8)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -522,5 +567,8 @@ namespace NSUNS4_Character_Manager.Tools {
         private System.Windows.Forms.Label label8;
         private System.Windows.Forms.NumericUpDown numericUpDown7;
         private System.Windows.Forms.CheckBox checkBox1;
+        private System.Windows.Forms.Label label9;
+        private System.Windows.Forms.ToolTip toolTip1;
+        private System.Windows.Forms.NumericUpDown numericUpDown8;
     }
 }

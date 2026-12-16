@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace NSUNS4_Character_Manager.Tools {
-    public partial class Tool_battleParamEditor : Form {
-        public Tool_battleParamEditor() {
+    public partial class Tool_BattleParamEditor : Form {
+        public Tool_BattleParamEditor() {
             InitializeComponent();
         }
         public byte[] fileBytes = new byte[0];

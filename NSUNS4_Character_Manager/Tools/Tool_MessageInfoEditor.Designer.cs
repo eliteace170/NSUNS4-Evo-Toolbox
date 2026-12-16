@@ -28,6 +28,12 @@
         /// </summary>
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+            this.textSourceLabel = new System.Windows.Forms.Label();
+            this.textSourceTextBox = new System.Windows.Forms.TextBox();
+            this.textSlotLabel = new System.Windows.Forms.Label();
+            this.textSlotComboBox = new System.Windows.Forms.ComboBox();
             this.listBox1 = new System.Windows.Forms.ListBox();
             this.label1 = new System.Windows.Forms.Label();
             this.ARAE_Main_textbox = new System.Windows.Forms.TextBox();
@@ -506,7 +512,7 @@
             this.label15.Name = "label15";
             this.label15.Size = new System.Drawing.Size(50, 13);
             this.label15.TabIndex = 42;
-            this.label15.Text = "Main text";
+            this.label15.Text = "Message text";
             // 
             // label16
             // 
@@ -515,11 +521,32 @@
             this.label16.Name = "label16";
             this.label16.Size = new System.Drawing.Size(51, 13);
             this.label16.TabIndex = 43;
-            this.label16.Text = "Extra text";
+            this.label16.Text = "Speaker name";
             // 
             // comboBox1
             // 
+            this.comboBox1.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
             this.comboBox1.FormattingEnabled = true;
+            this.comboBox1.Items.AddRange(new object[] {
+            "No voice",
+            "0 = v_etc.acb",
+            "1 = v_win.acb",
+            "2 = v_spl.acb",
+            "3 = v_main00.acb",
+            "4 = v_main01.acb",
+            "5 = v_main02.acb",
+            "6 = v_main03.acb",
+            "7 = v_main04.acb",
+            "8 = v_main05.acb",
+            "9 = v_oneWord.acb",
+            "10 = v_ogiFinish.acb",
+            "11 = v_matching.acb",
+            "12 = v_main06.acb",
+            "13 = no sound bank",
+            "14 = no sound bank",
+            "15 = no sound bank",
+            "16 = no sound bank",
+            "17 = no sound bank"});
             this.comboBox1.Location = new System.Drawing.Point(474, 446);
             this.comboBox1.Name = "comboBox1";
             this.comboBox1.Size = new System.Drawing.Size(199, 21);
@@ -624,7 +651,7 @@
             // 
             // button2
             // 
-            this.button2.Location = new System.Drawing.Point(827, 473);
+            this.button2.Location = new System.Drawing.Point(827, 505);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(382, 23);
             this.button2.TabIndex = 54;
@@ -776,7 +803,7 @@
             this.copyMainToExtraButton.Name = "copyMainToExtraButton";
             this.copyMainToExtraButton.Size = new System.Drawing.Size(344, 23);
             this.copyMainToExtraButton.TabIndex = 69;
-            this.copyMainToExtraButton.Text = "Copy Main Text to Extra Text (all languages)";
+            this.copyMainToExtraButton.Text = "Copy Message Text to Speaker Name (all languages)";
             this.copyMainToExtraButton.UseVisualStyleBackColor = true;
             this.copyMainToExtraButton.Click += new System.EventHandler(this.copyMainToExtraButton_Click);
             //
@@ -786,7 +813,7 @@
             this.copyExtraToMainButton.Name = "copyExtraToMainButton";
             this.copyExtraToMainButton.Size = new System.Drawing.Size(382, 23);
             this.copyExtraToMainButton.TabIndex = 70;
-            this.copyExtraToMainButton.Text = "Copy Extra Text  to Main Text (all languages)";
+            this.copyExtraToMainButton.Text = "Copy Speaker Name to Message Text (all languages)";
             this.copyExtraToMainButton.UseVisualStyleBackColor = true;
             this.copyExtraToMainButton.Click += new System.EventHandler(this.copyExtraToMainButton_Click);
             //
@@ -794,7 +821,50 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1221, 506);
+            // 
+            // textSourceLabel
+            // 
+            this.textSourceLabel.AutoSize = true;
+            this.textSourceLabel.Location = new System.Drawing.Point(824, 449);
+            this.textSourceLabel.Name = "textSourceLabel";
+            this.textSourceLabel.Size = new System.Drawing.Size(143, 13);
+            this.textSourceLabel.Text = "Copy text from (Message ID)";
+            // 
+            // textSourceTextBox
+            // 
+            this.textSourceTextBox.Location = new System.Drawing.Point(981, 446);
+            this.textSourceTextBox.Name = "textSourceTextBox";
+            this.textSourceTextBox.Size = new System.Drawing.Size(228, 20);
+            // 
+            // textSlotLabel
+            // 
+            this.textSlotLabel.AutoSize = true;
+            this.textSlotLabel.Location = new System.Drawing.Point(824, 479);
+            this.textSlotLabel.Name = "textSlotLabel";
+            this.textSlotLabel.Size = new System.Drawing.Size(67, 13);
+            this.textSlotLabel.Text = "Text to copy";
+            // 
+            // textSlotComboBox
+            // 
+            this.textSlotComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.textSlotComboBox.Items.AddRange(new object[] {
+            "Off",
+            "Speaker name",
+            "Message text"});
+            this.textSlotComboBox.Location = new System.Drawing.Point(981, 476);
+            this.textSlotComboBox.Name = "textSlotComboBox";
+            this.textSlotComboBox.Size = new System.Drawing.Size(228, 21);
+            this.toolTip1.SetToolTip(this.label15, "Text shown for this message.");
+            this.toolTip1.SetToolTip(this.label16, "Name of the character speaking this message.");
+            this.toolTip1.SetToolTip(this.textSourceLabel, "Message to copy text from. Any speaker name or message text of this message that contains <text ... /> is replaced with the chosen text of that message. This message's own message text must not be empty.\n\nExample: message A has Speaker name \"<text name />\". Set Copy text from = B and Text to copy = Speaker name. In game, A shows B's speaker name instead.\n\nType a message ID, or a hash like 1A-2B-3C-4D. Empty = none.");
+            this.toolTip1.SetToolTip(this.textSlotLabel, "Which text of the other message replaces the placeholder. Off = nothing is copied.\n\nExample: message A has Speaker name \"<text name />\". Set Copy text from = B and Text to copy = Speaker name. In game, A shows B's speaker name instead.");
+            this.toolTip1.SetToolTip(this.label17, "Sound bank (ACB file) the voice line is in. Storm 4 only loads banks 0-12, so 13 and up play nothing.");
+            this.toolTip1.SetToolTip(this.label18, "Voice line inside the sound bank.");
+            this.Controls.Add(this.textSourceLabel);
+            this.Controls.Add(this.textSourceTextBox);
+            this.Controls.Add(this.textSlotLabel);
+            this.Controls.Add(this.textSlotComboBox);
+            this.ClientSize = new System.Drawing.Size(1221, 538);
             this.Controls.Add(this.copyExtraToMainButton);
             this.Controls.Add(this.copyMainToExtraButton);
             this.Controls.Add(this.hashSearchButton);
@@ -878,7 +948,17 @@
 
         }
 
-        #endregion
+        #endregion
+
+        private System.Windows.Forms.ToolTip toolTip1;
+
+        private System.Windows.Forms.Label textSourceLabel;
+
+        private System.Windows.Forms.TextBox textSourceTextBox;
+
+        private System.Windows.Forms.Label textSlotLabel;
+
+        private System.Windows.Forms.ComboBox textSlotComboBox;
 
         private System.Windows.Forms.ListBox listBox1;
         private System.Windows.Forms.Label label1;

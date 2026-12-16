@@ -18,6 +18,7 @@ namespace NSUNS4_Character_Manager
         private Button copyEntryButton;
         private Button pasteEntryButton;
         private ListBox entryListBox;
+        private ToolTip toolTip1;
         private ListBox victimListBox;
         private Button addEntryButton;
         private Button duplicateEntryButton;
@@ -68,6 +69,8 @@ namespace NSUNS4_Character_Manager
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
+            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -382,7 +385,8 @@ namespace NSUNS4_Character_Manager
             this.padding2Label.Name = "padding2Label";
             this.padding2Label.Size = new System.Drawing.Size(53, 13);
             this.padding2Label.TabIndex = 7;
-            this.padding2Label.Text = "Unknow2";
+            this.padding2Label.Text = "Unused 2";
+            this.toolTip1.SetToolTip(this.padding2Label, "The game never reads this value. Saved as entered.");
             // 
             // padding1Label
             // 
@@ -391,7 +395,8 @@ namespace NSUNS4_Character_Manager
             this.padding1Label.Name = "padding1Label";
             this.padding1Label.Size = new System.Drawing.Size(53, 13);
             this.padding1Label.TabIndex = 6;
-            this.padding1Label.Text = "Unknow1";
+            this.padding1Label.Text = "Unused 1";
+            this.toolTip1.SetToolTip(this.padding1Label, "The game reads this on/off value but never uses it. Saved as entered.");
             // 
             // ougiName2Label
             // 
@@ -400,7 +405,8 @@ namespace NSUNS4_Character_Manager
             this.ougiName2Label.Name = "ougiName2Label";
             this.ougiName2Label.Size = new System.Drawing.Size(77, 13);
             this.ougiName2Label.TabIndex = 5;
-            this.ougiName2Label.Text = "OUGI Name 2:";
+            this.ougiName2Label.Text = "Finish Name:";
+            this.toolTip1.SetToolTip(this.ougiName2Label, "Name inside the finish file. Empty = <charcode>spl<N> with _finXX added.");
             // 
             // ougiName1Label
             // 
@@ -409,7 +415,8 @@ namespace NSUNS4_Character_Manager
             this.ougiName1Label.Name = "ougiName1Label";
             this.ougiName1Label.Size = new System.Drawing.Size(77, 13);
             this.ougiName1Label.TabIndex = 4;
-            this.ougiName1Label.Text = "OUGI Name 1:";
+            this.ougiName1Label.Text = "Finish File:";
+            this.toolTip1.SetToolTip(this.ougiName1Label, "Finish cut-in file used when no victim below matches. Empty = <charcode>spl<N>_finXX.xfbin.");
             // 
             // costumeSlotLabel
             // 
@@ -419,6 +426,7 @@ namespace NSUNS4_Character_Manager
             this.costumeSlotLabel.Size = new System.Drawing.Size(69, 13);
             this.costumeSlotLabel.TabIndex = 3;
             this.costumeSlotLabel.Text = "Ultimate Slot:";
+            this.toolTip1.SetToolTip(this.costumeSlotLabel, "Which ultimate this entry is for (0 = first).");
             // 
             // playerSettingIdLabel
             // 
@@ -428,6 +436,7 @@ namespace NSUNS4_Character_Manager
             this.playerSettingIdLabel.Size = new System.Drawing.Size(89, 13);
             this.playerSettingIdLabel.TabIndex = 2;
             this.playerSettingIdLabel.Text = "Player Setting ID:";
+            this.toolTip1.SetToolTip(this.playerSettingIdLabel, "Character (playerSettingParam ID) using the ultimate.");
             // 
             // teamUltIdLabel
             // 
@@ -437,6 +446,7 @@ namespace NSUNS4_Character_Manager
             this.teamUltIdLabel.Size = new System.Drawing.Size(67, 13);
             this.teamUltIdLabel.TabIndex = 1;
             this.teamUltIdLabel.Text = "Team Ult ID:";
+            this.toolTip1.SetToolTip(this.teamUltIdLabel, "Team ultimate this entry is for. -1 = none. An entry with no Player Setting ID and no Team Ult ID is skipped.");
             // 
             // storyModeIdLabel
             // 
@@ -446,6 +456,7 @@ namespace NSUNS4_Character_Manager
             this.storyModeIdLabel.Size = new System.Drawing.Size(78, 13);
             this.storyModeIdLabel.TabIndex = 0;
             this.storyModeIdLabel.Text = "Story Mode ID:";
+            this.toolTip1.SetToolTip(this.storyModeIdLabel, "Story battle this entry is for. -1 = every battle.");
             // 
             // victimPanel
             // 
@@ -544,7 +555,8 @@ namespace NSUNS4_Character_Manager
             this.victimPaddingLabel.Name = "victimPaddingLabel";
             this.victimPaddingLabel.Size = new System.Drawing.Size(47, 13);
             this.victimPaddingLabel.TabIndex = 3;
-            this.victimPaddingLabel.Text = "Unknow";
+            this.victimPaddingLabel.Text = "Unused";
+            this.toolTip1.SetToolTip(this.victimPaddingLabel, "The game reads this on/off value but never uses it. Saved as entered.");
             // 
             // victimTextureNameLabel
             // 
@@ -553,7 +565,8 @@ namespace NSUNS4_Character_Manager
             this.victimTextureNameLabel.Name = "victimTextureNameLabel";
             this.victimTextureNameLabel.Size = new System.Drawing.Size(77, 13);
             this.victimTextureNameLabel.TabIndex = 2;
-            this.victimTextureNameLabel.Text = "Texture Name:";
+            this.victimTextureNameLabel.Text = "Name:";
+            this.toolTip1.SetToolTip(this.victimTextureNameLabel, "Name inside that file.");
             // 
             // victimFileNameLabel
             // 
@@ -563,6 +576,7 @@ namespace NSUNS4_Character_Manager
             this.victimFileNameLabel.Size = new System.Drawing.Size(57, 13);
             this.victimFileNameLabel.TabIndex = 1;
             this.victimFileNameLabel.Text = "File Name:";
+            this.toolTip1.SetToolTip(this.victimFileNameLabel, "Cut-in file loaded from data/spc/ against this opponent. Empty = <charcode>spl<N>_fin_<opponent charcode>.xfbin.");
             // 
             // victimPlayerSettingIdLabel
             // 
@@ -572,6 +586,7 @@ namespace NSUNS4_Character_Manager
             this.victimPlayerSettingIdLabel.Size = new System.Drawing.Size(89, 13);
             this.victimPlayerSettingIdLabel.TabIndex = 0;
             this.victimPlayerSettingIdLabel.Text = "Player Setting ID:";
+            this.toolTip1.SetToolTip(this.victimPlayerSettingIdLabel, "Opponent (playerSettingParam ID) this victim cut-in is for.");
             // 
             // duplicateVictimPanel
             // 

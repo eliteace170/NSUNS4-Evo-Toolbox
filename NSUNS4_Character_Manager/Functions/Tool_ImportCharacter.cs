@@ -104,7 +104,7 @@ namespace NSUNS4_Character_Manager.Functions {
                     PageList.Add(NewPage);
                     SlotList.Add(NewPos);
                     //if (!replace && File.Exists(f.SelectedPath+ "\\data_win32\\ui\\max\\select\\WIN64\\characterSelectParam.xfbin")) {
-                    //    Tool_RosterEditor CspFile = new Tool_RosterEditor();
+                    //    Tool_CharacterSelectParamEditor CspFile = new Tool_CharacterSelectParamEditor();
                     //    if (File.Exists(Main.cspPath))
                     //        CspFile.OpenFile(Main.cspPath);
                     //    else {
@@ -120,7 +120,7 @@ namespace NSUNS4_Character_Manager.Functions {
                     //        }
 
                     //    }
-                    //    while (Tool_RosterEditor.SearchSlotIndex(CspFile.PageList, CspFile.PositionList, CspFile.CostumeList, NewPage, NewPos, 1, CspFile.EntryCount) != -1);
+                    //    while (Tool_CharacterSelectParamEditor.SearchSlotIndex(CspFile.PageList, CspFile.PositionList, CspFile.CostumeList, NewPage, NewPos, 1, CspFile.EntryCount) != -1);
 
                     //    if (SlotList.Count > 0) {
                     //        int count = 0;
@@ -143,7 +143,7 @@ namespace NSUNS4_Character_Manager.Functions {
                     //            }
 
                     //        }
-                    //        while (Tool_RosterEditor.SearchSlotIndex(CspFile.PageList, CspFile.PositionList, CspFile.CostumeList, NewPage, NewPos, 1, CspFile.EntryCount) != -1);
+                    //        while (Tool_CharacterSelectParamEditor.SearchSlotIndex(CspFile.PageList, CspFile.PositionList, CspFile.CostumeList, NewPage, NewPos, 1, CspFile.EntryCount) != -1);
                     //    }
                     //}
 
@@ -724,8 +724,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             PspOriginalFile.SaveFileAs(Main.datawin32Path + "\\spc\\WIN64\\playerSettingParam.bin.xfbin");
                         }
                         if (cspExist) {
-                            Tool_RosterEditor CspModFile = new Tool_RosterEditor();
-                            Tool_RosterEditor CspOriginalFile = new Tool_RosterEditor();
+                            Tool_CharacterSelectParamEditor CspModFile = new Tool_CharacterSelectParamEditor();
+                            Tool_CharacterSelectParamEditor CspOriginalFile = new Tool_CharacterSelectParamEditor();
                             CspModFile.OpenFile(cspPath);
                             if (File.Exists(Main.cspPath))
                                 CspOriginalFile.OpenFile(Main.cspPath);
@@ -786,8 +786,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             }
                         }
                         if (skillCustomizeExist) {
-                            Tool_SkillCustomizeParamEditor_new skillCustomizeModFile = new Tool_SkillCustomizeParamEditor_new();
-                            Tool_SkillCustomizeParamEditor_new skillCustomizeOriginalFile = new Tool_SkillCustomizeParamEditor_new();
+                            Tool_SkillCustomizeParamEditor skillCustomizeModFile = new Tool_SkillCustomizeParamEditor();
+                            Tool_SkillCustomizeParamEditor skillCustomizeOriginalFile = new Tool_SkillCustomizeParamEditor();
                             skillCustomizeModFile.OpenFile(skillCustomizePath);
                             if (File.Exists(Main.skillCustomizePath))
                                 skillCustomizeOriginalFile.OpenFile(Main.skillCustomizePath);
@@ -986,8 +986,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             spSkillCustomizeOriginalFile.SaveFileAs(Main.datawin32Path + "\\spc\\WIN64\\spSkillCustomizeParam.xfbin");
                         }
                         if (spTypeSupportParamExist) {
-                            Tool_spTypeSupportParamEditor spTypeSupportParamModFile = new Tool_spTypeSupportParamEditor();
-                            Tool_spTypeSupportParamEditor spTypeSupportParamOriginalFile = new Tool_spTypeSupportParamEditor();
+                            Tool_SpTypeSupportParamEditor spTypeSupportParamModFile = new Tool_SpTypeSupportParamEditor();
+                            Tool_SpTypeSupportParamEditor spTypeSupportParamOriginalFile = new Tool_SpTypeSupportParamEditor();
                             spTypeSupportParamModFile.OpenFile(spTypeSupportParamPath);
                             if (File.Exists(Main.spTypeSupportParamPath))
                                 spTypeSupportParamOriginalFile.OpenFile(Main.spTypeSupportParamPath);
@@ -1104,35 +1104,13 @@ namespace NSUNS4_Character_Manager.Functions {
                             }
                             for (int c = 0; c < awakeAuraOriginalFile.EntryCount; c++) {
                                 if (awakeAuraOriginalFile.CharacodeList[c] == d.Name) {
-                                    awakeAuraOriginalFile.CharacodeList.RemoveAt(c);
-                                    awakeAuraOriginalFile.SkillFileList.RemoveAt(c);
-                                    awakeAuraOriginalFile.EffectList.RemoveAt(c);
-                                    awakeAuraOriginalFile.MainBoneList.RemoveAt(c);
-                                    awakeAuraOriginalFile.SecondBoneList.RemoveAt(c);
-                                    awakeAuraOriginalFile.AwakeModeValue_false_List.RemoveAt(c);
-                                    awakeAuraOriginalFile.AwakeModeValue_true_List.RemoveAt(c);
-                                    awakeAuraOriginalFile.SecondBoneValue_1_List.RemoveAt(c);
-                                    awakeAuraOriginalFile.SecondBoneValue_2_List.RemoveAt(c);
-                                    awakeAuraOriginalFile.SecondBoneValue_3_List.RemoveAt(c);
-                                    awakeAuraOriginalFile.ConstantValue_List.RemoveAt(c);
-                                    awakeAuraOriginalFile.EntryCount--;
+                                    awakeAuraOriginalFile.RemoveEntry(c);
                                     c--;
                                 }
                             }
                             for (int c = 0; c < awakeAuraModFile.EntryCount; c++) {
                                 if (awakeAuraModFile.CharacodeList[c] == d.Name) {
-                                    awakeAuraOriginalFile.CharacodeList.Add(awakeAuraModFile.CharacodeList[c]);
-                                    awakeAuraOriginalFile.SkillFileList.Add(awakeAuraModFile.SkillFileList[c]);
-                                    awakeAuraOriginalFile.EffectList.Add(awakeAuraModFile.EffectList[c]);
-                                    awakeAuraOriginalFile.MainBoneList.Add(awakeAuraModFile.MainBoneList[c]);
-                                    awakeAuraOriginalFile.SecondBoneList.Add(awakeAuraModFile.SecondBoneList[c]);
-                                    awakeAuraOriginalFile.AwakeModeValue_false_List.Add(awakeAuraModFile.AwakeModeValue_false_List[c]);
-                                    awakeAuraOriginalFile.AwakeModeValue_true_List.Add(awakeAuraModFile.AwakeModeValue_true_List[c]);
-                                    awakeAuraOriginalFile.SecondBoneValue_1_List.Add(awakeAuraModFile.SecondBoneValue_1_List[c]);
-                                    awakeAuraOriginalFile.SecondBoneValue_2_List.Add(awakeAuraModFile.SecondBoneValue_2_List[c]);
-                                    awakeAuraOriginalFile.SecondBoneValue_3_List.Add(awakeAuraModFile.SecondBoneValue_3_List[c]);
-                                    awakeAuraOriginalFile.ConstantValue_List.Add(awakeAuraModFile.ConstantValue_List[c]);
-                                    awakeAuraOriginalFile.EntryCount++;
+                                    awakeAuraOriginalFile.AddEntryFrom(awakeAuraModFile, c);
                                 }
 
                             }
@@ -1142,8 +1120,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             awakeAuraOriginalFile.SaveFileAs(Main.datawin32Path + "\\spc\\WIN64\\awakeAura.xfbin");
                         }
                         if (iconExist) {
-                            Tool_IconEditor IconModFile = new Tool_IconEditor();
-                            Tool_IconEditor IconOriginalFile = new Tool_IconEditor();
+                            Tool_PlayerIconEditor IconModFile = new Tool_PlayerIconEditor();
+                            Tool_PlayerIconEditor IconOriginalFile = new Tool_PlayerIconEditor();
                             IconModFile.OpenFile(iconPath);
                             if (File.Exists(Main.iconPath))
                                 IconOriginalFile.OpenFile(Main.iconPath);
@@ -1180,8 +1158,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             IconOriginalFile.SaveFileAs(Main.datawin32Path + "\\spc\\WIN64\\player_icon.xfbin");
                         }
                         if (appearanceAnmExist) {
-                            Tool_appearenceAnmEditor AppearanceModFile = new Tool_appearenceAnmEditor();
-                            Tool_appearenceAnmEditor AppearanceOriginalFile = new Tool_appearenceAnmEditor();
+                            Tool_AppearanceAnmEditor AppearanceModFile = new Tool_AppearanceAnmEditor();
+                            Tool_AppearanceAnmEditor AppearanceOriginalFile = new Tool_AppearanceAnmEditor();
                             AppearanceModFile.OpenFile(appearanceAnmPath);
                             if (File.Exists(Main.appearanceAnmPath))
                                 AppearanceOriginalFile.OpenFile(Main.appearanceAnmPath);
@@ -1246,8 +1224,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             AppearanceOriginalFile.SaveFileAs(Main.datawin32Path + "\\spc\\WIN64\\appearanceAnm.xfbin");
                         }
                         if (afterAttachObjectExist) {
-                            Tool_afterAttachObject afterAttachObjectModFile = new Tool_afterAttachObject();
-                            Tool_afterAttachObject afterAttachObjectOriginalFile = new Tool_afterAttachObject();
+                            Tool_AfterAttachObjectEditor afterAttachObjectModFile = new Tool_AfterAttachObjectEditor();
+                            Tool_AfterAttachObjectEditor afterAttachObjectOriginalFile = new Tool_AfterAttachObjectEditor();
                             afterAttachObjectModFile.OpenFile(afterAttachObjectPath);
                             if (File.Exists(Main.afterAttachObjectPath))
                                 afterAttachObjectOriginalFile.OpenFile(Main.afterAttachObjectPath);
@@ -1312,8 +1290,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             afterAttachObjectOriginalFile.SaveFileAs(Main.datawin32Path + "\\spc\\WIN64\\afterAttachObject.xfbin");
                         }
                         if (cmnparamExist) {
-                            Tool_cmnparamEditor cmnparamModFile = new Tool_cmnparamEditor();
-                            Tool_cmnparamEditor cmnparamOriginalFile = new Tool_cmnparamEditor();
+                            Tool_CmnparamEditor cmnparamModFile = new Tool_CmnparamEditor();
+                            Tool_CmnparamEditor cmnparamOriginalFile = new Tool_CmnparamEditor();
                             cmnparamModFile.OpenFile(cmnparamPath);
                             if (File.Exists(Main.cmnparamPath))
                                 cmnparamOriginalFile.OpenFile(Main.cmnparamPath);
@@ -1389,8 +1367,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             cmnparamOriginalFile.SaveFileAs(Main.datawin32Path + "\\sound\\cmnparam.xfbin");
                         }                             
                         if (prmExist && damageeffExist) {
-                            Tool_damageeffEditor damageeffOriginalFile = new Tool_damageeffEditor();
-                            Tool_damageeffEditor damageeffModFile = new Tool_damageeffEditor();
+                            Tool_DamageeffEditor damageeffOriginalFile = new Tool_DamageeffEditor();
+                            Tool_DamageeffEditor damageeffModFile = new Tool_DamageeffEditor();
                             damageeffModFile.OpenFile(damageeffPath);
                             if (File.Exists(Main.damageeffPath))
                                 damageeffOriginalFile.OpenFile(Main.damageeffPath);
@@ -1401,8 +1379,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             List<int> NewEffectIds = new List<int>();
 
                             if (effectprmExist) {
-                                Tool_effectprmEditor effectprmOriginalFile = new Tool_effectprmEditor();
-                                Tool_effectprmEditor effectprmModFile = new Tool_effectprmEditor();
+                                Tool_EffectprmEditor effectprmOriginalFile = new Tool_EffectprmEditor();
+                                Tool_EffectprmEditor effectprmModFile = new Tool_EffectprmEditor();
                                 effectprmModFile.OpenFile(effectprmPath);
                                 if (File.Exists(Main.effectprmPath))
                                     effectprmOriginalFile.OpenFile(Main.effectprmPath);
@@ -1438,27 +1416,32 @@ namespace NSUNS4_Character_Manager.Functions {
 
 
                             }
+                            // Assign every new hit ID first, so an Extra Hit ID can be remapped
+                            // even when it points at a mod entry that comes later in the file.
+                            int nextHitId = damageeffOriginalFile.HitId_List.Count > 0 ? damageeffOriginalFile.HitId_List.Max() + 1 : 0;
                             for (int c = 0; c < damageeffModFile.EntryCount; c++) {
-                                int maxValue = damageeffOriginalFile.HitId_List.Max();
                                 OldHitIds.Add(damageeffModFile.HitId_List[c]);
-                                NewHitIds.Add(maxValue + 1);
-                                damageeffOriginalFile.HitId_List.Add(maxValue + 1);
-                                //NewHitIds.Add(maxValue + 1 + c);
-                                //damageeffOriginalFile.HitId_List.Add(maxValue + 1 + c);
-                                if (OldHitIds.Contains(damageeffModFile.ExtraHitId_List[c])) {
-                                    for (int s = 0; s<OldHitIds.Count; s++) {
-                                        damageeffModFile.ExtraHitId_List[c] = NewHitIds[s];
-                                    }
+                                NewHitIds.Add(nextHitId++);
+                            }
+                            for (int c = 0; c < damageeffModFile.EntryCount; c++) {
+                                damageeffOriginalFile.HitId_List.Add(NewHitIds[c]);
+                                // An Extra Hit ID that names one of the mod's own hits follows that hit to its new ID;
+                                // any other value (stock hit IDs, 0) is kept. Either way exactly one value is added,
+                                // so the parallel lists stay aligned.
+                                int extraHitId = damageeffModFile.ExtraHitId_List[c];
+                                int remapIndex = OldHitIds.IndexOf(extraHitId);
+                                if (remapIndex >= 0) {
+                                    extraHitId = NewHitIds[remapIndex];
+                                    damageeffModFile.ExtraHitId_List[c] = extraHitId;
                                 }
-                                else {
-                                    damageeffOriginalFile.ExtraHitId_List.Add(damageeffModFile.ExtraHitId_List[c]);
-                                }
+                                damageeffOriginalFile.ExtraHitId_List.Add(extraHitId);
                                 damageeffOriginalFile.ExtraSoundId_List.Add(damageeffModFile.ExtraSoundId_List[c]);
                                 damageeffOriginalFile.EffectPrmId_List.Add(damageeffModFile.EffectPrmId_List[c]);
                                 damageeffOriginalFile.SoundId_List.Add(damageeffModFile.SoundId_List[c]);
                                 damageeffOriginalFile.Unknown1_List.Add(damageeffModFile.Unknown1_List[c]);
                                 damageeffOriginalFile.Unknown2_List.Add(damageeffModFile.Unknown2_List[c]);
                                 damageeffOriginalFile.ExtraEffectPrmId_List.Add(damageeffModFile.ExtraEffectPrmId_List[c]);
+                                damageeffOriginalFile.ExtraSoundTableId_List.Add(damageeffModFile.ExtraSoundTableId_List[c]);
                                 damageeffOriginalFile.EntryCount++;
                             }
 
@@ -1491,8 +1474,8 @@ namespace NSUNS4_Character_Manager.Functions {
                             PrmFile.SaveFileAs(Main.datawin32Path + "\\" + prmPath.Substring(prmPath.IndexOf(dataWinFolder) + dataWinFolderLength));
                         }
                         if (damageprmExist) {
-                            Tool_damageprmEditor damageprmModFile = new Tool_damageprmEditor();
-                            Tool_damageprmEditor damageprmOriginalFile = new Tool_damageprmEditor();
+                            Tool_DamageprmEditor damageprmModFile = new Tool_DamageprmEditor();
+                            Tool_DamageprmEditor damageprmOriginalFile = new Tool_DamageprmEditor();
                             damageprmModFile.OpenFile(damageprmPath);
                             if (File.Exists(Main.damageprmPath))
                                 damageprmOriginalFile.OpenFile(Main.damageprmPath);
@@ -1535,6 +1518,9 @@ namespace NSUNS4_Character_Manager.Functions {
                                     MessageOriginalFile.VoiceOnlysList[l].Add(MessageModFile.VoiceOnlysList[l][c]);
                                     MessageOriginalFile.EntryCounts[l]++;
                                 }
+                                // Text copy settings are keyed by message ID, so they carry over as they are.
+                                foreach (var source in MessageModFile.TextSourcesList[l])
+                                    MessageOriginalFile.TextSourcesList[l][source.Key] = source.Value;
                                 if (!Directory.Exists(Main.datawin32Path + "\\message\\WIN64\\"+Program.LANG[l])) {
                                     Directory.CreateDirectory(Main.datawin32Path + "\\message\\WIN64\\" + Program.LANG[l]);
                                 }

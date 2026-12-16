@@ -10,8 +10,8 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace NSUNS4_Character_Manager.Tools {
-    public partial class Tool_conditionprmEditor : Form {
-        public Tool_conditionprmEditor() {
+    public partial class Tool_ConditionprmEditor : Form {
+        public Tool_ConditionprmEditor() {
             InitializeComponent();
         }
 
@@ -32,6 +32,7 @@ namespace NSUNS4_Character_Manager.Tools {
         public List<float> ConditionChakra_Shave_List = new List<float>();
         public List<float> ConditionChakra_Revival_List = new List<float>();
         public List<float> ConditionChakra_Drain_List = new List<float>();
+        public List<float> ConditionUnused68_List = new List<float>(); // +0x68, never read by the game
         public List<float> ConditionChakra_List = new List<float>();
         public List<float> ConditionChakra_Usage_List = new List<float>();
         public List<float> ConditionSupport_List = new List<float>();
@@ -120,6 +121,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 float ConditionChakra_Shave = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x60);
                 float ConditionChakra_Revival = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x64);
                 float ConditionChakra_Drain = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x6C);
+                float ConditionUnused68 = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x68);
                 float ConditionChakra = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x70);
                 float ConditionChakra_Usage = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x74);
                 float ConditionSupport = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x78);
@@ -154,6 +156,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 ConditionChakra_Shave_List.Add(ConditionChakra_Shave);
                 ConditionChakra_Revival_List.Add(ConditionChakra_Revival);
                 ConditionChakra_Drain_List.Add(ConditionChakra_Drain);
+                ConditionUnused68_List.Add(ConditionUnused68);
                 ConditionChakra_List.Add(ConditionChakra);
                 ConditionChakra_Usage_List.Add(ConditionChakra_Usage);
                 ConditionSupport_List.Add(ConditionSupport);
@@ -197,6 +200,7 @@ namespace NSUNS4_Character_Manager.Tools {
             ConditionChakra_Shave_List = new List<float>();
             ConditionChakra_Revival_List = new List<float>();
             ConditionChakra_Drain_List = new List<float>();
+            ConditionUnused68_List = new List<float>();
             ConditionChakra_List = new List<float>();
             ConditionChakra_Usage_List = new List<float>();
             ConditionSupport_List = new List<float>();
@@ -347,6 +351,10 @@ namespace NSUNS4_Character_Manager.Tools {
                 for (int a8 = 0; a8 < 4; a8++) {
                     file[_ptr + a8 + 0x64] = o_a[a8];
                 }
+                o_a = BitConverter.GetBytes(ConditionUnused68_List[x2]);
+                for (int a8 = 0; a8 < 4; a8++) {
+                    file[_ptr + a8 + 0x68] = o_a[a8];
+                }
                 o_a = BitConverter.GetBytes(ConditionChakra_Drain_List[x2]);
                 for (int a8 = 0; a8 < 4; a8++) {
                     file[_ptr + a8 + 0x6C] = o_a[a8];
@@ -458,6 +466,25 @@ namespace NSUNS4_Character_Manager.Tools {
             }
         }
 
+        // Color effect dropdown: item N = type N. A value with no item is added as "Other value (N)".
+        private const int EffectTypeCount = 4;
+        private int otherEffectType;
+
+        private void SetEffectType(int value) {
+            while (comboBox1.Items.Count > EffectTypeCount) comboBox1.Items.RemoveAt(EffectTypeCount);
+            if (value >= 0 && value < EffectTypeCount) {
+                comboBox1.SelectedIndex = value;
+            } else {
+                otherEffectType = value;
+                comboBox1.SelectedIndex = comboBox1.Items.Add("Other value (" + value + ")");
+            }
+        }
+
+        private int GetEffectType() {
+            if (comboBox1.SelectedIndex < 0) return 0;
+            return comboBox1.SelectedIndex < EffectTypeCount ? comboBox1.SelectedIndex : otherEffectType;
+        }
+
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e) {
             int x = listBox1.SelectedIndex;
             if (x!=-1) {
@@ -475,6 +502,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 numericUpDown9.Value = (decimal)ConditionChakra_Shave_List[x];
                 numericUpDown10.Value = (decimal)ConditionChakra_Revival_List[x];
                 numericUpDown11.Value = (decimal)ConditionChakra_Drain_List[x];
+                numericUpDown22.Value = (decimal)ConditionUnused68_List[x];
                 numericUpDown12.Value = (decimal)ConditionChakra_List[x];
                 numericUpDown13.Value = (decimal)ConditionChakra_Usage_List[x];
                 numericUpDown16.Value = (decimal)ConditionGuardBreak_List[x];
@@ -489,15 +517,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 numericUpDown20.Value = (decimal)ConditionUnknown1_List[x];
                 numericUpDown21.Value = (decimal)ConditionUnknown2_List[x];
 
-                if (ConditionFlashingType_List[x] == 0) {
-                    comboBox1.SelectedIndex = 0;
-                }
-                else if (ConditionFlashingType_List[x] == 2) {
-                    comboBox1.SelectedIndex = 1;
-                }
-                else {
-                    comboBox1.SelectedIndex = 2;
-                }
+                SetEffectType(ConditionFlashingType_List[x]);
             }
         }
 
@@ -518,6 +538,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 ConditionChakra_Shave_List.Add((float)numericUpDown9.Value);
                 ConditionChakra_Revival_List.Add((float)numericUpDown10.Value);
                 ConditionChakra_Drain_List.Add((float)numericUpDown11.Value);
+                ConditionUnused68_List.Add((float)numericUpDown22.Value);
                 ConditionChakra_List.Add((float)numericUpDown12.Value);
                 ConditionChakra_Usage_List.Add((float)numericUpDown13.Value);
                 ConditionGuardBreak_List.Add((float)numericUpDown16.Value);
@@ -532,12 +553,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 ConditionUnknown1_List.Add((float)numericUpDown20.Value);
                 ConditionUnknown2_List.Add((float)numericUpDown21.Value);
 
-                if (comboBox1.SelectedIndex == 0)
-                    ConditionFlashingType_List.Add(0);
-                else if (comboBox1.SelectedIndex == 1)
-                    ConditionFlashingType_List.Add(2);
-                else
-                    ConditionFlashingType_List.Add(3);
+                ConditionFlashingType_List.Add(GetEffectType());
 
                 EntryCount++;
                 listBox1.Items.Add(textBox2.Text);
@@ -565,6 +581,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 ConditionChakra_Shave_List.RemoveAt(x);
                 ConditionChakra_Revival_List.RemoveAt(x);
                 ConditionChakra_Drain_List.RemoveAt(x);
+                ConditionUnused68_List.RemoveAt(x);
                 ConditionChakra_List.RemoveAt(x);
                 ConditionChakra_Usage_List.RemoveAt(x);
                 ConditionGuardBreak_List.RemoveAt(x);
@@ -604,6 +621,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 ConditionChakra_Shave_List[x] = (float)numericUpDown9.Value;
                 ConditionChakra_Revival_List[x] = (float)numericUpDown10.Value;
                 ConditionChakra_Drain_List[x] = (float)numericUpDown11.Value;
+                ConditionUnused68_List[x] = (float)numericUpDown22.Value;
                 ConditionChakra_List[x] = (float)numericUpDown12.Value;
                 ConditionChakra_Usage_List[x] = (float)numericUpDown13.Value;
                 ConditionGuardBreak_List[x] = (float)numericUpDown16.Value;
@@ -618,12 +636,7 @@ namespace NSUNS4_Character_Manager.Tools {
                 ConditionUnknown1_List[x] = (float)numericUpDown20.Value;
                 ConditionUnknown2_List[x] = (float)numericUpDown21.Value;
 
-                if (comboBox1.SelectedIndex == 0)
-                    ConditionFlashingType_List[x] = 0;
-                else if (comboBox1.SelectedIndex == 1)
-                    ConditionFlashingType_List[x] = 2;
-                else
-                    ConditionFlashingType_List[x] = 3;
+                ConditionFlashingType_List[x] = GetEffectType();
 
                 listBox1.Items[x] = textBox2.Text;
 

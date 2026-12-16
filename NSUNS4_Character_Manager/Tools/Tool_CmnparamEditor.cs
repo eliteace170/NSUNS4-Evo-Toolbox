@@ -10,9 +10,10 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace NSUNS4_Character_Manager.Tools {
-    public partial class Tool_cmnparamEditor : Form {
-        public Tool_cmnparamEditor() {
+    public partial class Tool_CmnparamEditor : Form {
+        public Tool_CmnparamEditor() {
             InitializeComponent();
+            comboBox1.SelectedIndex = 0;
         }
         public bool FileOpen = false;
         public string FilePath = "";
@@ -43,6 +44,19 @@ namespace NSUNS4_Character_Manager.Tools {
         public List<string> Player_UJ_Alt_AtkName_List = new List<string>();
         public List<string> Player_PartnerCharacode_List = new List<string>();
         public List<string> Player_PartnerAwaCharacode_List = new List<string>();
+        public List<string> Player_PlSoundName_List = new List<string>();
+        // Full 0x3E4-byte record of each player entry, so slots the editor does not
+        // name (and the game never reads) are saved back unchanged.
+        public List<byte[]> Player_Raw_List = new List<byte[]>();
+
+        private const int PlayerEntrySize = 0x3E4;
+        private const int PlayerUnusedValueOffset = 0x3E0;
+        // Text slots the game never reads, in the order of the "Unused text" list.
+        private static readonly int[] PlayerUnusedSlotOffsets = {
+            0xA0, 0xC0, 0xE0, 0x100, 0x120, 0x140, 0x160, 0x180, 0x1A0, 0x1C0, 0x1E0, 0x220, 0x240, 0x260
+        };
+        private int unusedSlotShown = -1;
+
         private void button4_Click(object sender, EventArgs e) {
             int x = listBox1.SelectedIndex;
             if (x != -1) {
@@ -134,6 +148,9 @@ namespace NSUNS4_Character_Manager.Tools {
             Player_UJ_Alt_AtkName_List = new List<string>();
             Player_PartnerCharacode_List = new List<string>();
             Player_PartnerAwaCharacode_List = new List<string>();
+            Player_PlSoundName_List = new List<string>();
+            Player_Raw_List = new List<byte[]>();
+            unusedSlotShown = -1;
             listBox1.Items.Clear();
             listBox2.Items.Clear();
         }
@@ -157,7 +174,7 @@ namespace NSUNS4_Character_Manager.Tools {
             FilePath = o.FileName;
             byte[] FileBytes = File.ReadAllBytes(FilePath);
             EntryCount_TUJ = Main.b_ReadIntFromTwoBytes(FileBytes, 340);
-            int PlayerSPosition = 0;
+            int PlayerSPosition = 342;
             for (int x2 = 0; x2 < EntryCount_TUJ; x2++) {
                 long _ptr = 342 + 0xA4 * x2;
 
@@ -185,6 +202,9 @@ namespace NSUNS4_Character_Manager.Tools {
 
                 string characode = Main.b_ReadString2(FileBytes, (int)_ptr);
                 string PlFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x20);
+                string PlSoundName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x40);
+                byte[] raw = new byte[PlayerEntrySize];
+                Array.Copy(FileBytes, (int)_ptr, raw, 0, PlayerEntrySize);
                 string PlAwaFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x60);
                 string PlAwa2FileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x80);
                 string EvFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x200);
@@ -203,6 +223,8 @@ namespace NSUNS4_Character_Manager.Tools {
 
                 Player_Characode_List.Add(characode);
                 Player_PlFileName_List.Add(PlFileName);
+                Player_PlSoundName_List.Add(PlSoundName);
+                Player_Raw_List.Add(raw);
                 Player_PlAwaFileName_List.Add(PlAwaFileName);
                 Player_PlAwa2FileName_List.Add(PlAwa2FileName);
                 Player_EvName_List.Add(EvFileName);
@@ -246,6 +268,9 @@ namespace NSUNS4_Character_Manager.Tools {
             if (x != -1) {
                 textBox8.Text = Player_Characode_List[x];
                 textBox9.Text = Player_PlFileName_List[x];
+                textBox24.Text = Player_PlSoundName_List[x];
+                numericUpDown2.Value = BitConverter.ToInt32(Player_Raw_List[x], PlayerUnusedValueOffset);
+                ShowUnusedSlot();
                 textBox10.Text = Player_PlAwaFileName_List[x];
                 textBox11.Text = Player_PlAwa2FileName_List[x];
                 textBox12.Text = Player_EvName_List[x];
@@ -268,6 +293,10 @@ namespace NSUNS4_Character_Manager.Tools {
             if (x != -1) {
                 Player_Characode_List.Add(textBox8.Text);
                 Player_PlFileName_List.Add(textBox9.Text);
+                Player_PlSoundName_List.Add(textBox24.Text);
+                byte[] copiedRaw = (byte[])Player_Raw_List[x].Clone();
+                ApplyUnusedFields(copiedRaw);
+                Player_Raw_List.Add(copiedRaw);
                 Player_PlAwaFileName_List.Add(textBox10.Text);
                 Player_PlAwa2FileName_List.Add(textBox11.Text);
                 Player_EvName_List.Add(textBox12.Text);
@@ -306,6 +335,8 @@ namespace NSUNS4_Character_Manager.Tools {
             if (x != -1) {
                 Player_Characode_List[x] = textBox8.Text;
                 Player_PlFileName_List[x] = textBox9.Text;
+                Player_PlSoundName_List[x] = textBox24.Text;
+                ApplyUnusedFields(Player_Raw_List[x]);
                 Player_PlAwaFileName_List[x] = textBox10.Text;
                 Player_PlAwa2FileName_List[x] = textBox11.Text;
                 Player_EvName_List[x] = textBox12.Text;
@@ -331,6 +362,8 @@ namespace NSUNS4_Character_Manager.Tools {
             if (x != -1) {
                 Player_Characode_List.RemoveAt(x);
                 Player_PlFileName_List.RemoveAt(x);
+                Player_PlSoundName_List.RemoveAt(x);
+                Player_Raw_List.RemoveAt(x);
                 Player_PlAwaFileName_List.RemoveAt(x);
                 Player_PlAwa2FileName_List.RemoveAt(x);
                 Player_EvName_List.RemoveAt(x);
@@ -423,6 +456,58 @@ namespace NSUNS4_Character_Manager.Tools {
                 MessageBox.Show("File saved to " + FilePath + ".");
         }
 
+        // Writes a 32-byte text slot: the text (at most 31 characters) followed by zeros,
+        // or "NULL" when the text is empty, which is how the game marks an empty slot.
+        private static void WritePlayerSlot(List<byte> file, int offset, string text) {
+            string value = string.IsNullOrEmpty(text) ? "NULL" : text;
+            for (int k = 0; k < 0x20; k++) {
+                file[offset + k] = 0;
+            }
+            for (int k = 0; k < value.Length && k < 0x1F; k++) {
+                file[offset + k] = (byte)value[k];
+            }
+        }
+
+        private static void WriteRawSlot(byte[] raw, int offset, string text) {
+            string value = string.IsNullOrEmpty(text) ? "NULL" : text;
+            Array.Clear(raw, offset, 0x20);
+            for (int k = 0; k < value.Length && k < 0x1F; k++) {
+                raw[offset + k] = (byte)value[k];
+            }
+        }
+
+        private static string ReadRawSlot(byte[] raw, int offset) {
+            int end = offset;
+            while (end < offset + 0x20 && raw[end] != 0) end++;
+            return Encoding.ASCII.GetString(raw, offset, end - offset);
+        }
+
+        // Shows the unused text slot picked in comboBox1 for the selected player.
+        private void ShowUnusedSlot() {
+            int x = listBox2.SelectedIndex;
+            int slot = comboBox1.SelectedIndex;
+            if (x < 0 || x >= Player_Raw_List.Count || slot < 0) {
+                textBox25.Text = "";
+                unusedSlotShown = -1;
+                return;
+            }
+            textBox25.Text = ReadRawSlot(Player_Raw_List[x], PlayerUnusedSlotOffsets[slot]);
+            unusedSlotShown = slot;
+        }
+
+        // Copies the unused text and value boxes into a player's raw record.
+        private void ApplyUnusedFields(byte[] raw) {
+            if (unusedSlotShown >= 0) {
+                WriteRawSlot(raw, PlayerUnusedSlotOffsets[unusedSlotShown], textBox25.Text);
+            }
+            byte[] value = BitConverter.GetBytes((int)numericUpDown2.Value);
+            Array.Copy(value, 0, raw, PlayerUnusedValueOffset, 4);
+        }
+
+        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e) {
+            ShowUnusedSlot();
+        }
+
         public byte[] ConvertToFile() {
             List<byte> file = new List<byte>();
             byte[] header = new byte[342]
@@ -437,7 +522,7 @@ namespace NSUNS4_Character_Manager.Tools {
             }
             int TUJ_Section_size = 2;
             int Player_Section_size = 2;
-            int PlayerSectionPos = 0;
+            int PlayerSectionPos = 342;
             for (int x2 = 0; x2 < EntryCount_TUJ; x2++) {
                 TUJ_Section_size += 0xA4;
                 int _ptr = 342 + 0xA4 * x2;
@@ -490,208 +575,30 @@ namespace NSUNS4_Character_Manager.Tools {
             }
 
             PlayerSectionPos += 0x32;
-            for (int x2 = 0; x2<EntryCount_Player; x2++) {
-                Player_Section_size += 0x3E4;
-                int _ptr = PlayerSectionPos + 0x3E4 * x2;
-                if (Player_Characode_List[x2] != "" && Player_Characode_List[x2] != "NULL") {
-
-                    for (int a7 = 0; a7 < Player_Characode_List[x2].Length; a7++) {
-                        file[_ptr + a7] = (byte)Player_Characode_List[x2][a7];
-                    }
+            for (int x2 = 0; x2 < EntryCount_Player; x2++) {
+                Player_Section_size += PlayerEntrySize;
+                int _ptr = PlayerSectionPos + PlayerEntrySize * x2;
+                byte[] raw = Player_Raw_List[x2];
+                for (int k = 0; k < PlayerEntrySize; k++) {
+                    file[_ptr + k] = raw[k];
                 }
-                else {
-                    continue;
-                }
-
-                if (Player_PlFileName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_PlFileName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x20] = (byte)Player_PlFileName_List[x2][a7];
-                        file[_ptr + a7 + 0x40] = (byte)Player_PlFileName_List[x2][a7];
-                    }
-                }
-                else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x20] = (byte)st_Null[a7];
-                        file[_ptr + a7 + 0x40] = (byte)st_Null[a7];
-                    }
-                }
-
-                if (Player_PlAwaFileName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_PlAwaFileName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x60] = (byte)Player_PlAwaFileName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x60] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_PlAwa2FileName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_PlAwa2FileName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x80] = (byte)Player_PlAwa2FileName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x80] = (byte)st_Null[a7];
-                    }
-                }
-                string st1_Null = "NULL";
-                for (int a7 = 0; a7 < st1_Null.Length; a7++) {
-                    file[_ptr + a7 + 0xA0] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0xC0] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0xE0] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0x100] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0x120] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0x140] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0x160] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0x180] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0x1A0] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0x1C0] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0x1E0] = (byte)st1_Null[a7];
-                }
-                if (Player_EvName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_EvName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x200] = (byte)Player_EvName_List[x2][a7];
-                        file[_ptr + a7 + 0x220] = (byte)Player_EvName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x200] = (byte)st_Null[a7];
-                        file[_ptr + a7 + 0x220] = (byte)st_Null[a7];
-                    }
-                }
-                for (int a7 = 0; a7 < st1_Null.Length; a7++) {
-                    file[_ptr + a7 + 0x240] = (byte)st1_Null[a7];
-                    file[_ptr + a7 + 0x260] = (byte)st1_Null[a7];
-                }
-                if (Player_UJEvName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_UJEvName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x280] = (byte)Player_UJEvName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x280] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_UJ_1_CutInName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_UJ_1_CutInName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x2A0] = (byte)Player_UJ_1_CutInName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x2A0] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_UJ_1_AtkName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_UJ_1_AtkName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x2C0] = (byte)Player_UJ_1_AtkName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x2C0] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_UJ_2_CutInName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_UJ_2_CutInName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x2E0] = (byte)Player_UJ_2_CutInName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x2E0] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_UJ_2_AtkName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_UJ_2_AtkName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x300] = (byte)Player_UJ_2_AtkName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x300] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_UJ_3_CutInName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_UJ_3_CutInName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x320] = (byte)Player_UJ_3_CutInName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x320] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_UJ_3_AtkName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_UJ_3_AtkName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x340] = (byte)Player_UJ_3_AtkName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x340] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_UJ_Alt_CutInName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_UJ_Alt_CutInName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x360] = (byte)Player_UJ_Alt_CutInName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x360] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_UJ_Alt_AtkName_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_UJ_Alt_AtkName_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x380] = (byte)Player_UJ_Alt_AtkName_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x380] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_PartnerCharacode_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_PartnerCharacode_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x3A0] = (byte)Player_PartnerCharacode_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x3A0] = (byte)st_Null[a7];
-                    }
-                }
-                if (Player_PartnerAwaCharacode_List[x2] != "") {
-
-                    for (int a7 = 0; a7 < Player_PartnerAwaCharacode_List[x2].Length; a7++) {
-                        file[_ptr + a7 + 0x3C0] = (byte)Player_PartnerAwaCharacode_List[x2][a7];
-                    }
-                } else {
-                    string st_Null = "NULL";
-                    for (int a7 = 0; a7 < st_Null.Length; a7++) {
-                        file[_ptr + a7 + 0x3C0] = (byte)st_Null[a7];
-                    }
-                }
+                WritePlayerSlot(file, _ptr + 0x00, Player_Characode_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x20, Player_PlFileName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x40, Player_PlSoundName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x60, Player_PlAwaFileName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x80, Player_PlAwa2FileName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x200, Player_EvName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x280, Player_UJEvName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x2A0, Player_UJ_1_CutInName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x2C0, Player_UJ_1_AtkName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x2E0, Player_UJ_2_CutInName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x300, Player_UJ_2_AtkName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x320, Player_UJ_3_CutInName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x340, Player_UJ_3_AtkName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x360, Player_UJ_Alt_CutInName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x380, Player_UJ_Alt_AtkName_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x3A0, Player_PartnerCharacode_List[x2]);
+                WritePlayerSlot(file, _ptr + 0x3C0, Player_PartnerAwaCharacode_List[x2]);
             }
             byte[] TUJ_sizeBytes1 = BitConverter.GetBytes(TUJ_Section_size);
             byte[] TUJ_sizeBytes2 = BitConverter.GetBytes(TUJ_Section_size + 4);

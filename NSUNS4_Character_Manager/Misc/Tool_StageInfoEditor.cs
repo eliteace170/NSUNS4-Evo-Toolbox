@@ -225,7 +225,6 @@ namespace NSUNS4_Character_Manager.Misc
                 BindStagePropertyGrids(_stageEditBuffer);
                 RefreshPathList(stage != null && stage.FilePaths.Count > 0 ? stage.FilePaths[0] : null);
                 RefreshObjectList(stage != null && stage.Objects.Count > 0 ? stage.Objects[0] : null);
-                UpdateRawInformation();
             }
             finally
             {
@@ -245,7 +244,6 @@ namespace NSUNS4_Character_Manager.Misc
                 _objectEditBuffer = stageObject == null ? null : stageObject.DeepClone();
                 _objectEditDirty = false;
                 BindObjectPropertyGrids(_objectEditBuffer);
-                UpdateRawInformation();
             }
             finally
             {
@@ -294,7 +292,7 @@ namespace NSUNS4_Character_Manager.Misc
                 "EnableMonoColorFilter", "MonoBlueTone", "MonoRedTone", "MonoAlpha");
             SetPropertySubset(_glareSoftFocusGrid, stage,
                 "EnableGlareEffect", "GlareLuminanceThreshold", "GlareSubtracted", "GlareCompositionStrength",
-                "EnableSoftFocus", "SoftFocusStrength");
+                "UnusedGlareValue", "EnableSoftFocus", "SoftFocusStrength");
             SetPropertySubset(_sunShaftGrid, stage,
                 "EnableSunShaft", "SunShaftStartDistance", "SunShaftEndDistance", "SunShaftAlpha", "SunShaftColor",
                 "SunShaftDirectionX", "SunShaftDirectionY", "SunShaftDirectionZ", "SunShaftBlurWidth", "SunShaftAttenuationCoefficient");
@@ -314,14 +312,15 @@ namespace NSUNS4_Character_Manager.Misc
         {
             SetPropertySubset(_objectSettingsGrid, stageObject,
                 "ObjectFilePath", "ObjectName", "PositionFilePath", "PositionBoneName",
-                "EntryType", "AnimationSpeed", "EnableCameraHideObject", "IsRigidBody");
+                "EntryType", "AnimationSpeed", "RandomDelay", "BreakableConstantA", "BreakableConstantB",
+                "EnableCameraHideObject", "IsRigidBody", "PhysicsValue");
             SetPropertySubset(_breakableObjectGrid, stageObject,
                 "BreakableObjectPath", "BreakableObjectEffect01", "BreakableObjectSpeed01",
                 "BreakableObjectEffect02", "BreakableObjectSpeed02", "BreakableObjectEffect03", "BreakableObjectSpeed03");
             SetPropertySubset(_breakableWallGrid, stageObject,
                 "BreakableWallEffect01", "BreakableWallValue1", "BreakableWallValue2", "BreakableWallEffect02",
-                "BreakableWallEffect03", "BreakableWallVolume", "BreakableWallSound");
-            SetPropertySubset(_objectAdvancedGrid, stageObject, "BreakableConstantA", "BreakableConstantB");
+                "BreakableWallEffect03", "BreakableWallVolume", "BreakableWallSound", "SoundFrame");
+            SetPropertySubset(_objectAdvancedGrid, stageObject, "UnusedValue");
         }
 
         private static void SetPropertySubset(PropertyGrid grid, object target, params string[] propertyNames)
@@ -787,7 +786,6 @@ namespace NSUNS4_Character_Manager.Misc
                 RefreshStageIdentityFields(_stageEditBuffer);
                 BindStagePropertyGrids(_stageEditBuffer);
                 RefreshStagePropertyGrids();
-                UpdateRawInformation();
             }
             finally { _loadingUi = false; }
             _stageList.Refresh();
@@ -947,7 +945,6 @@ namespace NSUNS4_Character_Manager.Misc
                 header = converted.Take(savedDocument.TableOffset).ToArray();
                 SetDirty(false);
                 UpdateRawRecordsFrom(savedDocument);
-                UpdateRawInformation();
                 SetStatusMessage("Saved " + Path.GetFileName(outputPath) + " (round-trip validated)." +
                     (backupCreated ? " Backup: " + Path.GetFileName(outputPath) + ".backup" : ""));
                 return true;
@@ -1096,7 +1093,6 @@ namespace NSUNS4_Character_Manager.Misc
             _stageCountLabel.Text = _stages.Count + " total  •  " + shown + " shown";
             _dirtyStatusLabel.Text = HasPendingEntryEdits ? "Entry edit pending" : (_dirty ? "Modified" : "Saved");
             UpdateTitle();
-            UpdateFormatSummary();
         }
 
         private void UpdateTitle()
@@ -1155,41 +1151,16 @@ namespace NSUNS4_Character_Manager.Misc
             _moveObjectDownButton.Enabled = canMoveObjectDown;
         }
 
-        private void UpdateRawInformation()
+        private enum RandomDelayMode
         {
-            if (_rawStageText != null)
-                _rawStageText.Text = _currentStage == null ? "" : FormatHex(_currentStage.RawRecord, 16);
-            if (_rawObjectText != null)
-                _rawObjectText.Text = _currentObject == null ? "" : FormatHex(_currentObject.RawRecord, 16);
-            UpdateFormatSummary();
+            Off = 0,
+            On = 1
         }
 
-        private void UpdateFormatSummary()
+        private enum AlwaysCreateMode
         {
-            if (_formatSummaryLabel == null) return;
-            int stageIndex = _currentStage == null ? -1 : _stages.IndexOf(_currentStage);
-            int objectIndex = _currentStage == null || _currentObject == null ? -1 : _currentStage.Objects.IndexOf(_currentObject);
-            _formatSummaryLabel.Text =
-                "Binary name: " + _fileBinName + Environment.NewLine +
-                "Container: " + (string.IsNullOrEmpty(FilePath) ? "unsaved/new" : FilePath) + Environment.NewLine +
-                "Stages: " + _stages.Count + "   Resource paths: " + _stages.Sum(stage => stage.FilePaths.Count) + "   Objects: " + _stages.Sum(stage => stage.Objects.Count) + Environment.NewLine +
-                "Selected stage index: " + (stageIndex < 0 ? "none" : stageIndex.ToString()) + Environment.NewLine +
-                "Selected object index: " + (objectIndex < 0 ? "none" : objectIndex.ToString()) + Environment.NewLine +
-                (_win32Container == null ? "x64: stage 0x130, object 0xB0" : "WIN32: stage 0x104, object 0x70 (field labels use x64 offsets)");
-        }
-
-        private static string FormatHex(byte[] bytes, int columns)
-        {
-            if (bytes == null || bytes.Length == 0) return "No source record (new entry).";
-            StringBuilder result = new StringBuilder(bytes.Length * 3 + bytes.Length / columns * 10);
-            for (int i = 0; i < bytes.Length; i += columns)
-            {
-                result.Append(i.ToString("X4")).Append(":  ");
-                int end = Math.Min(bytes.Length, i + columns);
-                for (int j = i; j < end; j++) result.Append(bytes[j].ToString("X2")).Append(' ');
-                result.AppendLine();
-            }
-            return result.ToString();
+            No = 0,
+            Yes = 1
         }
 
         [TypeConverter(typeof(ObjectEntryTypeConverter))]
@@ -1339,123 +1310,143 @@ namespace NSUNS4_Character_Manager.Misc
         private sealed class StageInfoObject
         {
             [Category("Object identity")]
-            [DisplayName("Object file path  [0x00]")]
-            [Description("Pointer to the object's XFBIN resource path in the 0xB0-byte object record.")]
+            [DisplayName("Object file path")]
+            [Description("Resource path of the object's model file.")]
             public string ObjectFilePath { get; set; } = "";
 
             [Category("Object identity")]
-            [DisplayName("Object name  [0x08]")]
+            [DisplayName("Object name")]
             [Description("Object/model name stored by pointer in the object record.")]
             public string ObjectName { get; set; } = "";
 
             [Category("Placement")]
-            [DisplayName("Position file path  [0x10]")]
+            [DisplayName("Position file path")]
             [Description("Optional resource that supplies the object's placement transform.")]
             public string PositionFilePath { get; set; } = "";
 
             [Category("Placement")]
-            [DisplayName("Position bone name  [0x18]")]
+            [DisplayName("Position bone name")]
             [Description("Optional bone or locator used when attaching the object.")]
             public string PositionBoneName { get; set; } = "";
 
             [Category("Object identity")]
-            [DisplayName("Entry type  [0x20]")]
+            [DisplayName("Entry type")]
             [Description("Object creation function. IDs 00/02 and 01/03 share names but are stored separately.")]
             public ObjectEntryType EntryType { get; set; }
 
             [Category("Rendering and physics")]
-            [DisplayName("Camera-hide object  [0x28]")]
+            [DisplayName("Camera-hide object")]
             [Description("When enabled, the object can be hidden by the camera visibility system.")]
             public bool EnableCameraHideObject { get; set; }
 
             [Category("Rendering and physics")]
-            [DisplayName("Rigid body  [0x2C]")]
+            [DisplayName("Rigid body")]
             [Description("Marks the object as using rigid-body behavior.")]
             public bool IsRigidBody { get; set; }
 
             [Category("Animation")]
-            [DisplayName("Animation speed  [0x24]")]
+            [DisplayName("Animation speed")]
             [Description("Playback speed multiplier. A value of 1.0 is normal speed.")]
             public float AnimationSpeed { get; set; }
 
             [Category("Breakable wall")]
-            [DisplayName("Value 1  [0x80]")]
-            [Description("Unknown signed 32-bit breakable-wall parameter preserved at object offset 0x80.")]
+            [DisplayName("Hits before breaking")]
+            [Description("Break gimmick objects (entry type 7) only. How many hits the wall takes before its first break effect plays. Only used when Always create is Yes; otherwise the game uses 1.")]
             public int BreakableWallValue1 { get; set; }
 
             [Category("Breakable wall")]
-            [DisplayName("Value 2  [0x84]")]
-            [Description("Unknown signed 32-bit breakable-wall parameter preserved at object offset 0x84.")]
-            public int BreakableWallValue2 { get; set; }
+            [DisplayName("Always create")]
+            [Description("Break gimmick objects (entry type 7) only. The game normally creates them only in battle modes with stage gimmicks turned on. Yes creates the object in every mode and turns on Hits before breaking.")]
+            public AlwaysCreateMode BreakableWallValue2 { get; set; }
+
+            [Category("Rendering and physics")]
+            [DisplayName("Physics value")]
+            [Description("Passed to the breakable-object physics when Rigid body is on. It is 0 in every stock object, and its exact effect was not traced.")]
+            public int PhysicsValue { get; set; }
+
+            [Category("Animation")]
+            [DisplayName("Random delay")]
+            [Description("Animated objects only (entry types 1 and 3). On makes the animation wait a random number of frames, between Random delay min and Random delay max, before it plays.")]
+            public RandomDelayMode RandomDelay { get; set; }
 
             [Category("Breakable wall")]
-            [DisplayName("Effect 1  [0x78]")]
+            [DisplayName("Sound frame")]
+            [Description("Gimmick objects only (entry types 7 to 9). The animation frame on which the gimmick sound plays. -1 means it never plays.")]
+            public int SoundFrame { get; set; }
+
+            [Category("Unused")]
+            [DisplayName("Unused value")]
+            [Description("The game copies this value when it loads the stage but never reads it. It is saved unchanged.")]
+            public int UnusedValue { get; set; }
+
+            [Category("Breakable wall")]
+            [DisplayName("Effect 1")]
             [Description("Primary breakable-wall effect resource/name.")]
             public string BreakableWallEffect01 { get; set; } = "";
 
             [Category("Breakable wall")]
-            [DisplayName("Effect 2  [0x88]")]
+            [DisplayName("Effect 2")]
             [Description("Secondary breakable-wall effect resource/name.")]
             public string BreakableWallEffect02 { get; set; } = "";
 
             [Category("Breakable wall")]
-            [DisplayName("Effect 3  [0x90]")]
+            [DisplayName("Effect 3")]
             [Description("Tertiary breakable-wall effect resource/name.")]
             public string BreakableWallEffect03 { get; set; } = "";
 
             [Category("Breakable wall")]
-            [DisplayName("Sound  [0xA0]")]
-            [Description("Sound cue or resource used when the wall breaks.")]
+            [DisplayName("Gimmick sound")]
+            [Description("Gimmick objects only (entry types 7 to 9). Name of the sound effect played on Sound frame.")]
             public string BreakableWallSound { get; set; } = "";
 
             [Category("Breakable wall")]
-            [DisplayName("Volume  [0x98]")]
-            [Description("Break sound volume multiplier.")]
+            [DisplayName("Gimmick scale")]
+            [Description("Action gimmick objects only (entry type 8). Size of the object; 1.0 is normal size. Other object types ignore it.")]
             public float BreakableWallVolume { get; set; }
 
             [Category("Breakable object")]
-            [DisplayName("Object path  [0x38]")]
+            [DisplayName("Object path")]
             [Description("Resource path used for breakable-object behavior.")]
             public string BreakableObjectPath { get; set; } = "";
 
             [Category("Breakable object")]
-            [DisplayName("Effect 1  [0x40]")]
+            [DisplayName("Effect 1")]
             [Description("First breakable-object effect resource/name.")]
             public string BreakableObjectEffect01 { get; set; } = "";
 
             [Category("Breakable object")]
-            [DisplayName("Effect 2  [0x50]")]
+            [DisplayName("Effect 2")]
             [Description("Second breakable-object effect resource/name.")]
             public string BreakableObjectEffect02 { get; set; } = "";
 
             [Category("Breakable object")]
-            [DisplayName("Effect 3  [0x60]")]
+            [DisplayName("Effect 3")]
             [Description("Third breakable-object effect resource/name.")]
             public string BreakableObjectEffect03 { get; set; } = "";
 
             [Category("Breakable object")]
-            [DisplayName("Effect 1 speed  [0x48]")]
+            [DisplayName("Effect 1 speed")]
             [Description("Speed/intensity paired with breakable-object effect 1.")]
             public float BreakableObjectSpeed01 { get; set; }
 
             [Category("Breakable object")]
-            [DisplayName("Effect 2 speed  [0x58]")]
+            [DisplayName("Effect 2 speed")]
             [Description("Speed/intensity paired with breakable-object effect 2.")]
             public float BreakableObjectSpeed02 { get; set; }
 
             [Category("Breakable object")]
-            [DisplayName("Effect 3 speed  [0x68]")]
+            [DisplayName("Effect 3 speed")]
             [Description("Speed/intensity paired with breakable-object effect 3.")]
             public float BreakableObjectSpeed03 { get; set; }
 
-            [Category("Advanced / preserved")]
-            [DisplayName("Breakable constant A  [0x70]")]
-            [Description("Preserved integer normally equal to 0x3C (60). Change only when the target format requires it.")]
+            [Category("Animation")]
+            [DisplayName("Random delay min (frames)")]
+            [Description("Shortest random wait before the animation plays, used when Random delay is On. 60 in every stock object.")]
             public int BreakableConstantA { get; set; } = 0x3C;
 
-            [Category("Advanced / preserved")]
-            [DisplayName("Breakable constant B  [0x74]")]
-            [Description("Preserved integer normally equal to 0x78 (120). Change only when the target format requires it.")]
+            [Category("Animation")]
+            [DisplayName("Random delay max (frames)")]
+            [Description("Longest random wait before the animation plays, used when Random delay is On. 120 in every stock object.")]
             public int BreakableConstantB { get; set; } = 0x78;
 
             [Browsable(false)]
@@ -1494,6 +1485,10 @@ namespace NSUNS4_Character_Manager.Misc
                     BreakableObjectSpeed03 = BreakableObjectSpeed03,
                     BreakableConstantA = BreakableConstantA,
                     BreakableConstantB = BreakableConstantB,
+                    PhysicsValue = PhysicsValue,
+                    RandomDelay = RandomDelay,
+                    SoundFrame = SoundFrame,
+                    UnusedValue = UnusedValue,
                     RawRecord = RawRecord == null ? new byte[0xB0] : (byte[])RawRecord.Clone()
                 };
             }
@@ -1508,282 +1503,287 @@ namespace NSUNS4_Character_Manager.Misc
         private sealed class StageInfoStage
         {
             [Category("Identity and environment")]
-            [DisplayName("Stage name  [0x00]")]
-            [Description("Stage identifier stored as an 8-byte string pointer in the 0x130-byte stage record.")]
+            [DisplayName("Stage name")]
+            [Description("Stage name the game uses to find this stage, e.g. STAGE_A00.")]
             public string StageName { get; set; } = "";
 
             [Category("Identity and environment")]
-            [DisplayName("Stage message ID  [0x08]")]
+            [DisplayName("Stage message ID")]
             [Description("Message/localization identifier associated with the stage.")]
             public string StageMessageID { get; set; } = "";
 
             [Category("Identity and environment")]
-            [DisplayName("Stage filter  [0x10]")]
+            [DisplayName("Stage filter")]
             [Description("Optional post-processing stage-filter resource or identifier.")]
             public string StageFilter { get; set; } = "";
 
             [Category("Identity and environment")]
-            [DisplayName("Weather  [0x38]")]
+            [DisplayName("Weather")]
             [Description("Weather preset index. Resource synchronization uses this value to maintain weather-related paths.")]
             public int Weather { get; set; }
 
             [Category("Lighting colors")]
-            [DisplayName("Player ambient color  [0x3C]")]
+            [DisplayName("Player ambient color")]
             [Description("Packed ARGB player ambient-light color.")]
             public Color PlayerAmbientColor { get; set; }
 
             [Category("Lighting colors")]
-            [DisplayName("Ray cutoff shade color  [0x40]")]
+            [DisplayName("Ray cutoff shade color")]
             [Description("Packed ARGB shade color used by ray cutoff lighting.")]
             public Color RayCutOffShadeColor { get; set; }
 
             [Category("Lighting colors")]
-            [DisplayName("Effect ambient color  [0x44]")]
+            [DisplayName("Effect ambient color")]
             [Description("Packed ARGB ambient color applied to effects.")]
             public Color EffectAmbientColor { get; set; }
 
             [Category("Lighting colors")]
-            [DisplayName("Unknown color  [0x48]")]
-            [Description("Preserved packed ARGB color at stage offset 0x48; its game-facing purpose is not yet confirmed.")]
+            [DisplayName("Unknown color")]
+            [Description("The game copies this color into the stage lighting settings, but no code that reads it was found. It is saved unchanged.")]
             public Color UnknownColor { get; set; }
 
             [Category("Brightness and contrast")]
-            [DisplayName("Enable adjustment  [0x4C]")]
+            [DisplayName("Enable adjustment")]
             [Description("Enables the stage brightness/contrast adjustment block.")]
             public bool EnableBrightnessAdjustment { get; set; }
 
             [Category("Brightness and contrast")]
-            [DisplayName("Brightness  [0x50]")]
+            [DisplayName("Brightness")]
             [Description("Stage brightness adjustment value.")]
             public float Brightness { get; set; }
 
             [Category("Brightness and contrast")]
-            [DisplayName("Contrast  [0x54]")]
+            [DisplayName("Contrast")]
             [Description("Stage contrast adjustment value.")]
             public float Contrast { get; set; }
 
             [Category("Lens flare")]
-            [DisplayName("Enable lens flare  [0x58]")]
+            [DisplayName("Enable lens flare")]
             [Description("Enables the lens-flare effect and its managed resource path.")]
             public bool EnableLensFlare { get; set; }
 
             [Category("Lens flare")]
-            [DisplayName("Preset  [0x5C]")]
+            [DisplayName("Preset")]
             [Description("Lens-flare preset/index. Resource synchronization derives the flare resource from this value.")]
             public int LensFlare { get; set; }
 
             [Category("Lens flare")]
-            [DisplayName("Position X  [0x60]")]
+            [DisplayName("Position X")]
             [Description("Lens-flare position or direction X component.")]
             public float LensFlarePositionX { get; set; }
 
             [Category("Lens flare")]
-            [DisplayName("Position Y  [0x64]")]
+            [DisplayName("Position Y")]
             [Description("Lens-flare position or direction Y component.")]
             public float LensFlarePositionY { get; set; }
 
             [Category("Lens flare")]
-            [DisplayName("Position Z  [0x68]")]
+            [DisplayName("Position Z")]
             [Description("Lens-flare position or direction Z component.")]
             public float LensFlarePositionZ { get; set; }
 
             [Category("Lens flare")]
-            [DisplayName("Alpha  [0x6C]")]
+            [DisplayName("Alpha")]
             [Description("Lens-flare opacity/intensity multiplier.")]
             public float LensFlareAlpha { get; set; }
 
             [Category("Lighting colors")]
-            [DisplayName("Parallel ambient color  [0x70]")]
+            [DisplayName("Parallel ambient color")]
             [Description("Packed ARGB parallel/directional ambient-light color.")]
             public Color ParallelAmbientColor { get; set; }
 
             [Category("Lighting colors")]
-            [DisplayName("Ray cutoff normal color  [0x74]")]
+            [DisplayName("Ray cutoff normal color")]
             [Description("Packed ARGB normal color used by ray cutoff lighting.")]
             public Color RayCutOffNormalColor { get; set; }
 
             [Category("Light direction and shadow")]
-            [DisplayName("Light direction X  [0x78]")]
+            [DisplayName("Light direction X")]
             [Description("Main light direction X component.")]
             public float LightPointDirectionX { get; set; }
 
             [Category("Light direction and shadow")]
-            [DisplayName("Light direction Y  [0x7C]")]
+            [DisplayName("Light direction Y")]
             [Description("Main light direction Y component.")]
             public float LightPointDirectionY { get; set; }
 
             [Category("Light direction and shadow")]
-            [DisplayName("Light direction Z  [0x80]")]
+            [DisplayName("Light direction Z")]
             [Description("Main light direction Z component.")]
             public float LightPointDirectionZ { get; set; }
 
             [Category("Light direction and shadow")]
-            [DisplayName("Enable shadow color  [0x84]")]
+            [DisplayName("Enable shadow color")]
             [Description("Enables the custom packed shadow color.")]
             public bool EnableShadowColor { get; set; }
 
             [Category("Light direction and shadow")]
-            [DisplayName("Shadow color  [0x88]")]
+            [DisplayName("Shadow color")]
             [Description("Packed ARGB custom shadow color.")]
             public Color ShadowColor { get; set; }
 
             [Category("Fog")]
-            [DisplayName("Enable fog  [0x8C]")]
+            [DisplayName("Enable fog")]
             [Description("Enables the stage fog block.")]
             public bool EnableFog { get; set; }
 
             [Category("Fog")]
-            [DisplayName("Start distance  [0x90]")]
+            [DisplayName("Start distance")]
             [Description("Distance at which fog begins.")]
             public float FogStartDistance { get; set; }
 
             [Category("Fog")]
-            [DisplayName("End distance  [0x94]")]
+            [DisplayName("End distance")]
             [Description("Distance at which fog reaches its configured extent.")]
             public float FogEndDistance { get; set; }
 
             [Category("Fog")]
-            [DisplayName("Strength  [0x98]")]
+            [DisplayName("Strength")]
             [Description("Fog density/strength value.")]
             public float FogStrength { get; set; }
 
             [Category("Fog")]
-            [DisplayName("Color  [0x9C]")]
+            [DisplayName("Color")]
             [Description("Packed ARGB fog color.")]
             public Color FogColor { get; set; }
 
             [Category("Monochrome filter")]
-            [DisplayName("Enable mono filter  [0xA0]")]
+            [DisplayName("Enable mono filter")]
             [Description("Enables the monochrome color-filter block.")]
             public bool EnableMonoColorFilter { get; set; }
 
             [Category("Monochrome filter")]
-            [DisplayName("Blue tone  [0xA4]")]
+            [DisplayName("Blue tone")]
             [Description("Blue contribution to the monochrome filter.")]
             public float MonoBlueTone { get; set; }
 
             [Category("Monochrome filter")]
-            [DisplayName("Red tone  [0xA8]")]
+            [DisplayName("Red tone")]
             [Description("Red contribution to the monochrome filter.")]
             public float MonoRedTone { get; set; }
 
             [Category("Monochrome filter")]
-            [DisplayName("Alpha  [0xAC]")]
+            [DisplayName("Alpha")]
             [Description("Monochrome filter blend amount.")]
             public float MonoAlpha { get; set; }
 
             [Category("Glare")]
-            [DisplayName("Enable glare  [0xB0]")]
+            [DisplayName("Enable glare")]
             [Description("Enables the glare/bloom block.")]
             public bool EnableGlareEffect { get; set; }
 
             [Category("Glare")]
-            [DisplayName("Luminance threshold  [0xB4]")]
+            [DisplayName("Luminance threshold")]
             [Description("Minimum luminance used to generate glare.")]
             public float GlareLuminanceThreshold { get; set; }
 
             [Category("Glare")]
-            [DisplayName("Subtracted amount  [0xB8]")]
+            [DisplayName("Subtracted amount")]
             [Description("Amount subtracted during glare extraction.")]
             public float GlareSubtracted { get; set; }
 
             [Category("Glare")]
-            [DisplayName("Composition strength  [0xBC]")]
+            [DisplayName("Composition strength")]
             [Description("Strength used when compositing glare back into the scene.")]
             public float GlareCompositionStrength { get; set; }
 
+            [Category("Glare and soft focus")]
+            [DisplayName("Unknown value")]
+            [Description("Stored between the glare and soft focus settings. The game copies it into the stage lighting settings, but no code that reads it was found. It is 0 in every stock stage and is saved unchanged.")]
+            public int UnusedGlareValue { get; set; }
+
             [Category("Soft focus")]
-            [DisplayName("Enable soft focus  [0xC4]")]
+            [DisplayName("Enable soft focus")]
             [Description("Enables the soft-focus post-processing block.")]
             public bool EnableSoftFocus { get; set; }
 
             [Category("Soft focus")]
-            [DisplayName("Strength  [0xC8]")]
+            [DisplayName("Strength")]
             [Description("Soft-focus intensity.")]
             public float SoftFocusStrength { get; set; }
 
             [Category("Depth of field")]
-            [DisplayName("Enable DOF blur  [0xCC]")]
+            [DisplayName("Enable DOF blur")]
             [Description("Enables depth-of-field blur.")]
             public bool EnableDOFBlur { get; set; }
 
             [Category("Depth of field")]
-            [DisplayName("Focal length  [0xD0]")]
+            [DisplayName("Focal length")]
             [Description("Depth-of-field focal length/focus point.")]
             public float DOFFocalLength { get; set; }
 
             [Category("Depth of field")]
-            [DisplayName("Short distance  [0xD4]")]
+            [DisplayName("Short distance")]
             [Description("Near depth-of-field distance.")]
             public float DOFShortDistance { get; set; }
 
             [Category("Depth of field")]
-            [DisplayName("Long distance  [0xD8]")]
+            [DisplayName("Long distance")]
             [Description("Far depth-of-field distance.")]
             public float DOFLongDistance { get; set; }
 
             [Category("Depth of field")]
-            [DisplayName("Alpha  [0xDC]")]
+            [DisplayName("Alpha")]
             [Description("Depth-of-field blend/opacity amount.")]
             public float DOFAlpha { get; set; }
 
             [Category("Depth of field")]
-            [DisplayName("Enable edge blur  [0xE0]")]
+            [DisplayName("Enable edge blur")]
             [Description("Enables the depth-of-field edge-blur option.")]
             public bool EnableDOFEdgeBlur { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("Enable sun shaft  [0xE4]")]
+            [DisplayName("Enable sun shaft")]
             [Description("Enables the sun-shaft/god-ray block.")]
             public bool EnableSunShaft { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("Start distance  [0xE8]")]
+            [DisplayName("Start distance")]
             [Description("Sun-shaft start distance.")]
             public float SunShaftStartDistance { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("End distance  [0xEC]")]
+            [DisplayName("End distance")]
             [Description("Sun-shaft end distance.")]
             public float SunShaftEndDistance { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("Alpha  [0xF0]")]
+            [DisplayName("Alpha")]
             [Description("Sun-shaft opacity/intensity multiplier.")]
             public float SunShaftAlpha { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("Color  [0xF4]")]
+            [DisplayName("Color")]
             [Description("Packed ARGB sun-shaft color.")]
             public Color SunShaftColor { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("Direction X  [0xF8]")]
+            [DisplayName("Direction X")]
             [Description("Sun-shaft direction X component.")]
             public float SunShaftDirectionX { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("Direction Y  [0xFC]")]
+            [DisplayName("Direction Y")]
             [Description("Sun-shaft direction Y component.")]
             public float SunShaftDirectionY { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("Direction Z  [0x100]")]
+            [DisplayName("Direction Z")]
             [Description("Sun-shaft direction Z component.")]
             public float SunShaftDirectionZ { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("Blur width  [0x104]")]
+            [DisplayName("Blur width")]
             [Description("Width/radius of the sun-shaft blur.")]
             public float SunShaftBlurWidth { get; set; }
 
             [Category("Sun shaft")]
-            [DisplayName("Attenuation coefficient  [0x108]")]
+            [DisplayName("Attenuation coefficient")]
             [Description("Distance attenuation coefficient for sun shafts.")]
             public float SunShaftAttenuationCoefficient { get; set; }
 
             [Category("Lighting colors")]
-            [DisplayName("Rock color  [0x10C]")]
+            [DisplayName("Rock color")]
             [Description("Packed ARGB color adjustment applied to rock/environment rendering.")]
             public Color RockColor { get; set; }
 
@@ -1865,6 +1865,7 @@ namespace NSUNS4_Character_Manager.Misc
                 GlareLuminanceThreshold = source.GlareLuminanceThreshold;
                 GlareSubtracted = source.GlareSubtracted;
                 GlareCompositionStrength = source.GlareCompositionStrength;
+                UnusedGlareValue = source.UnusedGlareValue;
                 EnableSoftFocus = source.EnableSoftFocus;
                 SoftFocusStrength = source.SoftFocusStrength;
                 EnableDOFBlur = source.EnableDOFBlur;
@@ -1927,6 +1928,7 @@ namespace NSUNS4_Character_Manager.Misc
                         case 0x24: return 0x14;
                         case 0x28: return 0x18;
                         case 0x2C: return 0x1C;
+                        case 0x30: return 0x20;
                         case 0x38: return 0x24;
                         case 0x40: return 0x28;
                         case 0x48: return 0x2C;
@@ -1934,6 +1936,7 @@ namespace NSUNS4_Character_Manager.Misc
                         case 0x58: return 0x34;
                         case 0x60: return 0x38;
                         case 0x68: return 0x3C;
+                        case 0x6C: return 0x40;
                         case 0x70: return 0x44;
                         case 0x74: return 0x48;
                         case 0x78: return 0x4C;
@@ -1943,6 +1946,8 @@ namespace NSUNS4_Character_Manager.Misc
                         case 0x90: return 0x5C;
                         case 0x98: return 0x60;
                         case 0xA0: return 0x64;
+                        case 0xA8: return 0x68;
+                        case 0xAC: return 0x6C;
                         default: throw new ArgumentOutOfRangeException(nameof(x64));
                     }
                 }
@@ -2025,9 +2030,13 @@ namespace NSUNS4_Character_Manager.Misc
                         stageObject.BreakableObjectSpeed03 = ReadSingle(data, objectEntry + layout.ObjectOffset(0x68));
                         stageObject.BreakableConstantA = ReadInt32(data, objectEntry + layout.ObjectOffset(0x70));
                         stageObject.BreakableConstantB = ReadInt32(data, objectEntry + layout.ObjectOffset(0x74));
+                        stageObject.PhysicsValue = ReadInt32(data, objectEntry + layout.ObjectOffset(0x30));
+                        stageObject.RandomDelay = (RandomDelayMode)ReadInt32(data, objectEntry + layout.ObjectOffset(0x6C));
+                        stageObject.SoundFrame = ReadInt32(data, objectEntry + layout.ObjectOffset(0xA8));
+                        stageObject.UnusedValue = ReadInt32(data, objectEntry + layout.ObjectOffset(0xAC));
                         stageObject.BreakableWallEffect01 = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x78));
                         stageObject.BreakableWallValue1 = ReadInt32(data, objectEntry + layout.ObjectOffset(0x80));
-                        stageObject.BreakableWallValue2 = ReadInt32(data, objectEntry + layout.ObjectOffset(0x84));
+                        stageObject.BreakableWallValue2 = (AlwaysCreateMode)ReadInt32(data, objectEntry + layout.ObjectOffset(0x84));
                         stageObject.BreakableWallEffect02 = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x88));
                         stageObject.BreakableWallEffect03 = ReadRelativeString(data, objectEntry + layout.ObjectOffset(0x90));
                         stageObject.BreakableWallVolume = ReadSingle(data, objectEntry + layout.ObjectOffset(0x98));
@@ -2071,6 +2080,7 @@ namespace NSUNS4_Character_Manager.Misc
                     stage.GlareLuminanceThreshold = ReadSingle(data, settings + 0xB4);
                     stage.GlareSubtracted = ReadSingle(data, settings + 0xB8);
                     stage.GlareCompositionStrength = ReadSingle(data, settings + 0xBC);
+                    stage.UnusedGlareValue = ReadInt32(data, settings + 0xC0);
                     stage.EnableSoftFocus = ReadInt32(data, settings + 0xC4) != 0;
                     stage.SoftFocusStrength = ReadSingle(data, settings + 0xC8);
                     stage.EnableDOFBlur = ReadInt32(data, settings + 0xCC) != 0;
@@ -2124,7 +2134,7 @@ namespace NSUNS4_Character_Manager.Misc
                 writer.Write(new byte[16] { 0,0,0,0, 0,0,0,1, 0,0,0,2, 0,0,0,3 });
 
                 int totalLength = writer.Length;
-                int pathLength = pathPointer - 127;
+                int pathLength = pathPointer - ContainerHeader.Length;
                 int nameLength = namePointer - pathPointer;
                 int sectionLength = sectionPointer - namePointer - addedBytes;
                 int fullLength = totalLength - 68 + 40;
@@ -2217,6 +2227,7 @@ namespace NSUNS4_Character_Manager.Misc
                     writer.WriteSingleAt(settings + 0xB4, stage.GlareLuminanceThreshold);
                     writer.WriteSingleAt(settings + 0xB8, stage.GlareSubtracted);
                     writer.WriteSingleAt(settings + 0xBC, stage.GlareCompositionStrength);
+                    writer.WriteLE32At(settings + 0xC0, stage.UnusedGlareValue);
                     writer.WriteBool32At(settings + 0xC4, stage.EnableSoftFocus);
                     writer.WriteSingleAt(settings + 0xC8, stage.SoftFocusStrength);
                     writer.WriteBool32At(settings + 0xCC, stage.EnableDOFBlur);
@@ -2269,7 +2280,11 @@ namespace NSUNS4_Character_Manager.Misc
                         writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x74), stageObject.BreakableConstantB);
                         WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x78), stageObject.BreakableWallEffect01);
                         writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x80), stageObject.BreakableWallValue1);
-                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x84), stageObject.BreakableWallValue2);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x84), (int)stageObject.BreakableWallValue2);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x30), stageObject.PhysicsValue);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0x6C), (int)stageObject.RandomDelay);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0xA8), stageObject.SoundFrame);
+                        writer.WriteLE32At(objectEntry + layout.ObjectOffset(0xAC), stageObject.UnusedValue);
                         WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x88), stageObject.BreakableWallEffect02);
                         WriteRelativeString(writer, strings, objectEntry + layout.ObjectOffset(0x90), stageObject.BreakableWallEffect03);
                         writer.WriteSingleAt(objectEntry + layout.ObjectOffset(0x98), stageObject.BreakableWallVolume);
@@ -2295,6 +2310,10 @@ namespace NSUNS4_Character_Manager.Misc
 
             private static void WriteRelativeString(ByteBuilder writer, SortedDictionary<int, string> strings, int pointerSlot, string value)
             {
+                // Stock files store most empty strings as a null pointer. Keep a slot null
+                // when its text is empty and the source record had a null pointer there.
+                if (string.IsNullOrEmpty(value) && writer.IsZero64At(pointerSlot))
+                    return;
                 if (strings != null)
                 {
                     strings.Add(pointerSlot, value);
@@ -2429,7 +2448,7 @@ namespace NSUNS4_Character_Manager.Misc
             private static readonly byte[] ContainerHeader =
             {
                 0x4E,0x55,0x43,0x43,0,0,0,0x79,0,0,0,0,0,0,0,0,
-                0,0,0x80,0xBC,0,0,0,3,0,0x79,0,0,0,0,4,
+                0,0,0x80,0xBC,0,0,0,3,0,0x79,0,0,0,0,0,4,
                 0,0,0,0x3B,0,0,1,0x49,0,0,0x4C,0xE3,0,0,1,0x4B,
                 0,0,0x0F,0x6F,0,0,1,0x4B,0,0,0x0F,0x84,0,0,5,0x20,
                 0,0,0,0,0x6E,0x75,0x63,0x63,0x43,0x68,0x75,0x6E,0x6B,0x4E,0x75,0x6C,
@@ -2445,6 +2464,14 @@ namespace NSUNS4_Character_Manager.Misc
             public int Length { get; private set; }
 
             public ByteBuilder(int capacity) { _buffer = new byte[Math.Max(256, capacity)]; }
+
+            // True when the 8 bytes at offset are all zero (a null string pointer).
+            public bool IsZero64At(int offset)
+            {
+                if (offset < 0 || offset + 8 > Length) return false;
+                for (int i = 0; i < 8; i++) if (_buffer[offset + i] != 0) return false;
+                return true;
+            }
 
             public void Write(byte[] bytes)
             {

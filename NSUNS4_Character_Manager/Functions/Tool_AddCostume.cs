@@ -297,7 +297,7 @@ namespace NSUNS4_Character_Manager
             unlock.EntryCount = unlock.EntryList.Count;
 
             // Open roster tool
-            Tool_RosterEditor csp = new Tool_RosterEditor();
+            Tool_CharacterSelectParamEditor csp = new Tool_CharacterSelectParamEditor();
             csp.OpenFile(Main.cspPath);
 
             // Find roster ID
@@ -376,7 +376,7 @@ namespace NSUNS4_Character_Manager
                 return 5;
             }
             // Open player_icon tool
-            Tools.Tool_IconEditor icon = new Tools.Tool_IconEditor();
+            Tools.Tool_PlayerIconEditor icon = new Tools.Tool_PlayerIconEditor();
             icon.OpenFile(Main.iconPath);
             icon.AddID_costume(iconID, dpp_costId);
 

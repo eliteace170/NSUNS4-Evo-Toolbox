@@ -106,15 +106,6 @@ namespace NSUNS4_Character_Manager.Misc
             this._colorsGrid = new System.Windows.Forms.PropertyGrid();
             this._lensExposureTab = new System.Windows.Forms.TabPage();
             this._lensExposureGrid = new System.Windows.Forms.PropertyGrid();
-            this._formatInfoTab = new System.Windows.Forms.TabPage();
-            this._formatLayout = new System.Windows.Forms.TableLayoutPanel();
-            this._formatSummaryLabel = new System.Windows.Forms.Label();
-            this._formatNotesLabel = new System.Windows.Forms.Label();
-            this._rawRecordSplit = new System.Windows.Forms.SplitContainer();
-            this._rawStageGroup = new System.Windows.Forms.GroupBox();
-            this._rawStageText = new System.Windows.Forms.TextBox();
-            this._rawObjectGroup = new System.Windows.Forms.GroupBox();
-            this._rawObjectText = new System.Windows.Forms.TextBox();
             this._stageSettingsActions = new System.Windows.Forms.TableLayoutPanel();
             this._copySettingsButton = new System.Windows.Forms.Button();
             this._pasteSettingsButton = new System.Windows.Forms.Button();
@@ -151,14 +142,6 @@ namespace NSUNS4_Character_Manager.Misc
             this._lightPointTab.SuspendLayout();
             this._colorsTab.SuspendLayout();
             this._lensExposureTab.SuspendLayout();
-            this._formatInfoTab.SuspendLayout();
-            this._formatLayout.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this._rawRecordSplit)).BeginInit();
-            this._rawRecordSplit.Panel1.SuspendLayout();
-            this._rawRecordSplit.Panel2.SuspendLayout();
-            this._rawRecordSplit.SuspendLayout();
-            this._rawStageGroup.SuspendLayout();
-            this._rawObjectGroup.SuspendLayout();
             this._stageSettingsActions.SuspendLayout();
             this._statusStrip.SuspendLayout();
             this.SuspendLayout();
@@ -220,9 +203,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _syncPathButton
             // 
             this._syncPathButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._syncPathButton.Location = new System.Drawing.Point(313, 3);
+            this._syncPathButton.Location = new System.Drawing.Point(312, 2);
+            this._syncPathButton.Margin = new System.Windows.Forms.Padding(2);
             this._syncPathButton.Name = "_syncPathButton";
-            this._syncPathButton.Size = new System.Drawing.Size(62, 20);
+            this._syncPathButton.Size = new System.Drawing.Size(64, 28);
             this._syncPathButton.TabIndex = 4;
             this._syncPathButton.Text = "Sync";
             this._toolTip.SetToolTip(this._syncPathButton, "Synchronize known weather and lens-flare resources.");
@@ -434,7 +418,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._stagePanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 27F));
             this._stagePanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this._stagePanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 154F));
-            this._stagePanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 68F));
+            this._stagePanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 78F));
             this._stagePanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 21F));
             this._stagePanel.Size = new System.Drawing.Size(324, 696);
             this._stagePanel.TabIndex = 0;
@@ -458,7 +442,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._stageList.ItemHeight = 15;
             this._stageList.Location = new System.Drawing.Point(3, 51);
             this._stageList.Name = "_stageList";
-            this._stageList.Size = new System.Drawing.Size(318, 399);
+            this._stageList.Size = new System.Drawing.Size(318, 389);
             this._stageList.TabIndex = 2;
             this._stageList.SelectedIndexChanged += new System.EventHandler(this.StageList_SelectedIndexChanged);
             // 
@@ -466,7 +450,7 @@ namespace NSUNS4_Character_Manager.Misc
             // 
             this._stageIdentityGroup.Controls.Add(this._stageIdentityLayout);
             this._stageIdentityGroup.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._stageIdentityGroup.Location = new System.Drawing.Point(3, 456);
+            this._stageIdentityGroup.Location = new System.Drawing.Point(3, 446);
             this._stageIdentityGroup.Name = "_stageIdentityGroup";
             this._stageIdentityGroup.Padding = new System.Windows.Forms.Padding(6);
             this._stageIdentityGroup.Size = new System.Drawing.Size(318, 148);
@@ -553,20 +537,21 @@ namespace NSUNS4_Character_Manager.Misc
             this._stageActions.Controls.Add(this._moveStageUpButton, 1, 1);
             this._stageActions.Controls.Add(this._moveStageDownButton, 2, 1);
             this._stageActions.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._stageActions.Location = new System.Drawing.Point(3, 610);
+            this._stageActions.Location = new System.Drawing.Point(3, 600);
             this._stageActions.Name = "_stageActions";
             this._stageActions.RowCount = 2;
             this._stageActions.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
             this._stageActions.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
-            this._stageActions.Size = new System.Drawing.Size(318, 62);
+            this._stageActions.Size = new System.Drawing.Size(318, 72);
             this._stageActions.TabIndex = 4;
             // 
             // _saveStageButton
             // 
             this._saveStageButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._saveStageButton.Location = new System.Drawing.Point(3, 3);
+            this._saveStageButton.Location = new System.Drawing.Point(2, 2);
+            this._saveStageButton.Margin = new System.Windows.Forms.Padding(2);
             this._saveStageButton.Name = "_saveStageButton";
-            this._saveStageButton.Size = new System.Drawing.Size(100, 25);
+            this._saveStageButton.Size = new System.Drawing.Size(102, 32);
             this._saveStageButton.TabIndex = 0;
             this._saveStageButton.Text = "Save";
             this._saveStageButton.UseVisualStyleBackColor = true;
@@ -575,9 +560,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _addStageButton
             // 
             this._addStageButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._addStageButton.Location = new System.Drawing.Point(109, 3);
+            this._addStageButton.Location = new System.Drawing.Point(108, 2);
+            this._addStageButton.Margin = new System.Windows.Forms.Padding(2);
             this._addStageButton.Name = "_addStageButton";
-            this._addStageButton.Size = new System.Drawing.Size(100, 25);
+            this._addStageButton.Size = new System.Drawing.Size(102, 32);
             this._addStageButton.TabIndex = 1;
             this._addStageButton.Text = "Add";
             this._addStageButton.UseVisualStyleBackColor = true;
@@ -586,9 +572,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _duplicateStageButton
             // 
             this._duplicateStageButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._duplicateStageButton.Location = new System.Drawing.Point(215, 3);
+            this._duplicateStageButton.Location = new System.Drawing.Point(214, 2);
+            this._duplicateStageButton.Margin = new System.Windows.Forms.Padding(2);
             this._duplicateStageButton.Name = "_duplicateStageButton";
-            this._duplicateStageButton.Size = new System.Drawing.Size(100, 25);
+            this._duplicateStageButton.Size = new System.Drawing.Size(102, 32);
             this._duplicateStageButton.TabIndex = 2;
             this._duplicateStageButton.Text = "Add Copy";
             this._duplicateStageButton.UseVisualStyleBackColor = true;
@@ -597,9 +584,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _deleteStageButton
             // 
             this._deleteStageButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._deleteStageButton.Location = new System.Drawing.Point(3, 34);
+            this._deleteStageButton.Location = new System.Drawing.Point(2, 38);
+            this._deleteStageButton.Margin = new System.Windows.Forms.Padding(2);
             this._deleteStageButton.Name = "_deleteStageButton";
-            this._deleteStageButton.Size = new System.Drawing.Size(100, 25);
+            this._deleteStageButton.Size = new System.Drawing.Size(102, 32);
             this._deleteStageButton.TabIndex = 3;
             this._deleteStageButton.Text = "Delete";
             this._deleteStageButton.UseVisualStyleBackColor = true;
@@ -608,9 +596,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _moveStageUpButton
             // 
             this._moveStageUpButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._moveStageUpButton.Location = new System.Drawing.Point(109, 34);
+            this._moveStageUpButton.Location = new System.Drawing.Point(108, 38);
+            this._moveStageUpButton.Margin = new System.Windows.Forms.Padding(2);
             this._moveStageUpButton.Name = "_moveStageUpButton";
-            this._moveStageUpButton.Size = new System.Drawing.Size(100, 25);
+            this._moveStageUpButton.Size = new System.Drawing.Size(102, 32);
             this._moveStageUpButton.TabIndex = 4;
             this._moveStageUpButton.Text = "Move Up";
             this._moveStageUpButton.UseVisualStyleBackColor = true;
@@ -619,9 +608,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _moveStageDownButton
             // 
             this._moveStageDownButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._moveStageDownButton.Location = new System.Drawing.Point(215, 34);
+            this._moveStageDownButton.Location = new System.Drawing.Point(214, 38);
+            this._moveStageDownButton.Margin = new System.Windows.Forms.Padding(2);
             this._moveStageDownButton.Name = "_moveStageDownButton";
-            this._moveStageDownButton.Size = new System.Drawing.Size(100, 25);
+            this._moveStageDownButton.Size = new System.Drawing.Size(102, 32);
             this._moveStageDownButton.TabIndex = 5;
             this._moveStageDownButton.Text = "Move Down";
             this._moveStageDownButton.UseVisualStyleBackColor = true;
@@ -677,7 +667,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._resourcePathsLayout.RowCount = 3;
             this._resourcePathsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this._resourcePathsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 27F));
-            this._resourcePathsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
+            this._resourcePathsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
             this._resourcePathsLayout.Size = new System.Drawing.Size(384, 149);
             this._resourcePathsLayout.TabIndex = 0;
             // 
@@ -689,14 +679,14 @@ namespace NSUNS4_Character_Manager.Misc
             this._pathList.ItemHeight = 15;
             this._pathList.Location = new System.Drawing.Point(3, 3);
             this._pathList.Name = "_pathList";
-            this._pathList.Size = new System.Drawing.Size(378, 84);
+            this._pathList.Size = new System.Drawing.Size(378, 78);
             this._pathList.TabIndex = 0;
             this._pathList.SelectedIndexChanged += new System.EventHandler(this.PathList_SelectedIndexChanged);
             // 
             // _pathEditorTextBox
             // 
             this._pathEditorTextBox.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._pathEditorTextBox.Location = new System.Drawing.Point(3, 93);
+            this._pathEditorTextBox.Location = new System.Drawing.Point(3, 87);
             this._pathEditorTextBox.Name = "_pathEditorTextBox";
             this._pathEditorTextBox.Size = new System.Drawing.Size(378, 23);
             this._pathEditorTextBox.TabIndex = 1;
@@ -718,19 +708,20 @@ namespace NSUNS4_Character_Manager.Misc
             this._pathActions.Controls.Add(this._movePathDownButton, 4, 0);
             this._pathActions.Controls.Add(this._syncPathButton, 5, 0);
             this._pathActions.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._pathActions.Location = new System.Drawing.Point(3, 120);
+            this._pathActions.Location = new System.Drawing.Point(3, 114);
             this._pathActions.Name = "_pathActions";
             this._pathActions.RowCount = 1;
             this._pathActions.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this._pathActions.Size = new System.Drawing.Size(378, 26);
+            this._pathActions.Size = new System.Drawing.Size(378, 32);
             this._pathActions.TabIndex = 1;
             // 
             // _addPathButton
             // 
             this._addPathButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._addPathButton.Location = new System.Drawing.Point(3, 3);
+            this._addPathButton.Location = new System.Drawing.Point(2, 2);
+            this._addPathButton.Margin = new System.Windows.Forms.Padding(2);
             this._addPathButton.Name = "_addPathButton";
-            this._addPathButton.Size = new System.Drawing.Size(56, 20);
+            this._addPathButton.Size = new System.Drawing.Size(58, 28);
             this._addPathButton.TabIndex = 0;
             this._addPathButton.Text = "Add";
             this._addPathButton.UseVisualStyleBackColor = true;
@@ -739,9 +730,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _savePathButton
             // 
             this._savePathButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._savePathButton.Location = new System.Drawing.Point(65, 3);
+            this._savePathButton.Location = new System.Drawing.Point(64, 2);
+            this._savePathButton.Margin = new System.Windows.Forms.Padding(2);
             this._savePathButton.Name = "_savePathButton";
-            this._savePathButton.Size = new System.Drawing.Size(56, 20);
+            this._savePathButton.Size = new System.Drawing.Size(58, 28);
             this._savePathButton.TabIndex = 1;
             this._savePathButton.Text = "Save";
             this._savePathButton.UseVisualStyleBackColor = true;
@@ -750,9 +742,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _deletePathButton
             // 
             this._deletePathButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._deletePathButton.Location = new System.Drawing.Point(127, 3);
+            this._deletePathButton.Location = new System.Drawing.Point(126, 2);
+            this._deletePathButton.Margin = new System.Windows.Forms.Padding(2);
             this._deletePathButton.Name = "_deletePathButton";
-            this._deletePathButton.Size = new System.Drawing.Size(56, 20);
+            this._deletePathButton.Size = new System.Drawing.Size(58, 28);
             this._deletePathButton.TabIndex = 1;
             this._deletePathButton.Text = "Delete";
             this._deletePathButton.UseVisualStyleBackColor = true;
@@ -761,9 +754,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _movePathUpButton
             // 
             this._movePathUpButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._movePathUpButton.Location = new System.Drawing.Point(189, 3);
+            this._movePathUpButton.Location = new System.Drawing.Point(188, 2);
+            this._movePathUpButton.Margin = new System.Windows.Forms.Padding(2);
             this._movePathUpButton.Name = "_movePathUpButton";
-            this._movePathUpButton.Size = new System.Drawing.Size(56, 20);
+            this._movePathUpButton.Size = new System.Drawing.Size(58, 28);
             this._movePathUpButton.TabIndex = 2;
             this._movePathUpButton.Text = "Up";
             this._movePathUpButton.UseVisualStyleBackColor = true;
@@ -772,9 +766,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _movePathDownButton
             // 
             this._movePathDownButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._movePathDownButton.Location = new System.Drawing.Point(251, 3);
+            this._movePathDownButton.Location = new System.Drawing.Point(250, 2);
+            this._movePathDownButton.Margin = new System.Windows.Forms.Padding(2);
             this._movePathDownButton.Name = "_movePathDownButton";
-            this._movePathDownButton.Size = new System.Drawing.Size(56, 20);
+            this._movePathDownButton.Size = new System.Drawing.Size(58, 28);
             this._movePathDownButton.TabIndex = 3;
             this._movePathDownButton.Text = "Down";
             this._movePathDownButton.UseVisualStyleBackColor = true;
@@ -804,7 +799,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._objectsLayout.Name = "_objectsLayout";
             this._objectsLayout.RowCount = 2;
             this._objectsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this._objectsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
+            this._objectsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 38F));
             this._objectsLayout.Size = new System.Drawing.Size(384, 181);
             this._objectsLayout.TabIndex = 0;
             // 
@@ -816,7 +811,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._objectList.ItemHeight = 15;
             this._objectList.Location = new System.Drawing.Point(3, 3);
             this._objectList.Name = "_objectList";
-            this._objectList.Size = new System.Drawing.Size(378, 143);
+            this._objectList.Size = new System.Drawing.Size(378, 137);
             this._objectList.TabIndex = 0;
             this._objectList.SelectedIndexChanged += new System.EventHandler(this.ObjectList_SelectedIndexChanged);
             // 
@@ -836,19 +831,20 @@ namespace NSUNS4_Character_Manager.Misc
             this._objectActions.Controls.Add(this._moveObjectUpButton, 4, 0);
             this._objectActions.Controls.Add(this._moveObjectDownButton, 5, 0);
             this._objectActions.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._objectActions.Location = new System.Drawing.Point(3, 152);
+            this._objectActions.Location = new System.Drawing.Point(3, 146);
             this._objectActions.Name = "_objectActions";
             this._objectActions.RowCount = 1;
             this._objectActions.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this._objectActions.Size = new System.Drawing.Size(378, 26);
+            this._objectActions.Size = new System.Drawing.Size(378, 32);
             this._objectActions.TabIndex = 1;
             // 
             // _addObjectButton
             // 
             this._addObjectButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._addObjectButton.Location = new System.Drawing.Point(3, 3);
+            this._addObjectButton.Location = new System.Drawing.Point(2, 2);
+            this._addObjectButton.Margin = new System.Windows.Forms.Padding(2);
             this._addObjectButton.Name = "_addObjectButton";
-            this._addObjectButton.Size = new System.Drawing.Size(56, 20);
+            this._addObjectButton.Size = new System.Drawing.Size(58, 28);
             this._addObjectButton.TabIndex = 0;
             this._addObjectButton.Text = "Add";
             this._addObjectButton.UseVisualStyleBackColor = true;
@@ -857,9 +853,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _duplicateObjectButton
             // 
             this._duplicateObjectButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._duplicateObjectButton.Location = new System.Drawing.Point(65, 3);
+            this._duplicateObjectButton.Location = new System.Drawing.Point(64, 2);
+            this._duplicateObjectButton.Margin = new System.Windows.Forms.Padding(2);
             this._duplicateObjectButton.Name = "_duplicateObjectButton";
-            this._duplicateObjectButton.Size = new System.Drawing.Size(56, 20);
+            this._duplicateObjectButton.Size = new System.Drawing.Size(58, 28);
             this._duplicateObjectButton.TabIndex = 1;
             this._duplicateObjectButton.Text = "Copy";
             this._duplicateObjectButton.UseVisualStyleBackColor = true;
@@ -868,9 +865,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _saveObjectButton
             // 
             this._saveObjectButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._saveObjectButton.Location = new System.Drawing.Point(127, 3);
+            this._saveObjectButton.Location = new System.Drawing.Point(126, 2);
+            this._saveObjectButton.Margin = new System.Windows.Forms.Padding(2);
             this._saveObjectButton.Name = "_saveObjectButton";
-            this._saveObjectButton.Size = new System.Drawing.Size(56, 20);
+            this._saveObjectButton.Size = new System.Drawing.Size(58, 28);
             this._saveObjectButton.TabIndex = 2;
             this._saveObjectButton.Text = "Save";
             this._saveObjectButton.UseVisualStyleBackColor = true;
@@ -879,9 +877,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _deleteObjectButton
             // 
             this._deleteObjectButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._deleteObjectButton.Location = new System.Drawing.Point(189, 3);
+            this._deleteObjectButton.Location = new System.Drawing.Point(188, 2);
+            this._deleteObjectButton.Margin = new System.Windows.Forms.Padding(2);
             this._deleteObjectButton.Name = "_deleteObjectButton";
-            this._deleteObjectButton.Size = new System.Drawing.Size(56, 20);
+            this._deleteObjectButton.Size = new System.Drawing.Size(58, 28);
             this._deleteObjectButton.TabIndex = 2;
             this._deleteObjectButton.Text = "Delete";
             this._deleteObjectButton.UseVisualStyleBackColor = true;
@@ -890,9 +889,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _moveObjectUpButton
             // 
             this._moveObjectUpButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._moveObjectUpButton.Location = new System.Drawing.Point(251, 3);
+            this._moveObjectUpButton.Location = new System.Drawing.Point(250, 2);
+            this._moveObjectUpButton.Margin = new System.Windows.Forms.Padding(2);
             this._moveObjectUpButton.Name = "_moveObjectUpButton";
-            this._moveObjectUpButton.Size = new System.Drawing.Size(56, 20);
+            this._moveObjectUpButton.Size = new System.Drawing.Size(58, 28);
             this._moveObjectUpButton.TabIndex = 3;
             this._moveObjectUpButton.Text = "Up";
             this._moveObjectUpButton.UseVisualStyleBackColor = true;
@@ -901,9 +901,10 @@ namespace NSUNS4_Character_Manager.Misc
             // _moveObjectDownButton
             // 
             this._moveObjectDownButton.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._moveObjectDownButton.Location = new System.Drawing.Point(313, 3);
+            this._moveObjectDownButton.Location = new System.Drawing.Point(312, 2);
+            this._moveObjectDownButton.Margin = new System.Windows.Forms.Padding(2);
             this._moveObjectDownButton.Name = "_moveObjectDownButton";
-            this._moveObjectDownButton.Size = new System.Drawing.Size(62, 20);
+            this._moveObjectDownButton.Size = new System.Drawing.Size(64, 28);
             this._moveObjectDownButton.TabIndex = 4;
             this._moveObjectDownButton.Text = "Down";
             this._moveObjectDownButton.UseVisualStyleBackColor = true;
@@ -999,7 +1000,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._objectAdvancedTab.Padding = new System.Windows.Forms.Padding(3);
             this._objectAdvancedTab.Size = new System.Drawing.Size(520, 366);
             this._objectAdvancedTab.TabIndex = 3;
-            this._objectAdvancedTab.Text = "Advanced";
+            this._objectAdvancedTab.Text = "Unused";
             this._objectAdvancedTab.UseVisualStyleBackColor = true;
             // 
             // _objectAdvancedGrid
@@ -1026,7 +1027,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._stageSettingsLayout.Name = "_stageSettingsLayout";
             this._stageSettingsLayout.RowCount = 2;
             this._stageSettingsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this._stageSettingsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 35F));
+            this._stageSettingsLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 40F));
             this._stageSettingsLayout.Size = new System.Drawing.Size(934, 296);
             this._stageSettingsLayout.TabIndex = 3;
             // 
@@ -1039,13 +1040,12 @@ namespace NSUNS4_Character_Manager.Misc
             this._stageTabs.Controls.Add(this._lightPointTab);
             this._stageTabs.Controls.Add(this._colorsTab);
             this._stageTabs.Controls.Add(this._lensExposureTab);
-            this._stageTabs.Controls.Add(this._formatInfoTab);
             this._stageTabs.Dock = System.Windows.Forms.DockStyle.Fill;
             this._stageTabs.Location = new System.Drawing.Point(3, 3);
             this._stageTabs.Multiline = true;
             this._stageTabs.Name = "_stageTabs";
             this._stageTabs.SelectedIndex = 0;
-            this._stageTabs.Size = new System.Drawing.Size(928, 255);
+            this._stageTabs.Size = new System.Drawing.Size(928, 250);
             this._stageTabs.TabIndex = 0;
             // 
             // _fogMonoTab
@@ -1054,7 +1054,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._fogMonoTab.Location = new System.Drawing.Point(4, 24);
             this._fogMonoTab.Name = "_fogMonoTab";
             this._fogMonoTab.Padding = new System.Windows.Forms.Padding(3);
-            this._fogMonoTab.Size = new System.Drawing.Size(920, 227);
+            this._fogMonoTab.Size = new System.Drawing.Size(920, 222);
             this._fogMonoTab.TabIndex = 0;
             this._fogMonoTab.Text = "Fog && Mono Filter";
             this._fogMonoTab.UseVisualStyleBackColor = true;
@@ -1066,7 +1066,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._fogMonoGrid.Location = new System.Drawing.Point(3, 3);
             this._fogMonoGrid.Name = "_fogMonoGrid";
             this._fogMonoGrid.PropertySort = System.Windows.Forms.PropertySort.Categorized;
-            this._fogMonoGrid.Size = new System.Drawing.Size(914, 221);
+            this._fogMonoGrid.Size = new System.Drawing.Size(914, 216);
             this._fogMonoGrid.TabIndex = 0;
             this._fogMonoGrid.ToolbarVisible = false;
             this._fogMonoGrid.PropertyValueChanged += new System.Windows.Forms.PropertyValueChangedEventHandler(this.StagePropertyGrid_PropertyValueChanged);
@@ -1077,7 +1077,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._glareSoftFocusTab.Location = new System.Drawing.Point(4, 24);
             this._glareSoftFocusTab.Name = "_glareSoftFocusTab";
             this._glareSoftFocusTab.Padding = new System.Windows.Forms.Padding(3);
-            this._glareSoftFocusTab.Size = new System.Drawing.Size(920, 227);
+            this._glareSoftFocusTab.Size = new System.Drawing.Size(920, 222);
             this._glareSoftFocusTab.TabIndex = 1;
             this._glareSoftFocusTab.Text = "Glares && Soft Focus";
             this._glareSoftFocusTab.UseVisualStyleBackColor = true;
@@ -1089,7 +1089,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._glareSoftFocusGrid.Location = new System.Drawing.Point(3, 3);
             this._glareSoftFocusGrid.Name = "_glareSoftFocusGrid";
             this._glareSoftFocusGrid.PropertySort = System.Windows.Forms.PropertySort.Categorized;
-            this._glareSoftFocusGrid.Size = new System.Drawing.Size(914, 221);
+            this._glareSoftFocusGrid.Size = new System.Drawing.Size(914, 216);
             this._glareSoftFocusGrid.TabIndex = 0;
             this._glareSoftFocusGrid.ToolbarVisible = false;
             this._glareSoftFocusGrid.PropertyValueChanged += new System.Windows.Forms.PropertyValueChangedEventHandler(this.StagePropertyGrid_PropertyValueChanged);
@@ -1100,7 +1100,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._sunShaftTab.Location = new System.Drawing.Point(4, 24);
             this._sunShaftTab.Name = "_sunShaftTab";
             this._sunShaftTab.Padding = new System.Windows.Forms.Padding(3);
-            this._sunShaftTab.Size = new System.Drawing.Size(920, 227);
+            this._sunShaftTab.Size = new System.Drawing.Size(920, 222);
             this._sunShaftTab.TabIndex = 2;
             this._sunShaftTab.Text = "Sun Shaft";
             this._sunShaftTab.UseVisualStyleBackColor = true;
@@ -1112,7 +1112,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._sunShaftGrid.Location = new System.Drawing.Point(3, 3);
             this._sunShaftGrid.Name = "_sunShaftGrid";
             this._sunShaftGrid.PropertySort = System.Windows.Forms.PropertySort.Categorized;
-            this._sunShaftGrid.Size = new System.Drawing.Size(914, 221);
+            this._sunShaftGrid.Size = new System.Drawing.Size(914, 216);
             this._sunShaftGrid.TabIndex = 0;
             this._sunShaftGrid.ToolbarVisible = false;
             this._sunShaftGrid.PropertyValueChanged += new System.Windows.Forms.PropertyValueChangedEventHandler(this.StagePropertyGrid_PropertyValueChanged);
@@ -1123,7 +1123,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._depthOfFieldTab.Location = new System.Drawing.Point(4, 24);
             this._depthOfFieldTab.Name = "_depthOfFieldTab";
             this._depthOfFieldTab.Padding = new System.Windows.Forms.Padding(3);
-            this._depthOfFieldTab.Size = new System.Drawing.Size(920, 227);
+            this._depthOfFieldTab.Size = new System.Drawing.Size(920, 222);
             this._depthOfFieldTab.TabIndex = 3;
             this._depthOfFieldTab.Text = "Depth of Field";
             this._depthOfFieldTab.UseVisualStyleBackColor = true;
@@ -1135,7 +1135,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._depthOfFieldGrid.Location = new System.Drawing.Point(3, 3);
             this._depthOfFieldGrid.Name = "_depthOfFieldGrid";
             this._depthOfFieldGrid.PropertySort = System.Windows.Forms.PropertySort.Categorized;
-            this._depthOfFieldGrid.Size = new System.Drawing.Size(914, 221);
+            this._depthOfFieldGrid.Size = new System.Drawing.Size(914, 216);
             this._depthOfFieldGrid.TabIndex = 0;
             this._depthOfFieldGrid.ToolbarVisible = false;
             this._depthOfFieldGrid.PropertyValueChanged += new System.Windows.Forms.PropertyValueChangedEventHandler(this.StagePropertyGrid_PropertyValueChanged);
@@ -1146,7 +1146,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._lightPointTab.Location = new System.Drawing.Point(4, 24);
             this._lightPointTab.Name = "_lightPointTab";
             this._lightPointTab.Padding = new System.Windows.Forms.Padding(3);
-            this._lightPointTab.Size = new System.Drawing.Size(920, 227);
+            this._lightPointTab.Size = new System.Drawing.Size(920, 222);
             this._lightPointTab.TabIndex = 4;
             this._lightPointTab.Text = "Light Point";
             this._lightPointTab.UseVisualStyleBackColor = true;
@@ -1158,7 +1158,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._lightPointGrid.Location = new System.Drawing.Point(3, 3);
             this._lightPointGrid.Name = "_lightPointGrid";
             this._lightPointGrid.PropertySort = System.Windows.Forms.PropertySort.Categorized;
-            this._lightPointGrid.Size = new System.Drawing.Size(914, 221);
+            this._lightPointGrid.Size = new System.Drawing.Size(914, 216);
             this._lightPointGrid.TabIndex = 0;
             this._lightPointGrid.ToolbarVisible = false;
             this._lightPointGrid.PropertyValueChanged += new System.Windows.Forms.PropertyValueChangedEventHandler(this.StagePropertyGrid_PropertyValueChanged);
@@ -1169,7 +1169,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._colorsTab.Location = new System.Drawing.Point(4, 24);
             this._colorsTab.Name = "_colorsTab";
             this._colorsTab.Padding = new System.Windows.Forms.Padding(3);
-            this._colorsTab.Size = new System.Drawing.Size(920, 227);
+            this._colorsTab.Size = new System.Drawing.Size(920, 222);
             this._colorsTab.TabIndex = 5;
             this._colorsTab.Text = "Colors";
             this._colorsTab.UseVisualStyleBackColor = true;
@@ -1181,7 +1181,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._colorsGrid.Location = new System.Drawing.Point(3, 3);
             this._colorsGrid.Name = "_colorsGrid";
             this._colorsGrid.PropertySort = System.Windows.Forms.PropertySort.Categorized;
-            this._colorsGrid.Size = new System.Drawing.Size(914, 221);
+            this._colorsGrid.Size = new System.Drawing.Size(914, 216);
             this._colorsGrid.TabIndex = 0;
             this._colorsGrid.ToolbarVisible = false;
             this._colorsGrid.PropertyValueChanged += new System.Windows.Forms.PropertyValueChangedEventHandler(this.StagePropertyGrid_PropertyValueChanged);
@@ -1192,7 +1192,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._lensExposureTab.Location = new System.Drawing.Point(4, 24);
             this._lensExposureTab.Name = "_lensExposureTab";
             this._lensExposureTab.Padding = new System.Windows.Forms.Padding(3);
-            this._lensExposureTab.Size = new System.Drawing.Size(920, 227);
+            this._lensExposureTab.Size = new System.Drawing.Size(920, 222);
             this._lensExposureTab.TabIndex = 6;
             this._lensExposureTab.Text = "Lens && Exposure";
             this._lensExposureTab.UseVisualStyleBackColor = true;
@@ -1204,123 +1204,10 @@ namespace NSUNS4_Character_Manager.Misc
             this._lensExposureGrid.Location = new System.Drawing.Point(3, 3);
             this._lensExposureGrid.Name = "_lensExposureGrid";
             this._lensExposureGrid.PropertySort = System.Windows.Forms.PropertySort.Categorized;
-            this._lensExposureGrid.Size = new System.Drawing.Size(914, 221);
+            this._lensExposureGrid.Size = new System.Drawing.Size(914, 216);
             this._lensExposureGrid.TabIndex = 0;
             this._lensExposureGrid.ToolbarVisible = false;
             this._lensExposureGrid.PropertyValueChanged += new System.Windows.Forms.PropertyValueChangedEventHandler(this.StagePropertyGrid_PropertyValueChanged);
-            // 
-            // _formatInfoTab
-            // 
-            this._formatInfoTab.Controls.Add(this._formatLayout);
-            this._formatInfoTab.Location = new System.Drawing.Point(4, 24);
-            this._formatInfoTab.Name = "_formatInfoTab";
-            this._formatInfoTab.Padding = new System.Windows.Forms.Padding(3);
-            this._formatInfoTab.Size = new System.Drawing.Size(920, 227);
-            this._formatInfoTab.TabIndex = 7;
-            this._formatInfoTab.Text = "Format / Raw";
-            this._formatInfoTab.UseVisualStyleBackColor = true;
-            // 
-            // _formatLayout
-            // 
-            this._formatLayout.ColumnCount = 1;
-            this._formatLayout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this._formatLayout.Controls.Add(this._formatSummaryLabel, 0, 0);
-            this._formatLayout.Controls.Add(this._formatNotesLabel, 0, 1);
-            this._formatLayout.Controls.Add(this._rawRecordSplit, 0, 2);
-            this._formatLayout.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._formatLayout.Location = new System.Drawing.Point(3, 3);
-            this._formatLayout.Name = "_formatLayout";
-            this._formatLayout.RowCount = 3;
-            this._formatLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 74F));
-            this._formatLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 52F));
-            this._formatLayout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this._formatLayout.Size = new System.Drawing.Size(914, 221);
-            this._formatLayout.TabIndex = 0;
-            // 
-            // _formatSummaryLabel
-            // 
-            this._formatSummaryLabel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._formatSummaryLabel.Location = new System.Drawing.Point(3, 0);
-            this._formatSummaryLabel.Name = "_formatSummaryLabel";
-            this._formatSummaryLabel.Padding = new System.Windows.Forms.Padding(5);
-            this._formatSummaryLabel.Size = new System.Drawing.Size(908, 74);
-            this._formatSummaryLabel.TabIndex = 0;
-            this._formatSummaryLabel.Text = "No StageInfo document loaded.";
-            // 
-            // _formatNotesLabel
-            // 
-            this._formatNotesLabel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._formatNotesLabel.Location = new System.Drawing.Point(3, 74);
-            this._formatNotesLabel.Name = "_formatNotesLabel";
-            this._formatNotesLabel.Padding = new System.Windows.Forms.Padding(5);
-            this._formatNotesLabel.Size = new System.Drawing.Size(908, 52);
-            this._formatNotesLabel.TabIndex = 1;
-            this._formatNotesLabel.Text = "Stage records are 0x130 bytes; object records are 0xB0 bytes. Known values are pa" +
-    "tched while reserved source bytes are preserved.";
-            // 
-            // _rawRecordSplit
-            // 
-            this._rawRecordSplit.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._rawRecordSplit.Location = new System.Drawing.Point(3, 129);
-            this._rawRecordSplit.Name = "_rawRecordSplit";
-            this._rawRecordSplit.Orientation = System.Windows.Forms.Orientation.Horizontal;
-            // 
-            // _rawRecordSplit.Panel1
-            // 
-            this._rawRecordSplit.Panel1.Controls.Add(this._rawStageGroup);
-            // 
-            // _rawRecordSplit.Panel2
-            // 
-            this._rawRecordSplit.Panel2.Controls.Add(this._rawObjectGroup);
-            this._rawRecordSplit.Size = new System.Drawing.Size(908, 89);
-            this._rawRecordSplit.SplitterDistance = 60;
-            this._rawRecordSplit.TabIndex = 2;
-            // 
-            // _rawStageGroup
-            // 
-            this._rawStageGroup.Controls.Add(this._rawStageText);
-            this._rawStageGroup.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._rawStageGroup.Location = new System.Drawing.Point(0, 0);
-            this._rawStageGroup.Name = "_rawStageGroup";
-            this._rawStageGroup.Size = new System.Drawing.Size(908, 60);
-            this._rawStageGroup.TabIndex = 0;
-            this._rawStageGroup.TabStop = false;
-            this._rawStageGroup.Text = "Source stage record (0x130 bytes)";
-            // 
-            // _rawStageText
-            // 
-            this._rawStageText.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._rawStageText.Font = new System.Drawing.Font("Consolas", 8.25F);
-            this._rawStageText.Location = new System.Drawing.Point(3, 19);
-            this._rawStageText.Multiline = true;
-            this._rawStageText.Name = "_rawStageText";
-            this._rawStageText.ReadOnly = true;
-            this._rawStageText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this._rawStageText.Size = new System.Drawing.Size(902, 38);
-            this._rawStageText.TabIndex = 0;
-            // 
-            // _rawObjectGroup
-            // 
-            this._rawObjectGroup.Controls.Add(this._rawObjectText);
-            this._rawObjectGroup.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._rawObjectGroup.Location = new System.Drawing.Point(0, 0);
-            this._rawObjectGroup.Name = "_rawObjectGroup";
-            this._rawObjectGroup.Size = new System.Drawing.Size(908, 25);
-            this._rawObjectGroup.TabIndex = 0;
-            this._rawObjectGroup.TabStop = false;
-            this._rawObjectGroup.Text = "Source object record (0xB0 bytes)";
-            // 
-            // _rawObjectText
-            // 
-            this._rawObjectText.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._rawObjectText.Font = new System.Drawing.Font("Consolas", 8.25F);
-            this._rawObjectText.Location = new System.Drawing.Point(3, 19);
-            this._rawObjectText.Multiline = true;
-            this._rawObjectText.Name = "_rawObjectText";
-            this._rawObjectText.ReadOnly = true;
-            this._rawObjectText.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
-            this._rawObjectText.Size = new System.Drawing.Size(902, 3);
-            this._rawObjectText.TabIndex = 0;
             // 
             // _stageSettingsActions
             // 
@@ -1332,11 +1219,11 @@ namespace NSUNS4_Character_Manager.Misc
             this._stageSettingsActions.Controls.Add(this._pasteSettingsButton, 1, 0);
             this._stageSettingsActions.Controls.Add(this._validateButton, 2, 0);
             this._stageSettingsActions.Dock = System.Windows.Forms.DockStyle.Fill;
-            this._stageSettingsActions.Location = new System.Drawing.Point(3, 264);
+            this._stageSettingsActions.Location = new System.Drawing.Point(3, 259);
             this._stageSettingsActions.Name = "_stageSettingsActions";
             this._stageSettingsActions.RowCount = 1;
             this._stageSettingsActions.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this._stageSettingsActions.Size = new System.Drawing.Size(928, 29);
+            this._stageSettingsActions.Size = new System.Drawing.Size(928, 34);
             this._stageSettingsActions.TabIndex = 1;
             // 
             // _copySettingsButton
@@ -1344,7 +1231,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._copySettingsButton.Dock = System.Windows.Forms.DockStyle.Fill;
             this._copySettingsButton.Location = new System.Drawing.Point(3, 3);
             this._copySettingsButton.Name = "_copySettingsButton";
-            this._copySettingsButton.Size = new System.Drawing.Size(365, 23);
+            this._copySettingsButton.Size = new System.Drawing.Size(365, 28);
             this._copySettingsButton.TabIndex = 0;
             this._copySettingsButton.Text = "Copy Stage Properties";
             this._copySettingsButton.UseVisualStyleBackColor = true;
@@ -1355,7 +1242,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._pasteSettingsButton.Dock = System.Windows.Forms.DockStyle.Fill;
             this._pasteSettingsButton.Location = new System.Drawing.Point(374, 3);
             this._pasteSettingsButton.Name = "_pasteSettingsButton";
-            this._pasteSettingsButton.Size = new System.Drawing.Size(365, 23);
+            this._pasteSettingsButton.Size = new System.Drawing.Size(365, 28);
             this._pasteSettingsButton.TabIndex = 1;
             this._pasteSettingsButton.Text = "Paste Stage Properties";
             this._pasteSettingsButton.UseVisualStyleBackColor = true;
@@ -1366,7 +1253,7 @@ namespace NSUNS4_Character_Manager.Misc
             this._validateButton.Dock = System.Windows.Forms.DockStyle.Fill;
             this._validateButton.Location = new System.Drawing.Point(745, 3);
             this._validateButton.Name = "_validateButton";
-            this._validateButton.Size = new System.Drawing.Size(180, 23);
+            this._validateButton.Size = new System.Drawing.Size(180, 28);
             this._validateButton.TabIndex = 2;
             this._validateButton.Text = "Validate";
             this._validateButton.UseVisualStyleBackColor = true;
@@ -1454,16 +1341,6 @@ namespace NSUNS4_Character_Manager.Misc
             this._lightPointTab.ResumeLayout(false);
             this._colorsTab.ResumeLayout(false);
             this._lensExposureTab.ResumeLayout(false);
-            this._formatInfoTab.ResumeLayout(false);
-            this._formatLayout.ResumeLayout(false);
-            this._rawRecordSplit.Panel1.ResumeLayout(false);
-            this._rawRecordSplit.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this._rawRecordSplit)).EndInit();
-            this._rawRecordSplit.ResumeLayout(false);
-            this._rawStageGroup.ResumeLayout(false);
-            this._rawStageGroup.PerformLayout();
-            this._rawObjectGroup.ResumeLayout(false);
-            this._rawObjectGroup.PerformLayout();
             this._stageSettingsActions.ResumeLayout(false);
             this._statusStrip.ResumeLayout(false);
             this._statusStrip.PerformLayout();
@@ -1563,15 +1440,6 @@ namespace NSUNS4_Character_Manager.Misc
         private System.Windows.Forms.PropertyGrid _colorsGrid;
         private System.Windows.Forms.TabPage _lensExposureTab;
         private System.Windows.Forms.PropertyGrid _lensExposureGrid;
-        private System.Windows.Forms.TabPage _formatInfoTab;
-        private System.Windows.Forms.TableLayoutPanel _formatLayout;
-        private System.Windows.Forms.Label _formatSummaryLabel;
-        private System.Windows.Forms.Label _formatNotesLabel;
-        private System.Windows.Forms.SplitContainer _rawRecordSplit;
-        private System.Windows.Forms.GroupBox _rawStageGroup;
-        private System.Windows.Forms.TextBox _rawStageText;
-        private System.Windows.Forms.GroupBox _rawObjectGroup;
-        private System.Windows.Forms.TextBox _rawObjectText;
         private System.Windows.Forms.TableLayoutPanel _stageSettingsActions;
         private System.Windows.Forms.Button _copySettingsButton;
         private System.Windows.Forms.Button _pasteSettingsButton;

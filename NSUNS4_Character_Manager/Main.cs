@@ -112,6 +112,7 @@ namespace NSUNS4_Character_Manager
         private Button privateCameraButton;
         private Button playerDoubleEffectButton;
         private Button playerDecalSettingsButton;
+        private Button damagePrmButton;
         private Button button32;
         private Button button33;
         private Button button34;
@@ -368,7 +369,7 @@ namespace NSUNS4_Character_Manager
 
         private void button3_Click(object sender, EventArgs e)
         {
-            Tool_RosterEditor tool_RosterEditor = new Tool_RosterEditor();
+            Tool_CharacterSelectParamEditor tool_RosterEditor = new Tool_CharacterSelectParamEditor();
             tool_RosterEditor.Show();
         }
 
@@ -1186,6 +1187,7 @@ namespace NSUNS4_Character_Manager
             this.privateCameraButton = new System.Windows.Forms.Button();
             this.playerDoubleEffectButton = new System.Windows.Forms.Button();
             this.playerDecalSettingsButton = new System.Windows.Forms.Button();
+            this.damagePrmButton = new System.Windows.Forms.Button();
             this.evoSpecificParamsTabPage = new System.Windows.Forms.TabPage();
             this.button31 = new System.Windows.Forms.Button();
             this.evoCustomParamButton = new System.Windows.Forms.Button();
@@ -1551,7 +1553,7 @@ namespace NSUNS4_Character_Manager
             this.tabControl1.Location = new System.Drawing.Point(0, 24);
             this.tabControl1.Name = "tabControl1";
             this.tabControl1.SelectedIndex = 0;
-            this.tabControl1.Size = new System.Drawing.Size(624, 586);
+            this.tabControl1.Size = new System.Drawing.Size(624, 620);
             this.tabControl1.TabIndex = 31;
             // 
             // tabPage1
@@ -1561,7 +1563,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
             this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(616, 560);
+            this.tabPage1.Size = new System.Drawing.Size(616, 594);
             this.tabPage1.TabIndex = 0;
             this.tabPage1.Text = "For modders";
             // 
@@ -1579,7 +1581,7 @@ namespace NSUNS4_Character_Manager
             this.tabControl2.Name = "tabControl2";
             this.tabControl2.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.tabControl2.SelectedIndex = 0;
-            this.tabControl2.Size = new System.Drawing.Size(610, 554);
+            this.tabControl2.Size = new System.Drawing.Size(610, 588);
             this.tabControl2.TabIndex = 31;
             // 
             // tabPage3
@@ -1613,10 +1615,11 @@ namespace NSUNS4_Character_Manager
             this.tabPage3.Controls.Add(this.privateCameraButton);
             this.tabPage3.Controls.Add(this.playerDoubleEffectButton);
             this.tabPage3.Controls.Add(this.playerDecalSettingsButton);
+            this.tabPage3.Controls.Add(this.damagePrmButton);
             this.tabPage3.Location = new System.Drawing.Point(4, 22);
             this.tabPage3.Name = "tabPage3";
             this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage3.Size = new System.Drawing.Size(602, 528);
+            this.tabPage3.Size = new System.Drawing.Size(602, 562);
             this.tabPage3.TabIndex = 0;
             this.tabPage3.Text = "Character Management";
             this.tabPage3.UseVisualStyleBackColor = true;
@@ -1776,6 +1779,17 @@ namespace NSUNS4_Character_Manager
             this.playerDecalSettingsButton.UseVisualStyleBackColor = true;
             this.playerDecalSettingsButton.Click += new System.EventHandler(this.playerDecalSettingsButton_Click);
             // 
+            // damagePrmButton
+            // 
+            this.damagePrmButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.damagePrmButton.Location = new System.Drawing.Point(3, 522);
+            this.damagePrmButton.Name = "damagePrmButton";
+            this.damagePrmButton.Size = new System.Drawing.Size(299, 38);
+            this.damagePrmButton.TabIndex = 53;
+            this.damagePrmButton.Text = "Damage Param Editor\r\n(damageprm.bin.xfbin)";
+            this.damagePrmButton.UseVisualStyleBackColor = true;
+            this.damagePrmButton.Click += new System.EventHandler(this.button13_Click_1);
+            // 
             // evoSpecificParamsTabPage
             // 
             this.evoSpecificParamsTabPage.Controls.Add(this.button31);
@@ -1783,7 +1797,7 @@ namespace NSUNS4_Character_Manager
             this.evoSpecificParamsTabPage.Location = new System.Drawing.Point(4, 22);
             this.evoSpecificParamsTabPage.Name = "evoSpecificParamsTabPage";
             this.evoSpecificParamsTabPage.Padding = new System.Windows.Forms.Padding(3);
-            this.evoSpecificParamsTabPage.Size = new System.Drawing.Size(602, 528);
+            this.evoSpecificParamsTabPage.Size = new System.Drawing.Size(602, 562);
             this.evoSpecificParamsTabPage.TabIndex = 5;
             this.evoSpecificParamsTabPage.Text = "Evo Specific Params";
             this.evoSpecificParamsTabPage.UseVisualStyleBackColor = true;
@@ -1819,7 +1833,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage4.Location = new System.Drawing.Point(4, 22);
             this.tabPage4.Name = "tabPage4";
             this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage4.Size = new System.Drawing.Size(602, 528);
+            this.tabPage4.Size = new System.Drawing.Size(602, 562);
             this.tabPage4.TabIndex = 1;
             this.tabPage4.Text = "Stage / Story Mode";
             this.tabPage4.UseVisualStyleBackColor = true;
@@ -1863,7 +1877,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage6.Controls.Add(this.button37);
             this.tabPage6.Location = new System.Drawing.Point(4, 22);
             this.tabPage6.Name = "tabPage6";
-            this.tabPage6.Size = new System.Drawing.Size(602, 528);
+            this.tabPage6.Size = new System.Drawing.Size(602, 562);
             this.tabPage6.TabIndex = 3;
             this.tabPage6.Text = "Other tools";
             this.tabPage6.UseVisualStyleBackColor = true;
@@ -2031,7 +2045,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage7.Controls.Add(this.extraToolsPanel);
             this.tabPage7.Location = new System.Drawing.Point(4, 22);
             this.tabPage7.Name = "tabPage7";
-            this.tabPage7.Size = new System.Drawing.Size(602, 528);
+            this.tabPage7.Size = new System.Drawing.Size(602, 562);
             this.tabPage7.TabIndex = 4;
             this.tabPage7.Text = "Extra Tools";
             this.tabPage7.UseVisualStyleBackColor = true;
@@ -2047,7 +2061,7 @@ namespace NSUNS4_Character_Manager
             this.extraToolsPanel.Margin = new System.Windows.Forms.Padding(0);
             this.extraToolsPanel.Name = "extraToolsPanel";
             this.extraToolsPanel.Padding = new System.Windows.Forms.Padding(6);
-            this.extraToolsPanel.Size = new System.Drawing.Size(602, 528);
+            this.extraToolsPanel.Size = new System.Drawing.Size(602, 562);
             this.extraToolsPanel.TabIndex = 0;
             this.extraToolsPanel.WrapContents = false;
             // 
@@ -2061,7 +2075,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage2.Location = new System.Drawing.Point(4, 22);
             this.tabPage2.Name = "tabPage2";
             this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(616, 560);
+            this.tabPage2.Size = new System.Drawing.Size(616, 594);
             this.tabPage2.TabIndex = 1;
             this.tabPage2.Text = "For players";
             this.tabPage2.UseVisualStyleBackColor = true;
@@ -2129,7 +2143,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(624, 610);
+            this.ClientSize = new System.Drawing.Size(624, 644);
             this.Controls.Add(this.linkLabel9);
             this.Controls.Add(this.linkLabel2);
             this.Controls.Add(this.linkLabel1);
@@ -2142,7 +2156,7 @@ namespace NSUNS4_Character_Manager
             this.MaximizeBox = false;
             this.Name = "Main";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Naruto: Storm 4 Evo Toolbox v8.1 (Ace\'s build)";
+            this.Text = "Naruto: Storm 4 Evo Toolbox v8.5 (Ace\'s build)";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Main_FormClosed);
             this.Load += new System.EventHandler(this.Main_Load);
             this.menuStrip1.ResumeLayout(false);
@@ -2273,13 +2287,13 @@ namespace NSUNS4_Character_Manager
 
         private void button15_Click(object sender, EventArgs e)
         {
-            Tool_IconEditor s = new Tool_IconEditor();
+            Tool_PlayerIconEditor s = new Tool_PlayerIconEditor();
             s.Show();
         }
 
         private void button9_Click(object sender, EventArgs e)
         {
-            Tool_SkillCustomizeParamEditor_new s = new Tool_SkillCustomizeParamEditor_new();
+            Tool_SkillCustomizeParamEditor s = new Tool_SkillCustomizeParamEditor();
             s.Show();
         }
 
@@ -2320,7 +2334,7 @@ namespace NSUNS4_Character_Manager
 
         private void button21_Click(object sender, EventArgs e)
         {
-            Tool_afterAttachObject s = new Tool_afterAttachObject();
+            Tool_AfterAttachObjectEditor s = new Tool_AfterAttachObjectEditor();
             s.Show();
         }
 
@@ -2337,7 +2351,7 @@ namespace NSUNS4_Character_Manager
 
         private void button22_Click_1(object sender, EventArgs e)
         {
-            Tool_appearenceAnmEditor s = new Tool_appearenceAnmEditor();
+            Tool_AppearanceAnmEditor s = new Tool_AppearanceAnmEditor();
             s.Show();
         }
 
@@ -2353,7 +2367,7 @@ namespace NSUNS4_Character_Manager
 
         private void button14_Click_1(object sender, EventArgs e)
         {
-            Tool_appearenceAnmEditor s = new Tool_appearenceAnmEditor();
+            Tool_AppearanceAnmEditor s = new Tool_AppearanceAnmEditor();
             s.Show();
         }
 
@@ -2405,7 +2419,7 @@ namespace NSUNS4_Character_Manager
         }
 
         private void button22_Click_3(object sender, EventArgs e) {
-            Tool_battleParamEditor s = new Tool_battleParamEditor();
+            Tool_BattleParamEditor s = new Tool_BattleParamEditor();
             s.Show();
         }
 
@@ -2532,22 +2546,22 @@ namespace NSUNS4_Character_Manager
         }
 
         private void button26_Click(object sender, EventArgs e) {
-            Tool_cmnparamEditor t = new Tool_cmnparamEditor();
+            Tool_CmnparamEditor t = new Tool_CmnparamEditor();
             t.Show();
         }
 
         private void button27_Click(object sender, EventArgs e) {
-            Tool_damageeffEditor t = new Tool_damageeffEditor();
+            Tool_DamageeffEditor t = new Tool_DamageeffEditor();
             t.Show();
         }
 
         private void button28_Click(object sender, EventArgs e) {
-            Tool_effectprmEditor t = new Tool_effectprmEditor();
+            Tool_EffectprmEditor t = new Tool_EffectprmEditor();
             t.Show();
         }
 
         private void button29_Click(object sender, EventArgs e) {
-            Tool_conditionprmEditor t = new Tool_conditionprmEditor();
+            Tool_ConditionprmEditor t = new Tool_ConditionprmEditor();
             t.Show();
         }
 
@@ -2584,7 +2598,7 @@ namespace NSUNS4_Character_Manager
         }
 
         private void button13_Click_1(object sender, EventArgs e) {
-            Tool_damageprmEditor t = new Tool_damageprmEditor();
+            Tool_DamageprmEditor t = new Tool_DamageprmEditor();
             t.Show();
         }
 
@@ -2609,7 +2623,7 @@ namespace NSUNS4_Character_Manager
         }
 
         private void button30_Click(object sender, EventArgs e) {
-            Tool_spTypeSupportParamEditor t = new Tool_spTypeSupportParamEditor();
+            Tool_SpTypeSupportParamEditor t = new Tool_SpTypeSupportParamEditor();
             t.Show();
         }
 
@@ -2685,7 +2699,7 @@ namespace NSUNS4_Character_Manager
 
         private void button41_Click(object sender, EventArgs e)
         {
-            Tool_CpuParamEditor t = new Tool_CpuParamEditor();
+            Tool_CpuparamEditor t = new Tool_CpuparamEditor();
             t.Show();
         }
 

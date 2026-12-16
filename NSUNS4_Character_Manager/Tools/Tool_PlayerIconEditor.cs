@@ -13,9 +13,9 @@ using System.Security.Permissions;
 
 namespace NSUNS4_Character_Manager.Tools
 {
-    public partial class Tool_IconEditor : Form
+    public partial class Tool_PlayerIconEditor : Form
     {
-        public Tool_IconEditor()
+        public Tool_PlayerIconEditor()
         {
             InitializeComponent();
         }

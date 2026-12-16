@@ -63,11 +63,32 @@ namespace NSUNS4_Character_Manager
                 LoadFile(Main.itemInfoPath);
         }
 
+        // Value of each dropdown item, in item order. A value with no item is shown as an added "Other value (N)" item, kept in the box's Tag.
+        private static readonly int[] CategoryCodes = { 0, 1, 2, 4, 6 };
+        private static readonly int[] UseTypeCodes = { 0, 1, 2, 3, 4 };
+
+        private static void SetCodedValue(ComboBox box, int[] codes, int value)
+        {
+            while (box.Items.Count > codes.Length) box.Items.RemoveAt(codes.Length);
+            int index = Array.IndexOf(codes, value);
+            if (index < 0)
+            {
+                box.Tag = value;
+                index = box.Items.Add("Other value (" + value + ")");
+            }
+            box.SelectedIndex = index;
+        }
+
+        private static int GetCodedValue(ComboBox box, int[] codes)
+        {
+            if (box.SelectedIndex >= 0 && box.SelectedIndex < codes.Length) return codes[box.SelectedIndex];
+            return box.Tag is int other ? other : codes[0];
+        }
+
         private void SetNumericRanges()
         {
             SetSignedRange(unknown1Value);
             SetSignedRange(itemPaddingValue);
-            SetSignedRange(unknown2Value);
             SetSignedRange(unknown3Value);
             SetSignedRange(unknown4Value);
             SetSignedRange(unknown5Value);
@@ -75,7 +96,6 @@ namespace NSUNS4_Character_Manager
             SetSignedRange(unknown7Value);
             SetSignedRange(unknown9Value);
             SetSignedRange(unknown10Value);
-            SetSignedRange(unknown11Value);
             SetSignedRange(unknown12Value);
             SetSignedRange(unknown13Value);
             SetSignedRange(unknown14Value);
@@ -133,7 +153,7 @@ namespace NSUNS4_Character_Manager
             battleIconName1TextBox.Text = "";
             battleIconName2TextBox.Text = "";
             battleIconName3TextBox.Text = "";
-            unknown2Value.Value = 0;
+            SetCodedValue(categoryComboBox, CategoryCodes, 0);
             unknown3Value.Value = 0;
             unknown4Value.Value = 0;
             unknown5Value.Value = 0;
@@ -142,7 +162,7 @@ namespace NSUNS4_Character_Manager
             itemNameCommentTextBox.Text = "";
             unknown9Value.Value = 0;
             unknown10Value.Value = 0;
-            unknown11Value.Value = 0;
+            SetCodedValue(useTypeComboBox, UseTypeCodes, 0);
             unknown12Value.Value = 0;
             conditionPrmNameTextBox.Text = "";
             unknown13Value.Value = 0;
@@ -162,7 +182,6 @@ namespace NSUNS4_Character_Manager
         {
             unknown1Value.Hexadecimal = displayHex;
             itemPaddingValue.Hexadecimal = displayHex;
-            unknown2Value.Hexadecimal = displayHex;
             unknown3Value.Hexadecimal = displayHex;
             unknown4Value.Hexadecimal = displayHex;
             unknown5Value.Hexadecimal = displayHex;
@@ -170,7 +189,6 @@ namespace NSUNS4_Character_Manager
             unknown7Value.Hexadecimal = displayHex;
             unknown9Value.Hexadecimal = displayHex;
             unknown10Value.Hexadecimal = displayHex;
-            unknown11Value.Hexadecimal = displayHex;
             unknown12Value.Hexadecimal = displayHex;
             unknown13Value.Hexadecimal = displayHex;
             unknown14Value.Hexadecimal = displayHex;
@@ -306,7 +324,7 @@ namespace NSUNS4_Character_Manager
             battleIconName1TextBox.Text = entry.BattleIconName1 ?? "";
             battleIconName2TextBox.Text = entry.BattleIconName2 ?? "";
             battleIconName3TextBox.Text = entry.BattleIconName3 ?? "";
-            unknown2Value.Value = entry.Unknown2;
+            SetCodedValue(categoryComboBox, CategoryCodes, entry.Unknown2);
             unknown3Value.Value = entry.Unknown3;
             unknown4Value.Value = entry.Unknown4;
             unknown5Value.Value = entry.Unknown5;
@@ -315,7 +333,7 @@ namespace NSUNS4_Character_Manager
             itemNameCommentTextBox.Text = entry.ItemNameComment ?? "";
             unknown9Value.Value = entry.Unknown9;
             unknown10Value.Value = entry.Unknown10;
-            unknown11Value.Value = entry.Unknown11;
+            SetCodedValue(useTypeComboBox, UseTypeCodes, entry.Unknown11);
             unknown12Value.Value = entry.Unknown12;
             conditionPrmNameTextBox.Text = entry.ConditionPrmName ?? "";
             unknown13Value.Value = entry.Unknown13;
@@ -336,7 +354,7 @@ namespace NSUNS4_Character_Manager
                 BattleIconName1 = battleIconName1TextBox.Text ?? "",
                 BattleIconName2 = battleIconName2TextBox.Text ?? "",
                 BattleIconName3 = battleIconName3TextBox.Text ?? "",
-                Unknown2 = (int)unknown2Value.Value,
+                Unknown2 = GetCodedValue(categoryComboBox, CategoryCodes),
                 Unknown3 = (int)unknown3Value.Value,
                 Unknown4 = (int)unknown4Value.Value,
                 Unknown5 = (int)unknown5Value.Value,
@@ -345,7 +363,7 @@ namespace NSUNS4_Character_Manager
                 ItemNameComment = itemNameCommentTextBox.Text ?? "",
                 Unknown9 = (int)unknown9Value.Value,
                 Unknown10 = (int)unknown10Value.Value,
-                Unknown11 = (int)unknown11Value.Value,
+                Unknown11 = GetCodedValue(useTypeComboBox, UseTypeCodes),
                 Unknown12 = (int)unknown12Value.Value,
                 ConditionPrmName = conditionPrmNameTextBox.Text ?? "",
                 Unknown13 = (int)unknown13Value.Value,
