@@ -17,6 +17,7 @@ https://github.com/TheLeonX/NSUNS4-Toolbox
 - **ItemInfo Editor**
 - **FinalSpSkillCutIn Editor**
 - **playerDecalSetting Editor**
+- **DamagePrm Editor**
 - **commandListParam Editor**
 - **XML Skill Editor(Text editor for skill/projectile files)**
 
