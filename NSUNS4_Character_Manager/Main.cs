@@ -63,6 +63,15 @@ namespace NSUNS4_Character_Manager
         public static string cpuParamPath = "[null]";
         public static string evoCustomParamPath = "[null]";
         public static string privateCameraPath = "[null]";
+        public static string pairSpSkillCombinationParamPath = "[null]";
+        public static string ccAdjustParamPath = "[null]";
+        public static string costumeBreakColorParamPath = "[null]";
+        public static string meDecalParamPath = "[null]";
+        public static string hugeAwakeComboCameraParamPath = "[null]";
+        public static string supportActionParamPath = "[null]";
+        public static string situationVoicePath = "[null]";
+        public static string selectStagePath = "[null]";
+        public static string survivalParamPath = "[null]";
         private Button button9;
         private Button button10;
         private Button button11;
@@ -83,6 +92,8 @@ namespace NSUNS4_Character_Manager
         private TabPage tabPage3;
         private TabPage evoSpecificParamsTabPage;
         private TabPage tabPage4;
+        private TabPage tabPage8;
+        private TabPage tabPage9;
         private TabPage tabPage6;
         private Button button24;
         private Button button23;
@@ -113,6 +124,16 @@ namespace NSUNS4_Character_Manager
         private Button playerDoubleEffectButton;
         private Button playerDecalSettingsButton;
         private Button damagePrmButton;
+        private Button pairSpSkillCombinationButton;
+        private Button ccAdjustParamButton;
+        private Button costumeBreakColorButton;
+        private Button meDecalParamButton;
+        private Button hugeAwakeCameraButton;
+        private Button supportActionButton;
+        private Button situationVoiceButton;
+        private Button anmOffsetButton;
+        private Button selectStageButton;
+        private Button survivalParamButton;
         private Button button32;
         private Button button33;
         private Button button34;
@@ -123,10 +144,6 @@ namespace NSUNS4_Character_Manager
         private Button button39;
         private Button button40;
         private Button button41;
-        private FlowLayoutPanel extraToolsPanel;
-        private Button extraToolsButtonTemplate;
-        private TabPage tabPage7;
-        private string _extraToolsDirectory;
         public byte[] PRMEditorCopiedSection;
         public byte[] TheValue
         {
@@ -137,11 +154,6 @@ namespace NSUNS4_Character_Manager
         public Main()
         {
             InitializeComponent();
-            if (extraToolsButtonTemplate != null && System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime)
-            {
-                extraToolsButtonTemplate.Visible = false;
-            }
-            InitializeExtraToolsPanel();
 
             if (File.Exists(ConfigPath) == false)
             {
@@ -227,6 +239,15 @@ namespace NSUNS4_Character_Manager
             cfg.Add(cpuParamPath);
             cfg.Add(evoCustomParamPath);
             cfg.Add(privateCameraPath);
+            cfg.Add(pairSpSkillCombinationParamPath);
+            cfg.Add(ccAdjustParamPath);
+            cfg.Add(costumeBreakColorParamPath);
+            cfg.Add(meDecalParamPath);
+            cfg.Add(hugeAwakeComboCameraParamPath);
+            cfg.Add(supportActionParamPath);
+            cfg.Add(situationVoicePath);
+            cfg.Add(selectStagePath);
+            cfg.Add(survivalParamPath);
             File.WriteAllLines(ConfigPath, cfg.ToArray());
             MessageBox.Show("Config file saved.");
         }
@@ -266,6 +287,15 @@ namespace NSUNS4_Character_Manager
             if (cfg.Length > 29) cpuParamPath = cfg[29];
             evoCustomParamPath = cfg.Length > 30 ? cfg[30] : "[null]";
             privateCameraPath = cfg.Length > 31 ? cfg[31] : "[null]";
+            pairSpSkillCombinationParamPath = cfg.Length > 32 ? cfg[32] : "[null]";
+            ccAdjustParamPath = cfg.Length > 33 ? cfg[33] : "[null]";
+            costumeBreakColorParamPath = cfg.Length > 34 ? cfg[34] : "[null]";
+            meDecalParamPath = cfg.Length > 35 ? cfg[35] : "[null]";
+            hugeAwakeComboCameraParamPath = cfg.Length > 36 ? cfg[36] : "[null]";
+            supportActionParamPath = cfg.Length > 37 ? cfg[37] : "[null]";
+            situationVoicePath = cfg.Length > 38 ? cfg[38] : "[null]";
+            selectStagePath = cfg.Length > 39 ? cfg[39] : "[null]";
+            survivalParamPath = cfg.Length > 40 ? cfg[40] : "[null]";
             BackfillDefaultPaths();
             //MessageBox.Show("Loaded paths.");
         }
@@ -301,6 +331,24 @@ namespace NSUNS4_Character_Manager
                 evoCustomParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "EvoCustomParam.xfbin");
             if (!File.Exists(privateCameraPath))
                 privateCameraPath = Path.Combine(datawin32Path, "spc", "privateCamera.bin.xfbin");
+            if (!File.Exists(pairSpSkillCombinationParamPath))
+                pairSpSkillCombinationParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "pairSpSkillCombinationParam.xfbin");
+            if (!File.Exists(ccAdjustParamPath))
+                ccAdjustParamPath = Path.Combine(datawin32Path, "system", "WIN64", "ccAdjustParamAT_Data.xfbin");
+            if (!File.Exists(costumeBreakColorParamPath))
+                costumeBreakColorParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "costumeBreakColorParam.xfbin");
+            if (!File.Exists(meDecalParamPath))
+                meDecalParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "meDecalParam.bin.xfbin");
+            if (!File.Exists(hugeAwakeComboCameraParamPath))
+                hugeAwakeComboCameraParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "hugeAwakeComboCameraParam.xfbin");
+            if (!File.Exists(supportActionParamPath))
+                supportActionParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "supportActionParam.xfbin");
+            if (!File.Exists(situationVoicePath))
+                situationVoicePath = Path.Combine(datawin32Path, "spc", "WIN64", "situationVoice.bin.xfbin");
+            if (!File.Exists(selectStagePath))
+                selectStagePath = Path.Combine(datawin32Path, "ui", "max", "select", "select_stage.xfbin");
+            if (!File.Exists(survivalParamPath))
+                survivalParamPath = Path.Combine(datawin32Path, "duel", "WIN64", "survivalParam.xfbin");
         }
 
         private static string ResolveDataWin32File(string fileName, params string[] relativeCandidates)
@@ -853,237 +901,6 @@ namespace NSUNS4_Character_Manager
             SetPath("csp");
         }
 
-        private void Main_Load(object sender, EventArgs e)
-        {
-            PopulateExtraToolsButtons();
-        }
-
-        private void InitializeExtraToolsPanel()
-        {
-            _extraToolsDirectory = FindExtraToolsPath();
-            if (extraToolsPanel == null)
-            {
-                extraToolsPanel = new FlowLayoutPanel();
-                tabPage7.Controls.Add(extraToolsPanel);
-            }
-            else if (!tabPage7.Controls.Contains(extraToolsPanel))
-            {
-                tabPage7.Controls.Add(extraToolsPanel);
-            }
-
-            extraToolsPanel.Name = "extraToolsPanel";
-            extraToolsPanel.Dock = DockStyle.Fill;
-            extraToolsPanel.Location = new System.Drawing.Point(0, 0);
-            extraToolsPanel.AutoSize = false;
-            extraToolsPanel.AutoScroll = true;
-            extraToolsPanel.WrapContents = false;
-            extraToolsPanel.FlowDirection = FlowDirection.TopDown;
-            extraToolsPanel.Padding = new Padding(6);
-            extraToolsPanel.Margin = new Padding(0);
-            extraToolsPanel.BackColor = System.Drawing.Color.Transparent;
-        }
-
-        private void PopulateExtraToolsButtons()
-        {
-            if (string.IsNullOrWhiteSpace(_extraToolsDirectory))
-            {
-                if (extraToolsPanel != null)
-                {
-                    extraToolsPanel.Visible = false;
-                }
-                return;
-            }
-
-            string[] extraTools = Directory.GetFiles(_extraToolsDirectory, "*.exe", SearchOption.TopDirectoryOnly);
-            Array.Sort(extraTools, StringComparer.OrdinalIgnoreCase);
-
-            if (extraToolsPanel == null)
-            {
-                InitializeExtraToolsPanel();
-            }
-
-            extraToolsPanel.Visible = true;
-            if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
-            {
-                return;
-            }
-
-            extraToolsPanel.Controls.Clear();
-
-            foreach (string toolPath in extraTools)
-            {
-                string fileName = System.IO.Path.GetFileNameWithoutExtension(toolPath);
-                string label = fileName.Replace("_", " ");
-                string relativeToolPath = System.IO.Path.GetFullPath(toolPath);
-
-                Button extraToolButton = new Button
-                {
-                    Name = "extraToolButton_" + fileName,
-                    Text = label,
-                    Size = extraToolsButtonTemplate != null
-                        ? new System.Drawing.Size(Math.Max(50, extraToolsPanel.ClientSize.Width - 12), extraToolsButtonTemplate.Height)
-                        : new System.Drawing.Size(extraToolsPanel.ClientSize.Width - 12, 38),
-                    Font = (extraToolsButtonTemplate != null) ? extraToolsButtonTemplate.Font : new System.Drawing.Font("Segoe UI", 8.5F),
-                    Tag = relativeToolPath
-                };
-                extraToolButton.Margin = extraToolsButtonTemplate != null ? extraToolsButtonTemplate.Margin : new Padding(0, 0, 0, 4);
-
-                extraToolButton.Click += OpenExtraToolButton_Click;
-                extraToolsPanel.Controls.Add(extraToolButton);
-            }
-        }
-
-        private static string FindExtraToolsPath()
-        {
-            foreach (string root in GetExtraToolsSearchRoots())
-            {
-                string candidate = System.IO.Path.Combine(root, "extraTools");
-                if (Directory.Exists(candidate))
-                {
-                    return candidate;
-                }
-            }
-
-            return null;
-        }
-
-        private static IEnumerable<string> GetExtraToolsSearchRoots()
-        {
-            string currentDir = Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            for (int level = 0; level < 12 && string.IsNullOrWhiteSpace(currentDir) == false; level++)
-            {
-                yield return currentDir;
-                string nested = Path.Combine(currentDir, "NSUNS4_Character_Manager");
-                if (Directory.Exists(nested))
-                {
-                    yield return nested;
-                }
-
-                currentDir = Path.GetDirectoryName(currentDir);
-                if (string.IsNullOrWhiteSpace(currentDir))
-                {
-                    yield break;
-                }
-            }
-
-            if (Directory.Exists("extraTools"))
-            {
-                yield return Path.GetFullPath("extraTools");
-            }
-        }
-
-        private void OpenExtraToolButton_Click(object sender, EventArgs e)
-        {
-            if (sender is Button extraToolButton && extraToolButton.Tag is string toolPath)
-            {
-            string fileName = System.IO.Path.GetFileName(toolPath);
-            string fullToolPath = toolPath;
-            if (string.IsNullOrWhiteSpace(fullToolPath) || File.Exists(fullToolPath) == false)
-            {
-                fullToolPath = FindExecutableInExtraTools(fileName);
-            }
-
-                if (string.IsNullOrWhiteSpace(fullToolPath) || File.Exists(fullToolPath) == false)
-                {
-                    MessageBox.Show("Could not find executable: " + fullToolPath);
-                    return;
-                }
-
-                try
-                {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = fullToolPath,
-                        WorkingDirectory = Path.GetDirectoryName(fullToolPath),
-                        UseShellExecute = true
-                    });
-                }
-                catch (System.ComponentModel.Win32Exception ex) when (ex.NativeErrorCode == 1223) // ERROR_CANCELLED
-                {
-                    string fallbackPath = CopyToolToTempLaunchPath(fullToolPath);
-                    if (string.IsNullOrWhiteSpace(fallbackPath))
-                    {
-                        MessageBox.Show("Could not open " + fullToolPath + "\r\n\r\n" + ex.Message);
-                        return;
-                    }
-
-                    try
-                    {
-                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                        {
-                            FileName = fallbackPath,
-                            WorkingDirectory = Path.GetDirectoryName(fallbackPath),
-                            UseShellExecute = true
-                        });
-                    }
-                    catch (Exception fallbackEx)
-                    {
-                        MessageBox.Show("Could not open " + fallbackPath + "\r\n\r\n" + fallbackEx.Message);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Could not open " + fullToolPath + "\r\n\r\n" + ex.Message);
-                }
-            }
-        }
-
-        private static string CopyToolToTempLaunchPath(string toolPath)
-        {
-            try
-            {
-                if (string.IsNullOrWhiteSpace(toolPath) || File.Exists(toolPath) == false)
-                    return null;
-
-                string tempDir = Path.Combine(Path.GetTempPath(), "NSUNS4 Toolbox", "extraTools");
-                Directory.CreateDirectory(tempDir);
-                string copiedPath = Path.Combine(tempDir, Path.GetFileName(toolPath));
-                File.Copy(toolPath, copiedPath, true);
-                return copiedPath;
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        private string FindExecutableInExtraTools(string fileName)
-        {
-            if (string.IsNullOrWhiteSpace(fileName))
-            {
-                return null;
-            }
-
-            foreach (string root in GetExtraToolsSearchRoots())
-            {
-                try
-                {
-                    string candidate = Path.Combine(root, "extraTools", fileName);
-                    if (File.Exists(candidate))
-                    {
-                        return candidate;
-                    }
-
-                    candidate = Path.Combine(root, fileName);
-                    if (File.Exists(candidate))
-                    {
-                        return candidate;
-                    }
-
-                    foreach (string found in Directory.EnumerateFiles(root, fileName, SearchOption.AllDirectories))
-                    {
-                        if (Path.GetFileName(found).Equals(fileName, StringComparison.OrdinalIgnoreCase))
-                        {
-                            return found;
-                        }
-                    }
-                }
-                catch { }
-            }
-
-            return null;
-        }
-
         //public static CRC32(string str)
         //{
 
@@ -1168,33 +985,48 @@ namespace NSUNS4_Character_Manager
             this.button14 = new System.Windows.Forms.Button();
             this.button17 = new System.Windows.Forms.Button();
             this.button22 = new System.Windows.Forms.Button();
-            this.extraToolsButtonTemplate = new System.Windows.Forms.Button();
             this.tabControl1 = new System.Windows.Forms.TabControl();
             this.tabPage1 = new System.Windows.Forms.TabPage();
             this.tabControl2 = new System.Windows.Forms.TabControl();
             this.tabPage3 = new System.Windows.Forms.TabPage();
-            this.button30 = new System.Windows.Forms.Button();
-            this.button32 = new System.Windows.Forms.Button();
-            this.button34 = new System.Windows.Forms.Button();
-            this.button38 = new System.Windows.Forms.Button();
-            this.button39 = new System.Windows.Forms.Button();
-            this.button29 = new System.Windows.Forms.Button();
-            this.button28 = new System.Windows.Forms.Button();
-            this.button27 = new System.Windows.Forms.Button();
             this.button26 = new System.Windows.Forms.Button();
+            this.button27 = new System.Windows.Forms.Button();
+            this.button28 = new System.Windows.Forms.Button();
+            this.button29 = new System.Windows.Forms.Button();
+            this.damagePrmButton = new System.Windows.Forms.Button();
+            this.button30 = new System.Windows.Forms.Button();
+            this.button38 = new System.Windows.Forms.Button();
+            this.button34 = new System.Windows.Forms.Button();
+            this.button39 = new System.Windows.Forms.Button();
             this.button40 = new System.Windows.Forms.Button();
-            this.button41 = new System.Windows.Forms.Button();
             this.privateCameraButton = new System.Windows.Forms.Button();
             this.playerDoubleEffectButton = new System.Windows.Forms.Button();
             this.playerDecalSettingsButton = new System.Windows.Forms.Button();
-            this.damagePrmButton = new System.Windows.Forms.Button();
+            this.pairSpSkillCombinationButton = new System.Windows.Forms.Button();
+            this.costumeBreakColorButton = new System.Windows.Forms.Button();
+            this.hugeAwakeCameraButton = new System.Windows.Forms.Button();
+            this.supportActionButton = new System.Windows.Forms.Button();
+            this.tabPage8 = new System.Windows.Forms.TabPage();
+            this.button32 = new System.Windows.Forms.Button();
+            this.button37 = new System.Windows.Forms.Button();
+            this.anmOffsetButton = new System.Windows.Forms.Button();
             this.evoSpecificParamsTabPage = new System.Windows.Forms.TabPage();
             this.button31 = new System.Windows.Forms.Button();
             this.evoCustomParamButton = new System.Windows.Forms.Button();
             this.tabPage4 = new System.Windows.Forms.TabPage();
+            this.selectStageButton = new System.Windows.Forms.Button();
+            this.meDecalParamButton = new System.Windows.Forms.Button();
+            this.tabPage9 = new System.Windows.Forms.TabPage();
             this.button23 = new System.Windows.Forms.Button();
             this.button24 = new System.Windows.Forms.Button();
+            this.situationVoiceButton = new System.Windows.Forms.Button();
             this.tabPage6 = new System.Windows.Forms.TabPage();
+            this.button33 = new System.Windows.Forms.Button();
+            this.button35 = new System.Windows.Forms.Button();
+            this.button36 = new System.Windows.Forms.Button();
+            this.ccAdjustParamButton = new System.Windows.Forms.Button();
+            this.button41 = new System.Windows.Forms.Button();
+            this.survivalParamButton = new System.Windows.Forms.Button();
             this.linkLabel12 = new System.Windows.Forms.LinkLabel();
             this.linkLabel10 = new System.Windows.Forms.LinkLabel();
             this.linkLabel8 = new System.Windows.Forms.LinkLabel();
@@ -1204,12 +1036,6 @@ namespace NSUNS4_Character_Manager
             this.linkLabel4 = new System.Windows.Forms.LinkLabel();
             this.label2 = new System.Windows.Forms.Label();
             this.linkLabel3 = new System.Windows.Forms.LinkLabel();
-            this.button33 = new System.Windows.Forms.Button();
-            this.button35 = new System.Windows.Forms.Button();
-            this.button36 = new System.Windows.Forms.Button();
-            this.button37 = new System.Windows.Forms.Button();
-            this.tabPage7 = new System.Windows.Forms.TabPage();
-            this.extraToolsPanel = new System.Windows.Forms.FlowLayoutPanel();
             this.tabPage2 = new System.Windows.Forms.TabPage();
             this.label1 = new System.Windows.Forms.Label();
             this.button25 = new System.Windows.Forms.Button();
@@ -1221,11 +1047,11 @@ namespace NSUNS4_Character_Manager
             this.tabPage1.SuspendLayout();
             this.tabControl2.SuspendLayout();
             this.tabPage3.SuspendLayout();
+            this.tabPage8.SuspendLayout();
             this.evoSpecificParamsTabPage.SuspendLayout();
             this.tabPage4.SuspendLayout();
+            this.tabPage9.SuspendLayout();
             this.tabPage6.SuspendLayout();
-            this.tabPage7.SuspendLayout();
-            this.extraToolsPanel.SuspendLayout();
             this.tabPage2.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -1243,10 +1069,10 @@ namespace NSUNS4_Character_Manager
             // button2
             // 
             this.button2.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button2.Location = new System.Drawing.Point(3, 79);
+            this.button2.Location = new System.Drawing.Point(3, 77);
             this.button2.Name = "button2";
             this.button2.Size = new System.Drawing.Size(299, 38);
-            this.button2.TabIndex = 2;
+            this.button2.TabIndex = 4;
             this.button2.Text = "Costume Editor\r\n(PlayerSettingParam.xfbin)\r\n";
             this.button2.UseVisualStyleBackColor = true;
             this.button2.Click += new System.EventHandler(this.button2_Click);
@@ -1254,10 +1080,10 @@ namespace NSUNS4_Character_Manager
             // button3
             // 
             this.button3.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button3.Location = new System.Drawing.Point(3, 116);
+            this.button3.Location = new System.Drawing.Point(3, 114);
             this.button3.Name = "button3";
             this.button3.Size = new System.Drawing.Size(299, 38);
-            this.button3.TabIndex = 3;
+            this.button3.TabIndex = 6;
             this.button3.Text = "Character Roster Manager\r\n(CharacterSelectParam.xfbin)";
             this.button3.UseVisualStyleBackColor = true;
             this.button3.Click += new System.EventHandler(this.button3_Click);
@@ -1265,10 +1091,10 @@ namespace NSUNS4_Character_Manager
             // button4
             // 
             this.button4.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button4.Location = new System.Drawing.Point(3, 39);
+            this.button4.Location = new System.Drawing.Point(3, 40);
             this.button4.Name = "button4";
-            this.button4.Size = new System.Drawing.Size(299, 41);
-            this.button4.TabIndex = 4;
+            this.button4.Size = new System.Drawing.Size(299, 38);
+            this.button4.TabIndex = 2;
             this.button4.Text = "Character Setting Editor\r\n(DuelPlayerParam.xfbin)\r\n";
             this.button4.UseVisualStyleBackColor = true;
             this.button4.Click += new System.EventHandler(this.button4_Click);
@@ -1276,10 +1102,10 @@ namespace NSUNS4_Character_Manager
             // button5
             // 
             this.button5.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button5.Location = new System.Drawing.Point(301, 116);
+            this.button5.Location = new System.Drawing.Point(301, 114);
             this.button5.Name = "button5";
             this.button5.Size = new System.Drawing.Size(299, 38);
-            this.button5.TabIndex = 5;
+            this.button5.TabIndex = 7;
             this.button5.Text = "Character Unlocks Editor\r\n(UnlockCharaTotal.xfbin)";
             this.button5.UseVisualStyleBackColor = true;
             this.button5.Click += new System.EventHandler(this.button5_Click);
@@ -1387,10 +1213,10 @@ namespace NSUNS4_Character_Manager
             // button8
             // 
             this.button8.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button8.Location = new System.Drawing.Point(301, 227);
+            this.button8.Location = new System.Drawing.Point(301, 3);
             this.button8.Name = "button8";
             this.button8.Size = new System.Drawing.Size(299, 38);
-            this.button8.TabIndex = 11;
+            this.button8.TabIndex = 1;
             this.button8.Text = "Spcload Editor";
             this.button8.UseVisualStyleBackColor = true;
             this.button8.Click += new System.EventHandler(this.button8_Click);
@@ -1398,10 +1224,10 @@ namespace NSUNS4_Character_Manager
             // button9
             // 
             this.button9.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button9.Location = new System.Drawing.Point(3, 153);
+            this.button9.Location = new System.Drawing.Point(3, 151);
             this.button9.Name = "button9";
             this.button9.Size = new System.Drawing.Size(299, 38);
-            this.button9.TabIndex = 12;
+            this.button9.TabIndex = 8;
             this.button9.Text = "Ninjutsu editor\r\n(SkillCustomizeParam.xfbin)";
             this.button9.UseVisualStyleBackColor = true;
             this.button9.Click += new System.EventHandler(this.button9_Click);
@@ -1409,10 +1235,10 @@ namespace NSUNS4_Character_Manager
             // button10
             // 
             this.button10.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button10.Location = new System.Drawing.Point(301, 153);
+            this.button10.Location = new System.Drawing.Point(301, 151);
             this.button10.Name = "button10";
             this.button10.Size = new System.Drawing.Size(299, 38);
-            this.button10.TabIndex = 13;
+            this.button10.TabIndex = 9;
             this.button10.Text = "Ultimate Jutsu Editor\r\n(SpSkillCustomizeParam.xfbin)\r\n";
             this.button10.UseVisualStyleBackColor = true;
             this.button10.Click += new System.EventHandler(this.button10_Click);
@@ -1420,10 +1246,10 @@ namespace NSUNS4_Character_Manager
             // button11
             // 
             this.button11.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button11.Location = new System.Drawing.Point(301, 300);
+            this.button11.Location = new System.Drawing.Point(3, 3);
             this.button11.Name = "button11";
             this.button11.Size = new System.Drawing.Size(299, 38);
-            this.button11.TabIndex = 14;
+            this.button11.TabIndex = 0;
             this.button11.Text = "Prm Moveset Editor";
             this.button11.UseVisualStyleBackColor = true;
             this.button11.Click += new System.EventHandler(this.button11_Click);
@@ -1444,7 +1270,7 @@ namespace NSUNS4_Character_Manager
             this.button15.Location = new System.Drawing.Point(301, 3);
             this.button15.Name = "button15";
             this.button15.Size = new System.Drawing.Size(299, 38);
-            this.button15.TabIndex = 20;
+            this.button15.TabIndex = 1;
             this.button15.Text = "Player Icon Editor\r\n(player_icon.xfbin)\r\n";
             this.button15.UseVisualStyleBackColor = true;
             this.button15.Click += new System.EventHandler(this.button15_Click);
@@ -1452,20 +1278,20 @@ namespace NSUNS4_Character_Manager
             // button16
             // 
             this.button16.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button16.Location = new System.Drawing.Point(301, 41);
+            this.button16.Location = new System.Drawing.Point(301, 40);
             this.button16.Name = "button16";
             this.button16.Size = new System.Drawing.Size(299, 38);
-            this.button16.TabIndex = 21;
+            this.button16.TabIndex = 3;
             this.button16.Text = "Aura Editor\r\n(awakeAura.xfbin)\r\n";
             this.button16.UseVisualStyleBackColor = true;
             this.button16.Click += new System.EventHandler(this.button16_Click);
             // 
             // button18
             // 
-            this.button18.Location = new System.Drawing.Point(1, 3);
+            this.button18.Location = new System.Drawing.Point(301, 40);
             this.button18.Name = "button18";
             this.button18.Size = new System.Drawing.Size(299, 38);
-            this.button18.TabIndex = 23;
+            this.button18.TabIndex = 3;
             this.button18.Text = "Sound editor [NUS3BANK]";
             this.button18.UseVisualStyleBackColor = true;
             this.button18.Click += new System.EventHandler(this.button18_Click);
@@ -1475,7 +1301,7 @@ namespace NSUNS4_Character_Manager
             this.button20.Location = new System.Drawing.Point(3, 3);
             this.button20.Name = "button20";
             this.button20.Size = new System.Drawing.Size(598, 38);
-            this.button20.TabIndex = 25;
+            this.button20.TabIndex = 0;
             this.button20.Text = "StageInfo/AdvStageInfo editor";
             this.button20.UseVisualStyleBackColor = true;
             this.button20.Click += new System.EventHandler(this.button20_Click);
@@ -1483,21 +1309,21 @@ namespace NSUNS4_Character_Manager
             // button21
             // 
             this.button21.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button21.Location = new System.Drawing.Point(3, 190);
+            this.button21.Location = new System.Drawing.Point(3, 188);
             this.button21.Name = "button21";
             this.button21.Size = new System.Drawing.Size(299, 38);
-            this.button21.TabIndex = 26;
-            this.button21.Text = "afterAttachObject Editor";
+            this.button21.TabIndex = 10;
+            this.button21.Text = "Attach Object Editor\r\n(afterAttachObject.xfbin)";
             this.button21.UseVisualStyleBackColor = true;
             this.button21.Click += new System.EventHandler(this.button21_Click);
             // 
             // button19
             // 
             this.button19.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button19.Location = new System.Drawing.Point(301, 79);
+            this.button19.Location = new System.Drawing.Point(301, 77);
             this.button19.Name = "button19";
             this.button19.Size = new System.Drawing.Size(299, 38);
-            this.button19.TabIndex = 27;
+            this.button19.TabIndex = 5;
             this.button19.Text = "Finish Scene Editor\r\n(OugiFinishParam.xfbin)";
             this.button19.UseVisualStyleBackColor = true;
             this.button19.Click += new System.EventHandler(this.button19_Click);
@@ -1505,44 +1331,33 @@ namespace NSUNS4_Character_Manager
             // button14
             // 
             this.button14.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button14.Location = new System.Drawing.Point(301, 190);
+            this.button14.Location = new System.Drawing.Point(301, 188);
             this.button14.Name = "button14";
             this.button14.Size = new System.Drawing.Size(299, 38);
-            this.button14.TabIndex = 28;
-            this.button14.Text = "appearanceAnm Editor";
+            this.button14.TabIndex = 11;
+            this.button14.Text = "Appearance Animation Editor\r\n(appearanceAnm.xfbin)";
             this.button14.UseVisualStyleBackColor = true;
             this.button14.Click += new System.EventHandler(this.button14_Click_1);
             // 
             // button17
             // 
-            this.button17.Location = new System.Drawing.Point(302, 3);
+            this.button17.Location = new System.Drawing.Point(3, 3);
             this.button17.Name = "button17";
             this.button17.Size = new System.Drawing.Size(299, 38);
-            this.button17.TabIndex = 29;
-            this.button17.Text = "MessageInfo Editor";
+            this.button17.TabIndex = 0;
+            this.button17.Text = "Message Info Editor\r\n(messageInfo.bin.xfbin)";
             this.button17.UseVisualStyleBackColor = true;
             this.button17.Click += new System.EventHandler(this.button17_Click_2);
             // 
             // button22
             // 
-            this.button22.Location = new System.Drawing.Point(3, 41);
+            this.button22.Location = new System.Drawing.Point(3, 3);
             this.button22.Name = "button22";
             this.button22.Size = new System.Drawing.Size(598, 38);
-            this.button22.TabIndex = 30;
+            this.button22.TabIndex = 0;
             this.button22.Text = "StoryMode Editor\r\n(battleParam.xfbin)";
             this.button22.UseVisualStyleBackColor = true;
             this.button22.Click += new System.EventHandler(this.button22_Click_3);
-            // 
-            // extraToolsButtonTemplate
-            // 
-            this.extraToolsButtonTemplate.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.extraToolsButtonTemplate.Location = new System.Drawing.Point(6, 6);
-            this.extraToolsButtonTemplate.Margin = new System.Windows.Forms.Padding(0, 0, 0, 4);
-            this.extraToolsButtonTemplate.Name = "extraToolsButtonTemplate";
-            this.extraToolsButtonTemplate.Size = new System.Drawing.Size(598, 38);
-            this.extraToolsButtonTemplate.TabIndex = 1;
-            this.extraToolsButtonTemplate.Text = "Tool Button Template";
-            this.extraToolsButtonTemplate.UseVisualStyleBackColor = true;
             // 
             // tabControl1
             // 
@@ -1570,10 +1385,11 @@ namespace NSUNS4_Character_Manager
             // tabControl2
             // 
             this.tabControl2.Controls.Add(this.tabPage3);
+            this.tabControl2.Controls.Add(this.tabPage8);
             this.tabControl2.Controls.Add(this.evoSpecificParamsTabPage);
             this.tabControl2.Controls.Add(this.tabPage4);
+            this.tabControl2.Controls.Add(this.tabPage9);
             this.tabControl2.Controls.Add(this.tabPage6);
-            this.tabControl2.Controls.Add(this.tabPage7);
             this.tabControl2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabControl2.Font = new System.Drawing.Font("Segoe UI", 8.5F);
             this.tabControl2.Location = new System.Drawing.Point(3, 3);
@@ -1587,172 +1403,161 @@ namespace NSUNS4_Character_Manager
             // tabPage3
             // 
             this.tabPage3.AutoScroll = true;
-            this.tabPage3.Controls.Add(this.button30);
-            this.tabPage3.Controls.Add(this.button32);
-            this.tabPage3.Controls.Add(this.button34);
-            this.tabPage3.Controls.Add(this.button38);
-            this.tabPage3.Controls.Add(this.button39);
-            this.tabPage3.Controls.Add(this.button29);
-            this.tabPage3.Controls.Add(this.button28);
-            this.tabPage3.Controls.Add(this.button27);
-            this.tabPage3.Controls.Add(this.button26);
             this.tabPage3.Controls.Add(this.button1);
-            this.tabPage3.Controls.Add(this.button5);
             this.tabPage3.Controls.Add(this.button15);
-            this.tabPage3.Controls.Add(this.button11);
+            this.tabPage3.Controls.Add(this.button4);
             this.tabPage3.Controls.Add(this.button16);
             this.tabPage3.Controls.Add(this.button2);
-            this.tabPage3.Controls.Add(this.button10);
-            this.tabPage3.Controls.Add(this.button14);
-            this.tabPage3.Controls.Add(this.button3);
-            this.tabPage3.Controls.Add(this.button9);
             this.tabPage3.Controls.Add(this.button19);
-            this.tabPage3.Controls.Add(this.button4);
-            this.tabPage3.Controls.Add(this.button8);
+            this.tabPage3.Controls.Add(this.button3);
+            this.tabPage3.Controls.Add(this.button5);
+            this.tabPage3.Controls.Add(this.button9);
+            this.tabPage3.Controls.Add(this.button10);
             this.tabPage3.Controls.Add(this.button21);
+            this.tabPage3.Controls.Add(this.button14);
+            this.tabPage3.Controls.Add(this.button26);
+            this.tabPage3.Controls.Add(this.button27);
+            this.tabPage3.Controls.Add(this.button28);
+            this.tabPage3.Controls.Add(this.button29);
+            this.tabPage3.Controls.Add(this.damagePrmButton);
+            this.tabPage3.Controls.Add(this.button30);
+            this.tabPage3.Controls.Add(this.button38);
+            this.tabPage3.Controls.Add(this.button34);
+            this.tabPage3.Controls.Add(this.button39);
             this.tabPage3.Controls.Add(this.button40);
-            this.tabPage3.Controls.Add(this.button41);
             this.tabPage3.Controls.Add(this.privateCameraButton);
             this.tabPage3.Controls.Add(this.playerDoubleEffectButton);
             this.tabPage3.Controls.Add(this.playerDecalSettingsButton);
-            this.tabPage3.Controls.Add(this.damagePrmButton);
+            this.tabPage3.Controls.Add(this.pairSpSkillCombinationButton);
+            this.tabPage3.Controls.Add(this.costumeBreakColorButton);
+            this.tabPage3.Controls.Add(this.hugeAwakeCameraButton);
+            this.tabPage3.Controls.Add(this.supportActionButton);
             this.tabPage3.Location = new System.Drawing.Point(4, 22);
             this.tabPage3.Name = "tabPage3";
             this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage3.Size = new System.Drawing.Size(602, 562);
             this.tabPage3.TabIndex = 0;
-            this.tabPage3.Text = "Character Management";
+            this.tabPage3.Text = "Global Settings";
             this.tabPage3.UseVisualStyleBackColor = true;
             this.tabPage3.Click += new System.EventHandler(this.tabPage3_Click);
-            // 
-            // button30
-            // 
-            this.button30.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button30.Location = new System.Drawing.Point(3, 337);
-            this.button30.Name = "button30";
-            this.button30.Size = new System.Drawing.Size(299, 38);
-            this.button30.TabIndex = 34;
-            this.button30.Text = "spTypeSupportParam Editor";
-            this.button30.UseVisualStyleBackColor = true;
-            this.button30.Click += new System.EventHandler(this.button30_Click);
-            // 
-            // button32
-            // 
-            this.button32.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button32.Location = new System.Drawing.Point(3, 374);
-            this.button32.Name = "button32";
-            this.button32.Size = new System.Drawing.Size(299, 38);
-            this.button32.TabIndex = 36;
-            this.button32.Text = "Event Sound Editor\r\n(*_ev.xfbin)";
-            this.button32.UseVisualStyleBackColor = true;
-            this.button32.Click += new System.EventHandler(this.button32_Click);
-            // 
-            // button34
-            // 
-            this.button34.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button34.Location = new System.Drawing.Point(301, 374);
-            this.button34.Name = "button34";
-            this.button34.Size = new System.Drawing.Size(299, 38);
-            this.button34.TabIndex = 38;
-            this.button34.Text = "Costume Break Param Editor\r\n(costumeBreakParam.xfbin)";
-            this.button34.UseVisualStyleBackColor = true;
-            this.button34.Click += new System.EventHandler(this.button34_Click);
-            // 
-            // button38
-            // 
-            this.button38.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button38.Location = new System.Drawing.Point(301, 337);
-            this.button38.Name = "button38";
-            this.button38.Size = new System.Drawing.Size(299, 38);
-            this.button38.TabIndex = 46;
-            this.button38.Text = "ItemInfo Editor\r\n(itemInfo.bin.xfbin)";
-            this.button38.UseVisualStyleBackColor = true;
-            this.button38.Click += new System.EventHandler(this.button38_Click);
-            // 
-            // button39
-            // 
-            this.button39.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button39.Location = new System.Drawing.Point(3, 411);
-            this.button39.Name = "button39";
-            this.button39.Size = new System.Drawing.Size(299, 38);
-            this.button39.TabIndex = 47;
-            this.button39.Text = "FinalSpSkillCutIn Editor\r\n(finalSpSkillCutIn.bin.xfbin)";
-            this.button39.UseVisualStyleBackColor = true;
-            this.button39.Click += new System.EventHandler(this.button39_Click);
-            // 
-            // button29
-            // 
-            this.button29.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button29.Location = new System.Drawing.Point(3, 300);
-            this.button29.Name = "button29";
-            this.button29.Size = new System.Drawing.Size(299, 38);
-            this.button29.TabIndex = 32;
-            this.button29.Text = "Character Condition Editor\r\n(conditionprm.bin.xfbin)";
-            this.button29.UseVisualStyleBackColor = true;
-            this.button29.Click += new System.EventHandler(this.button29_Click);
-            // 
-            // button28
-            // 
-            this.button28.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button28.Location = new System.Drawing.Point(301, 264);
-            this.button28.Name = "button28";
-            this.button28.Size = new System.Drawing.Size(299, 38);
-            this.button28.TabIndex = 31;
-            this.button28.Text = "Hit Effect List Editor\r\n(effectprm.bin.xfbin)";
-            this.button28.UseVisualStyleBackColor = true;
-            this.button28.Click += new System.EventHandler(this.button28_Click);
-            // 
-            // button27
-            // 
-            this.button27.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button27.Location = new System.Drawing.Point(3, 264);
-            this.button27.Name = "button27";
-            this.button27.Size = new System.Drawing.Size(299, 38);
-            this.button27.TabIndex = 30;
-            this.button27.Text = "Hit Effect Editor\r\n(damageeff.bin.xfbin)";
-            this.button27.UseVisualStyleBackColor = true;
-            this.button27.Click += new System.EventHandler(this.button27_Click);
             // 
             // button26
             // 
             this.button26.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button26.Location = new System.Drawing.Point(3, 227);
+            this.button26.Location = new System.Drawing.Point(3, 225);
             this.button26.Name = "button26";
             this.button26.Size = new System.Drawing.Size(299, 38);
-            this.button26.TabIndex = 29;
+            this.button26.TabIndex = 12;
             this.button26.Text = "Player Sound Settings\r\n(cmnparam.xfbin editor)";
             this.button26.UseVisualStyleBackColor = true;
             this.button26.Click += new System.EventHandler(this.button26_Click);
             // 
+            // button27
+            // 
+            this.button27.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button27.Location = new System.Drawing.Point(301, 225);
+            this.button27.Name = "button27";
+            this.button27.Size = new System.Drawing.Size(299, 38);
+            this.button27.TabIndex = 13;
+            this.button27.Text = "Hit Effect Editor\r\n(damageeff.bin.xfbin)";
+            this.button27.UseVisualStyleBackColor = true;
+            this.button27.Click += new System.EventHandler(this.button27_Click);
+            // 
+            // button28
+            // 
+            this.button28.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button28.Location = new System.Drawing.Point(3, 262);
+            this.button28.Name = "button28";
+            this.button28.Size = new System.Drawing.Size(299, 38);
+            this.button28.TabIndex = 14;
+            this.button28.Text = "Hit Effect List Editor\r\n(effectprm.bin.xfbin)";
+            this.button28.UseVisualStyleBackColor = true;
+            this.button28.Click += new System.EventHandler(this.button28_Click);
+            // 
+            // button29
+            // 
+            this.button29.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button29.Location = new System.Drawing.Point(301, 262);
+            this.button29.Name = "button29";
+            this.button29.Size = new System.Drawing.Size(299, 38);
+            this.button29.TabIndex = 15;
+            this.button29.Text = "Character Condition Editor\r\n(conditionprm.bin.xfbin)";
+            this.button29.UseVisualStyleBackColor = true;
+            this.button29.Click += new System.EventHandler(this.button29_Click);
+            // 
+            // damagePrmButton
+            // 
+            this.damagePrmButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.damagePrmButton.Location = new System.Drawing.Point(3, 299);
+            this.damagePrmButton.Name = "damagePrmButton";
+            this.damagePrmButton.Size = new System.Drawing.Size(299, 38);
+            this.damagePrmButton.TabIndex = 16;
+            this.damagePrmButton.Text = "Damage Param Editor\r\n(damageprm.bin.xfbin)";
+            this.damagePrmButton.UseVisualStyleBackColor = true;
+            this.damagePrmButton.Click += new System.EventHandler(this.button13_Click_1);
+            // 
+            // button30
+            // 
+            this.button30.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button30.Location = new System.Drawing.Point(301, 299);
+            this.button30.Name = "button30";
+            this.button30.Size = new System.Drawing.Size(299, 38);
+            this.button30.TabIndex = 17;
+            this.button30.Text = "Support Type Editor\r\n(spTypeSupportParam.xfbin)";
+            this.button30.UseVisualStyleBackColor = true;
+            this.button30.Click += new System.EventHandler(this.button30_Click);
+            // 
+            // button38
+            // 
+            this.button38.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button38.Location = new System.Drawing.Point(3, 336);
+            this.button38.Name = "button38";
+            this.button38.Size = new System.Drawing.Size(299, 38);
+            this.button38.TabIndex = 18;
+            this.button38.Text = "ItemInfo Editor\r\n(itemInfo.bin.xfbin)";
+            this.button38.UseVisualStyleBackColor = true;
+            this.button38.Click += new System.EventHandler(this.button38_Click);
+            // 
+            // button34
+            // 
+            this.button34.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button34.Location = new System.Drawing.Point(301, 336);
+            this.button34.Name = "button34";
+            this.button34.Size = new System.Drawing.Size(299, 38);
+            this.button34.TabIndex = 19;
+            this.button34.Text = "Costume Break Param Editor\r\n(costumeBreakParam.xfbin)";
+            this.button34.UseVisualStyleBackColor = true;
+            this.button34.Click += new System.EventHandler(this.button34_Click);
+            // 
+            // button39
+            // 
+            this.button39.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button39.Location = new System.Drawing.Point(3, 373);
+            this.button39.Name = "button39";
+            this.button39.Size = new System.Drawing.Size(299, 38);
+            this.button39.TabIndex = 20;
+            this.button39.Text = "FinalSpSkillCutIn Editor\r\n(finalSpSkillCutIn.bin.xfbin)";
+            this.button39.UseVisualStyleBackColor = true;
+            this.button39.Click += new System.EventHandler(this.button39_Click);
+            // 
             // button40
             // 
             this.button40.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button40.Location = new System.Drawing.Point(3, 448);
+            this.button40.Location = new System.Drawing.Point(301, 373);
             this.button40.Name = "button40";
             this.button40.Size = new System.Drawing.Size(299, 38);
-            this.button40.TabIndex = 48;
+            this.button40.TabIndex = 21;
             this.button40.Text = "Command List Param Editor\r\n(commandListParam.bin.xfbin)";
             this.button40.UseVisualStyleBackColor = true;
             this.button40.Click += new System.EventHandler(this.button40_Click);
             // 
-            // button41
-            // 
-            this.button41.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button41.Location = new System.Drawing.Point(301, 411);
-            this.button41.Name = "button41";
-            this.button41.Size = new System.Drawing.Size(299, 38);
-            this.button41.TabIndex = 49;
-            this.button41.Text = "CPU Param Editor \r\n(cpuparam.xfbin)";
-            this.button41.UseVisualStyleBackColor = true;
-            this.button41.Click += new System.EventHandler(this.button41_Click);
-            // 
             // privateCameraButton
             // 
             this.privateCameraButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.privateCameraButton.Location = new System.Drawing.Point(301, 448);
+            this.privateCameraButton.Location = new System.Drawing.Point(3, 410);
             this.privateCameraButton.Name = "privateCameraButton";
             this.privateCameraButton.Size = new System.Drawing.Size(299, 38);
-            this.privateCameraButton.TabIndex = 50;
+            this.privateCameraButton.TabIndex = 22;
             this.privateCameraButton.Text = "Character Camera Position \r\n(privateCamera.bin.xfbin)";
             this.privateCameraButton.UseVisualStyleBackColor = true;
             this.privateCameraButton.Click += new System.EventHandler(this.privateCameraButton_Click);
@@ -1760,10 +1565,10 @@ namespace NSUNS4_Character_Manager
             // playerDoubleEffectButton
             // 
             this.playerDoubleEffectButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.playerDoubleEffectButton.Location = new System.Drawing.Point(3, 485);
+            this.playerDoubleEffectButton.Location = new System.Drawing.Point(301, 410);
             this.playerDoubleEffectButton.Name = "playerDoubleEffectButton";
             this.playerDoubleEffectButton.Size = new System.Drawing.Size(299, 38);
-            this.playerDoubleEffectButton.TabIndex = 51;
+            this.playerDoubleEffectButton.TabIndex = 23;
             this.playerDoubleEffectButton.Text = "Player Double Effect Editor\r\n(playerDoubleEffectParam.xfbin)";
             this.playerDoubleEffectButton.UseVisualStyleBackColor = true;
             this.playerDoubleEffectButton.Click += new System.EventHandler(this.playerDoubleEffectButton_Click);
@@ -1771,24 +1576,105 @@ namespace NSUNS4_Character_Manager
             // playerDecalSettingsButton
             // 
             this.playerDecalSettingsButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.playerDecalSettingsButton.Location = new System.Drawing.Point(301, 485);
+            this.playerDecalSettingsButton.Location = new System.Drawing.Point(3, 447);
             this.playerDecalSettingsButton.Name = "playerDecalSettingsButton";
             this.playerDecalSettingsButton.Size = new System.Drawing.Size(299, 38);
-            this.playerDecalSettingsButton.TabIndex = 52;
+            this.playerDecalSettingsButton.TabIndex = 24;
             this.playerDecalSettingsButton.Text = "Player Decal Settings Editor\r\n(playerDecalSetting.xfbin)";
             this.playerDecalSettingsButton.UseVisualStyleBackColor = true;
             this.playerDecalSettingsButton.Click += new System.EventHandler(this.playerDecalSettingsButton_Click);
             // 
-            // damagePrmButton
+            // pairSpSkillCombinationButton
             // 
-            this.damagePrmButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.damagePrmButton.Location = new System.Drawing.Point(3, 522);
-            this.damagePrmButton.Name = "damagePrmButton";
-            this.damagePrmButton.Size = new System.Drawing.Size(299, 38);
-            this.damagePrmButton.TabIndex = 53;
-            this.damagePrmButton.Text = "Damage Param Editor\r\n(damageprm.bin.xfbin)";
-            this.damagePrmButton.UseVisualStyleBackColor = true;
-            this.damagePrmButton.Click += new System.EventHandler(this.button13_Click_1);
+            this.pairSpSkillCombinationButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.pairSpSkillCombinationButton.Location = new System.Drawing.Point(301, 447);
+            this.pairSpSkillCombinationButton.Name = "pairSpSkillCombinationButton";
+            this.pairSpSkillCombinationButton.Size = new System.Drawing.Size(299, 38);
+            this.pairSpSkillCombinationButton.TabIndex = 25;
+            this.pairSpSkillCombinationButton.Text = "Pair Ultimate Combination Editor\r\n(pairSpSkillCombinationParam.xfbin)";
+            this.pairSpSkillCombinationButton.UseVisualStyleBackColor = true;
+            this.pairSpSkillCombinationButton.Click += new System.EventHandler(this.pairSpSkillCombinationButton_Click);
+            // 
+            // costumeBreakColorButton
+            // 
+            this.costumeBreakColorButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.costumeBreakColorButton.Location = new System.Drawing.Point(3, 484);
+            this.costumeBreakColorButton.Name = "costumeBreakColorButton";
+            this.costumeBreakColorButton.Size = new System.Drawing.Size(299, 38);
+            this.costumeBreakColorButton.TabIndex = 26;
+            this.costumeBreakColorButton.Text = "Costume Break Color Editor\r\n(costumeBreakColorParam.xfbin)";
+            this.costumeBreakColorButton.UseVisualStyleBackColor = true;
+            this.costumeBreakColorButton.Click += new System.EventHandler(this.costumeBreakColorButton_Click);
+            // 
+            // hugeAwakeCameraButton
+            // 
+            this.hugeAwakeCameraButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.hugeAwakeCameraButton.Location = new System.Drawing.Point(301, 484);
+            this.hugeAwakeCameraButton.Name = "hugeAwakeCameraButton";
+            this.hugeAwakeCameraButton.Size = new System.Drawing.Size(299, 38);
+            this.hugeAwakeCameraButton.TabIndex = 27;
+            this.hugeAwakeCameraButton.Text = "Huge Awakening Combo Camera Editor\r\n(hugeAwakeComboCameraParam.xfbin)";
+            this.hugeAwakeCameraButton.UseVisualStyleBackColor = true;
+            this.hugeAwakeCameraButton.Click += new System.EventHandler(this.hugeAwakeCameraButton_Click);
+            // 
+            // supportActionButton
+            // 
+            this.supportActionButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.supportActionButton.Location = new System.Drawing.Point(3, 521);
+            this.supportActionButton.Name = "supportActionButton";
+            this.supportActionButton.Size = new System.Drawing.Size(299, 38);
+            this.supportActionButton.TabIndex = 28;
+            this.supportActionButton.Text = "Support Action Editor\r\n(supportActionParam.xfbin)";
+            this.supportActionButton.UseVisualStyleBackColor = true;
+            this.supportActionButton.Click += new System.EventHandler(this.supportActionButton_Click);
+            // 
+            // tabPage8
+            // 
+            this.tabPage8.Controls.Add(this.button11);
+            this.tabPage8.Controls.Add(this.button8);
+            this.tabPage8.Controls.Add(this.button32);
+                        this.tabPage8.Controls.Add(this.button18);
+            this.tabPage8.Controls.Add(this.anmOffsetButton);
+            this.tabPage8.Location = new System.Drawing.Point(4, 22);
+            this.tabPage8.Name = "tabPage8";
+            this.tabPage8.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage8.Size = new System.Drawing.Size(602, 562);
+            this.tabPage8.TabIndex = 1;
+            this.tabPage8.Text = "Character Management";
+            this.tabPage8.UseVisualStyleBackColor = true;
+            // 
+            // button32
+            // 
+            this.button32.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button32.Location = new System.Drawing.Point(3, 40);
+            this.button32.Name = "button32";
+            this.button32.Size = new System.Drawing.Size(299, 38);
+            this.button32.TabIndex = 2;
+            this.button32.Text = "Event Sound Editor\r\n(*_ev.xfbin)";
+            this.button32.UseVisualStyleBackColor = true;
+            this.button32.Click += new System.EventHandler(this.button32_Click);
+            // 
+            // button37
+            // 
+            this.button37.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button37.Location = new System.Drawing.Point(301, 114);
+            this.button37.Name = "button37";
+            this.button37.Size = new System.Drawing.Size(299, 38);
+            this.button37.TabIndex = 7;
+            this.button37.Text = "XML Skill Editor";
+            this.button37.UseVisualStyleBackColor = true;
+            this.button37.Click += new System.EventHandler(this.button37_Click);
+            // 
+            // anmOffsetButton
+            // 
+            this.anmOffsetButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.anmOffsetButton.Location = new System.Drawing.Point(3, 77);
+            this.anmOffsetButton.Name = "anmOffsetButton";
+            this.anmOffsetButton.Size = new System.Drawing.Size(299, 38);
+            this.anmOffsetButton.TabIndex = 4;
+            this.anmOffsetButton.Text = "Animation Offset Editor\r\n(<character>_anmofs.xfbin)";
+            this.anmOffsetButton.UseVisualStyleBackColor = true;
+            this.anmOffsetButton.Click += new System.EventHandler(this.anmOffsetButton_Click);
             // 
             // evoSpecificParamsTabPage
             // 
@@ -1798,7 +1684,7 @@ namespace NSUNS4_Character_Manager
             this.evoSpecificParamsTabPage.Name = "evoSpecificParamsTabPage";
             this.evoSpecificParamsTabPage.Padding = new System.Windows.Forms.Padding(3);
             this.evoSpecificParamsTabPage.Size = new System.Drawing.Size(602, 562);
-            this.evoSpecificParamsTabPage.TabIndex = 5;
+            this.evoSpecificParamsTabPage.TabIndex = 2;
             this.evoSpecificParamsTabPage.Text = "Evo Specific Params";
             this.evoSpecificParamsTabPage.UseVisualStyleBackColor = true;
             // 
@@ -1809,7 +1695,7 @@ namespace NSUNS4_Character_Manager
             this.button31.Name = "button31";
             this.button31.Size = new System.Drawing.Size(299, 38);
             this.button31.TabIndex = 0;
-            this.button31.Text = "EvoUnlockItemParam Editor";
+            this.button31.Text = "Evo Unlock Item Editor\r\n(EvoUnlockItemParam.xfbin)";
             this.button31.UseVisualStyleBackColor = true;
             this.button31.Click += new System.EventHandler(this.button31_Click);
             // 
@@ -1820,46 +1706,98 @@ namespace NSUNS4_Character_Manager
             this.evoCustomParamButton.Name = "evoCustomParamButton";
             this.evoCustomParamButton.Size = new System.Drawing.Size(299, 38);
             this.evoCustomParamButton.TabIndex = 1;
-            this.evoCustomParamButton.Text = "Evo Custom Param";
+            this.evoCustomParamButton.Text = "Evo Custom Param Editor\r\n(EvoCustomParam.xfbin)";
             this.evoCustomParamButton.UseVisualStyleBackColor = true;
             this.evoCustomParamButton.Click += new System.EventHandler(this.evoCustomParamButton_Click);
             // 
             // tabPage4
             // 
             this.tabPage4.Controls.Add(this.button20);
-            this.tabPage4.Controls.Add(this.button22);
-            this.tabPage4.Controls.Add(this.button23);
-            this.tabPage4.Controls.Add(this.button24);
+            this.tabPage4.Controls.Add(this.selectStageButton);
+            this.tabPage4.Controls.Add(this.meDecalParamButton);
             this.tabPage4.Location = new System.Drawing.Point(4, 22);
             this.tabPage4.Name = "tabPage4";
             this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
             this.tabPage4.Size = new System.Drawing.Size(602, 562);
-            this.tabPage4.TabIndex = 1;
-            this.tabPage4.Text = "Stage / Story Mode";
+            this.tabPage4.TabIndex = 3;
+            this.tabPage4.Text = "Stage";
             this.tabPage4.UseVisualStyleBackColor = true;
+            // 
+            // selectStageButton
+            // 
+            this.selectStageButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.selectStageButton.Location = new System.Drawing.Point(3, 40);
+            this.selectStageButton.Name = "selectStageButton";
+            this.selectStageButton.Size = new System.Drawing.Size(598, 38);
+            this.selectStageButton.TabIndex = 1;
+            this.selectStageButton.Text = "Stage Select Editor\r\n(select_stage.xfbin)";
+            this.selectStageButton.UseVisualStyleBackColor = true;
+            this.selectStageButton.Click += new System.EventHandler(this.selectStageButton_Click);
+            // 
+            // meDecalParamButton
+            // 
+            this.meDecalParamButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.meDecalParamButton.Location = new System.Drawing.Point(3, 77);
+            this.meDecalParamButton.Name = "meDecalParamButton";
+            this.meDecalParamButton.Size = new System.Drawing.Size(598, 38);
+            this.meDecalParamButton.TabIndex = 2;
+            this.meDecalParamButton.Text = "Decal Param Editor\r\n(meDecalParam.bin.xfbin)";
+            this.meDecalParamButton.UseVisualStyleBackColor = true;
+            this.meDecalParamButton.Click += new System.EventHandler(this.meDecalParamButton_Click);
+            // 
+            // tabPage9
+            // 
+            this.tabPage9.Controls.Add(this.button22);
+            this.tabPage9.Controls.Add(this.button23);
+            this.tabPage9.Controls.Add(this.button24);
+            this.tabPage9.Controls.Add(this.situationVoiceButton);
+            this.tabPage9.Location = new System.Drawing.Point(4, 22);
+            this.tabPage9.Name = "tabPage9";
+            this.tabPage9.Padding = new System.Windows.Forms.Padding(3);
+            this.tabPage9.Size = new System.Drawing.Size(602, 562);
+            this.tabPage9.TabIndex = 4;
+            this.tabPage9.Text = "Story Mode";
+            this.tabPage9.UseVisualStyleBackColor = true;
             // 
             // button23
             // 
-            this.button23.Location = new System.Drawing.Point(3, 79);
+            this.button23.Location = new System.Drawing.Point(3, 40);
             this.button23.Name = "button23";
             this.button23.Size = new System.Drawing.Size(598, 38);
-            this.button23.TabIndex = 31;
+            this.button23.TabIndex = 1;
             this.button23.Text = "Episode Editor\r\n(episodeParam.bin.xfbin)";
             this.button23.UseVisualStyleBackColor = true;
-            this.button23.Visible = false;
             // 
             // button24
             // 
-            this.button24.Location = new System.Drawing.Point(3, 117);
+            this.button24.Location = new System.Drawing.Point(3, 77);
             this.button24.Name = "button24";
             this.button24.Size = new System.Drawing.Size(598, 38);
-            this.button24.TabIndex = 32;
+            this.button24.TabIndex = 2;
             this.button24.Text = "Episode Movie Editor\r\n(episodeMovieParam.bin.xfbin)";
             this.button24.UseVisualStyleBackColor = true;
-            this.button24.Visible = false;
+            // 
+            // situationVoiceButton
+            // 
+            this.situationVoiceButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.situationVoiceButton.Location = new System.Drawing.Point(3, 114);
+            this.situationVoiceButton.Name = "situationVoiceButton";
+            this.situationVoiceButton.Size = new System.Drawing.Size(598, 38);
+            this.situationVoiceButton.TabIndex = 3;
+            this.situationVoiceButton.Text = "Situation Voice Editor\r\n(situationVoice.bin.xfbin)";
+            this.situationVoiceButton.UseVisualStyleBackColor = true;
+            this.situationVoiceButton.Click += new System.EventHandler(this.situationVoiceButton_Click);
             // 
             // tabPage6
             // 
+            this.tabPage6.Controls.Add(this.button17);
+            this.tabPage6.Controls.Add(this.button37);
+            this.tabPage6.Controls.Add(this.button33);
+            this.tabPage6.Controls.Add(this.button35);
+            this.tabPage6.Controls.Add(this.button36);
+            this.tabPage6.Controls.Add(this.ccAdjustParamButton);
+            this.tabPage6.Controls.Add(this.button41);
+            this.tabPage6.Controls.Add(this.survivalParamButton);
             this.tabPage6.Controls.Add(this.linkLabel12);
             this.tabPage6.Controls.Add(this.linkLabel10);
             this.tabPage6.Controls.Add(this.linkLabel8);
@@ -1869,25 +1807,85 @@ namespace NSUNS4_Character_Manager
             this.tabPage6.Controls.Add(this.linkLabel4);
             this.tabPage6.Controls.Add(this.label2);
             this.tabPage6.Controls.Add(this.linkLabel3);
-            this.tabPage6.Controls.Add(this.button17);
-            this.tabPage6.Controls.Add(this.button18);
-            this.tabPage6.Controls.Add(this.button33);
-            this.tabPage6.Controls.Add(this.button35);
-            this.tabPage6.Controls.Add(this.button36);
-            this.tabPage6.Controls.Add(this.button37);
             this.tabPage6.Location = new System.Drawing.Point(4, 22);
             this.tabPage6.Name = "tabPage6";
             this.tabPage6.Size = new System.Drawing.Size(602, 562);
-            this.tabPage6.TabIndex = 3;
+            this.tabPage6.TabIndex = 5;
             this.tabPage6.Text = "Other tools";
             this.tabPage6.UseVisualStyleBackColor = true;
+            // 
+            // button33
+            // 
+            this.button33.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button33.Location = new System.Drawing.Point(301, 3);
+            this.button33.Name = "button33";
+            this.button33.Size = new System.Drawing.Size(299, 38);
+            this.button33.TabIndex = 1;
+            this.button33.Text = "Music Param Editor\r\n(musicParam.bin.xfbin)";
+            this.button33.UseVisualStyleBackColor = true;
+            this.button33.Click += new System.EventHandler(this.button33_Click);
+            // 
+            // button35
+            // 
+            this.button35.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button35.Location = new System.Drawing.Point(3, 40);
+            this.button35.Name = "button35";
+            this.button35.Size = new System.Drawing.Size(299, 38);
+            this.button35.TabIndex = 2;
+            this.button35.Text = "Particle Chunk Editor";
+            this.button35.UseVisualStyleBackColor = true;
+            this.button35.Click += new System.EventHandler(this.button35_Click);
+            // 
+            // button36
+            // 
+            this.button36.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button36.Location = new System.Drawing.Point(301, 40);
+            this.button36.Name = "button36";
+            this.button36.Size = new System.Drawing.Size(299, 38);
+            this.button36.TabIndex = 3;
+            this.button36.Text = "Trail Chunk Editor";
+            this.button36.UseVisualStyleBackColor = true;
+            this.button36.Click += new System.EventHandler(this.button36_Click);
+            // 
+            // ccAdjustParamButton
+            // 
+            this.ccAdjustParamButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.ccAdjustParamButton.Location = new System.Drawing.Point(3, 77);
+            this.ccAdjustParamButton.Name = "ccAdjustParamButton";
+            this.ccAdjustParamButton.Size = new System.Drawing.Size(299, 38);
+            this.ccAdjustParamButton.TabIndex = 4;
+            this.ccAdjustParamButton.Text = "Adjust Param Editor\r\n(ccAdjustParamAT_Data / PG_Data)";
+            this.ccAdjustParamButton.UseVisualStyleBackColor = true;
+            this.ccAdjustParamButton.Click += new System.EventHandler(this.ccAdjustParamButton_Click);
+            // 
+            // button41
+            // 
+            this.button41.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button41.Location = new System.Drawing.Point(301, 77);
+            this.button41.Name = "button41";
+            this.button41.Size = new System.Drawing.Size(299, 38);
+            this.button41.TabIndex = 5;
+            this.button41.Text = "CPU Param Editor \r\n(cpuparam.xfbin)";
+            this.button41.UseVisualStyleBackColor = true;
+            this.button41.Click += new System.EventHandler(this.button41_Click);
+            // 
+            // survivalParamButton
+            // 
+            this.survivalParamButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.survivalParamButton.Location = new System.Drawing.Point(3, 114);
+            this.survivalParamButton.Name = "survivalParamButton";
+            this.survivalParamButton.Size = new System.Drawing.Size(299, 38);
+            this.survivalParamButton.TabIndex = 6;
+            this.survivalParamButton.Text = "Survival Course Editor\r\n(survivalParam.xfbin)";
+            this.survivalParamButton.UseVisualStyleBackColor = true;
+            this.survivalParamButton.Click += new System.EventHandler(this.survivalParamButton_Click);
             // 
             // linkLabel12
             // 
             this.linkLabel12.AutoSize = true;
             this.linkLabel12.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel12.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel12.Location = new System.Drawing.Point(4, 429);
+            this.linkLabel12.Location = new System.Drawing.Point(4, 235);
             this.linkLabel12.Name = "linkLabel12";
             this.linkLabel12.Size = new System.Drawing.Size(231, 15);
             this.linkLabel12.TabIndex = 43;
@@ -1900,7 +1898,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel10.AutoSize = true;
             this.linkLabel10.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel10.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel10.Location = new System.Drawing.Point(3, 444);
+            this.linkLabel10.Location = new System.Drawing.Point(3, 250);
             this.linkLabel10.Name = "linkLabel10";
             this.linkLabel10.Size = new System.Drawing.Size(80, 15);
             this.linkLabel10.TabIndex = 41;
@@ -1913,7 +1911,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel8.AutoSize = true;
             this.linkLabel8.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel8.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel8.Location = new System.Drawing.Point(3, 489);
+            this.linkLabel8.Location = new System.Drawing.Point(3, 295);
             this.linkLabel8.Name = "linkLabel8";
             this.linkLabel8.Size = new System.Drawing.Size(70, 15);
             this.linkLabel8.TabIndex = 40;
@@ -1926,7 +1924,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel7.AutoSize = true;
             this.linkLabel7.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel7.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel7.Location = new System.Drawing.Point(4, 474);
+            this.linkLabel7.Location = new System.Drawing.Point(4, 280);
             this.linkLabel7.Name = "linkLabel7";
             this.linkLabel7.Size = new System.Drawing.Size(82, 15);
             this.linkLabel7.TabIndex = 39;
@@ -1939,7 +1937,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel6.AutoSize = true;
             this.linkLabel6.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel6.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel6.Location = new System.Drawing.Point(4, 459);
+            this.linkLabel6.Location = new System.Drawing.Point(4, 265);
             this.linkLabel6.Name = "linkLabel6";
             this.linkLabel6.Size = new System.Drawing.Size(60, 15);
             this.linkLabel6.TabIndex = 38;
@@ -1952,7 +1950,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel5.AutoSize = true;
             this.linkLabel5.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel5.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel5.Location = new System.Drawing.Point(4, 398);
+            this.linkLabel5.Location = new System.Drawing.Point(4, 204);
             this.linkLabel5.Name = "linkLabel5";
             this.linkLabel5.Size = new System.Drawing.Size(141, 15);
             this.linkLabel5.TabIndex = 37;
@@ -1965,7 +1963,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel4.AutoSize = true;
             this.linkLabel4.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel4.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel4.Location = new System.Drawing.Point(4, 383);
+            this.linkLabel4.Location = new System.Drawing.Point(4, 189);
             this.linkLabel4.Name = "linkLabel4";
             this.linkLabel4.Size = new System.Drawing.Size(59, 15);
             this.linkLabel4.TabIndex = 36;
@@ -1977,7 +1975,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            this.label2.Location = new System.Drawing.Point(3, 364);
+            this.label2.Location = new System.Drawing.Point(3, 170);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(135, 19);
             this.label2.TabIndex = 35;
@@ -1988,82 +1986,13 @@ namespace NSUNS4_Character_Manager
             this.linkLabel3.AutoSize = true;
             this.linkLabel3.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel3.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel3.Location = new System.Drawing.Point(4, 413);
+            this.linkLabel3.Location = new System.Drawing.Point(4, 219);
             this.linkLabel3.Name = "linkLabel3";
             this.linkLabel3.Size = new System.Drawing.Size(120, 15);
             this.linkLabel3.TabIndex = 34;
             this.linkLabel3.TabStop = true;
             this.linkLabel3.Text = "ACE Editor (acb/awb)";
             this.linkLabel3.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel3_LinkClicked);
-            // 
-            // button33
-            // 
-            this.button33.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button33.Location = new System.Drawing.Point(302, 47);
-            this.button33.Name = "button33";
-            this.button33.Size = new System.Drawing.Size(299, 38);
-            this.button33.TabIndex = 37;
-            this.button33.Text = "Music Param Editor\r\n(musicParam.bin.xfbin)";
-            this.button33.UseVisualStyleBackColor = true;
-            this.button33.Click += new System.EventHandler(this.button33_Click);
-            // 
-            // button35
-            // 
-            this.button35.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button35.Location = new System.Drawing.Point(1, 91);
-            this.button35.Name = "button35";
-            this.button35.Size = new System.Drawing.Size(299, 38);
-            this.button35.TabIndex = 39;
-            this.button35.Text = "Particle Chunk Editor";
-            this.button35.UseVisualStyleBackColor = true;
-            this.button35.Click += new System.EventHandler(this.button35_Click);
-            // 
-            // button36
-            // 
-            this.button36.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button36.Location = new System.Drawing.Point(302, 91);
-            this.button36.Name = "button36";
-            this.button36.Size = new System.Drawing.Size(299, 38);
-            this.button36.TabIndex = 44;
-            this.button36.Text = "Trail Chunk Editor";
-            this.button36.UseVisualStyleBackColor = true;
-            this.button36.Click += new System.EventHandler(this.button36_Click);
-            // 
-            // button37
-            // 
-            this.button37.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button37.Location = new System.Drawing.Point(1, 47);
-            this.button37.Name = "button37";
-            this.button37.Size = new System.Drawing.Size(299, 38);
-            this.button37.TabIndex = 45;
-            this.button37.Text = "XML Skill Editor";
-            this.button37.UseVisualStyleBackColor = true;
-            this.button37.Click += new System.EventHandler(this.button37_Click);
-            // 
-            // tabPage7
-            // 
-            this.tabPage7.Controls.Add(this.extraToolsPanel);
-            this.tabPage7.Location = new System.Drawing.Point(4, 22);
-            this.tabPage7.Name = "tabPage7";
-            this.tabPage7.Size = new System.Drawing.Size(602, 562);
-            this.tabPage7.TabIndex = 4;
-            this.tabPage7.Text = "Extra Tools";
-            this.tabPage7.UseVisualStyleBackColor = true;
-            // 
-            // extraToolsPanel
-            // 
-            this.extraToolsPanel.AutoScroll = true;
-            this.extraToolsPanel.BackColor = System.Drawing.Color.Transparent;
-            this.extraToolsPanel.Controls.Add(this.extraToolsButtonTemplate);
-            this.extraToolsPanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.extraToolsPanel.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
-            this.extraToolsPanel.Location = new System.Drawing.Point(0, 0);
-            this.extraToolsPanel.Margin = new System.Windows.Forms.Padding(0);
-            this.extraToolsPanel.Name = "extraToolsPanel";
-            this.extraToolsPanel.Padding = new System.Windows.Forms.Padding(6);
-            this.extraToolsPanel.Size = new System.Drawing.Size(602, 562);
-            this.extraToolsPanel.TabIndex = 0;
-            this.extraToolsPanel.WrapContents = false;
             // 
             // tabPage2
             // 
@@ -2156,21 +2085,20 @@ namespace NSUNS4_Character_Manager
             this.MaximizeBox = false;
             this.Name = "Main";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Naruto: Storm 4 Evo Toolbox v8.5 (Ace\'s build)";
+            this.Text = "Naruto: Storm 4 Evo Toolbox v9.0 (Ace\'s build)";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Main_FormClosed);
-            this.Load += new System.EventHandler(this.Main_Load);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.tabControl1.ResumeLayout(false);
             this.tabPage1.ResumeLayout(false);
             this.tabControl2.ResumeLayout(false);
             this.tabPage3.ResumeLayout(false);
+            this.tabPage8.ResumeLayout(false);
             this.evoSpecificParamsTabPage.ResumeLayout(false);
             this.tabPage4.ResumeLayout(false);
+            this.tabPage9.ResumeLayout(false);
             this.tabPage6.ResumeLayout(false);
             this.tabPage6.PerformLayout();
-            this.tabPage7.ResumeLayout(false);
-            this.extraToolsPanel.ResumeLayout(false);
             this.tabPage2.ResumeLayout(false);
             this.tabPage2.PerformLayout();
             this.ResumeLayout(false);
@@ -2468,6 +2396,15 @@ namespace NSUNS4_Character_Manager
             unlockEvoItemParamPath = datawin32Path + "\\spc\\WIN64\\EvoUnlockItemParam.xfbin";
             evoCustomParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "EvoCustomParam.xfbin");
             privateCameraPath = Path.Combine(datawin32Path, "spc", "privateCamera.bin.xfbin");
+            pairSpSkillCombinationParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "pairSpSkillCombinationParam.xfbin");
+            ccAdjustParamPath = Path.Combine(datawin32Path, "system", "WIN64", "ccAdjustParamAT_Data.xfbin");
+            costumeBreakColorParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "costumeBreakColorParam.xfbin");
+            meDecalParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "meDecalParam.bin.xfbin");
+            hugeAwakeComboCameraParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "hugeAwakeComboCameraParam.xfbin");
+            supportActionParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "supportActionParam.xfbin");
+            situationVoicePath = Path.Combine(datawin32Path, "spc", "WIN64", "situationVoice.bin.xfbin");
+            selectStagePath = Path.Combine(datawin32Path, "ui", "max", "select", "select_stage.xfbin");
+            survivalParamPath = Path.Combine(datawin32Path, "duel", "WIN64", "survivalParam.xfbin");
             itemInfoPath = ResolveDataWin32File("ItemInfo.bin.xfbin",
                 "duel\\WIN64\\ItemInfo.bin.xfbin",
                 "spc\\WIN64\\ItemInfo.bin.xfbin");
@@ -2510,6 +2447,15 @@ namespace NSUNS4_Character_Manager
                 unlockEvoItemParamPath = datawin32Path + "\\spc\\WIN64\\EvoUnlockItemParam.xfbin";
                 evoCustomParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "EvoCustomParam.xfbin");
                 privateCameraPath = Path.Combine(datawin32Path, "spc", "privateCamera.bin.xfbin");
+                pairSpSkillCombinationParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "pairSpSkillCombinationParam.xfbin");
+                ccAdjustParamPath = Path.Combine(datawin32Path, "system", "WIN64", "ccAdjustParamAT_Data.xfbin");
+                costumeBreakColorParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "costumeBreakColorParam.xfbin");
+                meDecalParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "meDecalParam.bin.xfbin");
+                hugeAwakeComboCameraParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "hugeAwakeComboCameraParam.xfbin");
+                supportActionParamPath = Path.Combine(datawin32Path, "spc", "WIN64", "supportActionParam.xfbin");
+                situationVoicePath = Path.Combine(datawin32Path, "spc", "WIN64", "situationVoice.bin.xfbin");
+                selectStagePath = Path.Combine(datawin32Path, "ui", "max", "select", "select_stage.xfbin");
+                survivalParamPath = Path.Combine(datawin32Path, "duel", "WIN64", "survivalParam.xfbin");
                 itemInfoPath = ResolveDataWin32File("ItemInfo.bin.xfbin",
                     "duel\\WIN64\\ItemInfo.bin.xfbin",
                     "spc\\WIN64\\ItemInfo.bin.xfbin");
@@ -2595,6 +2541,46 @@ namespace NSUNS4_Character_Manager
 
         private void linkLabel10_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
             System.Diagnostics.Process.Start("https://drive.google.com/open?id=1LuWQlqgo4KIT_HdhGQu6-Jcjj-jvICTf");
+        }
+
+        private void survivalParamButton_Click(object sender, EventArgs e) {
+            new Tool_SurvivalParamEditor().Show();
+        }
+
+        private void selectStageButton_Click(object sender, EventArgs e) {
+            new Tool_SelectStageEditor().Show();
+        }
+
+        private void anmOffsetButton_Click(object sender, EventArgs e) {
+            new Tool_AnmOffsetEditor().Show();
+        }
+
+        private void situationVoiceButton_Click(object sender, EventArgs e) {
+            new Tool_SituationVoiceEditor().Show();
+        }
+
+        private void supportActionButton_Click(object sender, EventArgs e) {
+            new Tool_SupportActionParamEditor().Show();
+        }
+
+        private void hugeAwakeCameraButton_Click(object sender, EventArgs e) {
+            new Tool_HugeAwakeComboCameraParamEditor().Show();
+        }
+
+        private void meDecalParamButton_Click(object sender, EventArgs e) {
+            new Tool_MeDecalParamEditor().Show();
+        }
+
+        private void costumeBreakColorButton_Click(object sender, EventArgs e) {
+            new Tool_CostumeBreakColorParamEditor().Show();
+        }
+
+        private void ccAdjustParamButton_Click(object sender, EventArgs e) {
+            new Tool_CcAdjustParamEditor().Show();
+        }
+
+        private void pairSpSkillCombinationButton_Click(object sender, EventArgs e) {
+            new Tool_PairSpSkillCombinationParamEditor().Show();
         }
 
         private void button13_Click_1(object sender, EventArgs e) {

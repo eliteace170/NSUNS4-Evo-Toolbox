@@ -117,39 +117,4 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="textBox1.Text" xml:space="preserve">
-    <value>Names of PL_ANM sections which can be used:
-
-Combo PL_ANM
-PL_ANM_ATK00
-PL_ANM_ATK_FAR00
-PL_ANM_ATK_AIR00
-PL_ANM_ATK_THROW_DMG01
-
-ATK00 can be changed on 01-32
-ATK_FAR00 can be changed on 01-04
-ATK_THROW_DMG01 can be changed on 02-05
-
-Syuriken Combo PL_ANM
-PL_ANM_PRJ_LAND
-PL_ANM_PRJ_CHA_LAND
-PL_ANM_PRJ_AIR
-PL_ANM_PRJ_CHA_AIR
-
-PRJ_LAND can be changed on 1-19
-PRJ_AIR can be changed on 1-9
-
-Ninjutsu PL_ANM
-PL_ANM_SKL01_ACT_1
-PL_ANM_SKA01_ACT_1
-PL_ANM_SKL01_DEMO_ATK_1
-PL_ANM_SKA01_DEMO_ATK_1
-PL_ANM_SKL01_DEMO_DMG_1
-PL_ANM_SKA01_DEMO_DMG_1
-
-SKL01 and SKA01 can be changed on 02-06
-ACT_1 can be changed on ACT2-15
-ATK_1 and DMG_1 can be changed on 1-3
-</value>
-  </data>
 </root>

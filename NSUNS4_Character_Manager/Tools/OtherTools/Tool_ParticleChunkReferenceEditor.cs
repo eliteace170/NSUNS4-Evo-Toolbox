@@ -1,4 +1,3 @@
-using Newtonsoft.Json;
 using System;
 using System.ComponentModel;
 using System.Collections.Generic;
@@ -10,7 +9,7 @@ namespace NSUNS4_Character_Manager
 {
     internal partial class Tool_ParticleChunkReferenceEditor : Form
     {
-        private const string ClipboardPrefix = "NS4_PARTICLE_CHUNK_REFERENCE_V1:";
+        private const string ClipboardPrefix = "NS4_PARTICLE_CHUNK_REFERENCE_V2:\n";
 
         private sealed class ReferenceClipboardPayload
         {
@@ -196,7 +195,7 @@ namespace NSUNS4_Character_Manager
                 Type = row.Type ?? "",
                 Path = row.Path ?? ""
             };
-            Clipboard.SetText(ClipboardPrefix + JsonConvert.SerializeObject(payload));
+            Clipboard.SetText(ClipboardPrefix + payload.Name + "\n" + payload.Type + "\n" + payload.Path);
             statusLabel.Text = "Copied linked chunk \"" + (string.IsNullOrWhiteSpace(row.Name) ? "(unnamed)" : row.Name) + "\" to the clipboard.";
         }
 
@@ -230,15 +229,11 @@ namespace NSUNS4_Character_Manager
             string text = Clipboard.GetText();
             if (string.IsNullOrEmpty(text) || !text.StartsWith(ClipboardPrefix, StringComparison.Ordinal))
                 return false;
-            try
-            {
-                payload = JsonConvert.DeserializeObject<ReferenceClipboardPayload>(text.Substring(ClipboardPrefix.Length));
-                return payload != null;
-            }
-            catch (JsonException)
-            {
+            string[] parts = text.Substring(ClipboardPrefix.Length).Replace("\r\n", "\n").Split('\n');
+            if (parts.Length != 3)
                 return false;
-            }
+            payload = new ReferenceClipboardPayload { Name = parts[0], Type = parts[1], Path = parts[2] };
+            return true;
         }
 
         private void deleteButton_Click(object sender, EventArgs e)

@@ -11,7 +11,6 @@
     <TargetFrameworkVersion>v4.8.1</TargetFrameworkVersion>
     <WarningLevel>4</WarningLevel>
     <AllowUnsafeBlocks>True</AllowUnsafeBlocks>
-    <GenerateResourceUsePreserializedResources>true</GenerateResourceUsePreserializedResources>
     <RuntimeIdentifiers>win;win-x64;win-x86</RuntimeIdentifiers>
     <IsWebBootstrapper>false</IsWebBootstrapper>
     <TargetFrameworkProfile />
@@ -95,26 +94,8 @@
     <Reference Include="NAudio.WinMM, Version=2.1.0.0, Culture=neutral, PublicKeyToken=e279aa5131008a41, processorArchitecture=MSIL">
       <HintPath>packages\NAudio.WinMM.2.1.0\lib\netstandard2.0\NAudio.WinMM.dll</HintPath>
     </Reference>
-    <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
     <Reference Include="PresentationCore" />
     <Reference Include="System.Data" />
-    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Resources.Extensions, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Resources.Extensions.8.0.0\lib\net462\System.Resources.Extensions.dll</HintPath>
-    </Reference>
-    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=4.0.4.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>packages\System.Runtime.CompilerServices.Unsafe.4.5.3\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
-    </Reference>
     <Reference Include="System.Security.AccessControl, Version=4.1.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.Security.AccessControl.4.7.0\lib\net461\System.Security.AccessControl.dll</HintPath>
     </Reference>
@@ -164,10 +145,10 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="NSUNS4_Character_Manager\Misc\DxtUtil.cs" />
-    <Compile Include="NSUNS4_Character_Manager\Misc\Tool_nus3bankEditor_v2.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_nus3bankEditor_v2.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Misc\Tool_nus3bankEditor_v2.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_nus3bankEditor_v2.Designer.cs">
       <DependentUpon>Tool_nus3bankEditor_v2.cs</DependentUpon>
     </Compile>
     <Compile Include="NSUNS4_Character_Manager\Misc\Tool_PathList.cs">
@@ -176,10 +157,10 @@
     <Compile Include="NSUNS4_Character_Manager\Misc\Tool_PathList.Designer.cs">
       <DependentUpon>Tool_PathList.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Misc\Tool_StageInfoEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\Stage\Tool_StageInfoEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Misc\Tool_StageInfoEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\Stage\Tool_StageInfoEditor.Designer.cs">
       <DependentUpon>Tool_StageInfoEditor.cs</DependentUpon>
     </Compile>
     <Compile Include="NSUNS4_Character_Manager\Misc\Tool_TextureReplacer.cs">
@@ -201,270 +182,332 @@
     <Compile Include="NSUNS4_Character_Manager\Functions\Tool_AddCostume.Designer.cs">
       <DependentUpon>Tool_AddCostume.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\PRMEditorInfo.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\PRMEditorInfo.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\PRMEditorInfo.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\PRMEditorInfo.Designer.cs">
       <DependentUpon>PRMEditorInfo.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_AfterAttachObjectEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_AfterAttachObjectEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_AfterAttachObjectEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_AfterAttachObjectEditor.Designer.cs">
       <DependentUpon>Tool_AfterAttachObjectEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_AppearanceAnmEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_AppearanceAnmEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_AppearanceAnmEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_AppearanceAnmEditor.Designer.cs">
       <DependentUpon>Tool_AppearanceAnmEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_AwakeAuraEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_AwakeAuraEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_AwakeAuraEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_AwakeAuraEditor.Designer.cs">
       <DependentUpon>Tool_AwakeAuraEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_BattleParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\StoryMode\Tool_BattleParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_BattleParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\StoryMode\Tool_BattleParamEditor.Designer.cs">
       <DependentUpon>Tool_BattleParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CharacodeEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CharacodeEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CmnparamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CmnparamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CmnparamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CmnparamEditor.Designer.cs">
       <DependentUpon>Tool_CmnparamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_ConditionprmEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_ConditionprmEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_ConditionprmEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_ConditionprmEditor.Designer.cs">
       <DependentUpon>Tool_ConditionprmEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CostumeBreakParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CostumeBreakParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CostumeBreakParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CostumeBreakParamEditor.Designer.cs">
       <DependentUpon>Tool_CostumeBreakParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CommandListParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CommandListParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CommandListParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CommandListParamEditor.Designer.cs">
       <DependentUpon>Tool_CommandListParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CommandListCloneDialog.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CommandListCloneDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CommandListCloneDialog.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CommandListCloneDialog.Designer.cs">
       <DependentUpon>Tool_CommandListCloneDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\PlayerDecalSettingTable.cs" />
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDecalSettingEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\PlayerDecalSettingTable.cs" />
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerDecalSettingEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDecalSettingEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerDecalSettingEditor.Designer.cs">
       <DependentUpon>Tool_PlayerDecalSettingEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDoubleEffectParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerDoubleEffectParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDoubleEffectParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerDoubleEffectParamEditor.Designer.cs">
       <DependentUpon>Tool_PlayerDoubleEffectParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CpuparamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_CpuparamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CpuparamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_CpuparamEditor.Designer.cs">
       <DependentUpon>Tool_CpuparamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CommandListCostumeDialog.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CommandListCostumeDialog.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CommandListCostumeDialog.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CommandListCostumeDialog.Designer.cs">
       <DependentUpon>Tool_CommandListCostumeDialog.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DamageeffEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DamageeffEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DamageeffEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DamageeffEditor.Designer.cs">
       <DependentUpon>Tool_DamageeffEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DamageprmEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DamageprmEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DamageprmEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DamageprmEditor.Designer.cs">
       <DependentUpon>Tool_DamageprmEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DSP_ItemList.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DSP_ItemList.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DSP_ItemList.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DSP_ItemList.Designer.cs">
       <DependentUpon>Tool_DSP_ItemList.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DuelPlayerParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DuelPlayerParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DuelPlayerParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DuelPlayerParamEditor.Designer.cs">
       <DependentUpon>Tool_DuelPlayerParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DuelPlayerParamEditor_CopySettings.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DuelPlayerParamEditor_CopySettings.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_DuelPlayerParamEditor_CopySettings.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DuelPlayerParamEditor_CopySettings.Designer.cs">
       <DependentUpon>Tool_DuelPlayerParamEditor_CopySettings.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_EffectprmEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PairSpSkillCombinationParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_EffectprmEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PairSpSkillCombinationParamEditor.Designer.cs">
+      <DependentUpon>Tool_PairSpSkillCombinationParamEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\CcAdjustParamNames.cs" />
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_CcAdjustParamEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_CcAdjustParamEditor.Designer.cs">
+      <DependentUpon>Tool_CcAdjustParamEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CostumeBreakColorParamEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CostumeBreakColorParamEditor.Designer.cs">
+      <DependentUpon>Tool_CostumeBreakColorParamEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\Stage\Tool_MeDecalParamEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\Stage\Tool_MeDecalParamEditor.Designer.cs">
+      <DependentUpon>Tool_MeDecalParamEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_HugeAwakeComboCameraParamEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_HugeAwakeComboCameraParamEditor.Designer.cs">
+      <DependentUpon>Tool_HugeAwakeComboCameraParamEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SupportActionParamEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SupportActionParamEditor.Designer.cs">
+      <DependentUpon>Tool_SupportActionParamEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\StoryMode\Tool_SituationVoiceEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\StoryMode\Tool_SituationVoiceEditor.Designer.cs">
+      <DependentUpon>Tool_SituationVoiceEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_AnmOffsetEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_AnmOffsetEditor.Designer.cs">
+      <DependentUpon>Tool_AnmOffsetEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\Stage\Tool_SelectStageEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\Stage\Tool_SelectStageEditor.Designer.cs">
+      <DependentUpon>Tool_SelectStageEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_SurvivalParamEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_SurvivalParamEditor.Designer.cs">
+      <DependentUpon>Tool_SurvivalParamEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_EffectprmEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_EffectprmEditor.Designer.cs">
       <DependentUpon>Tool_EffectprmEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_EvEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_EvEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_EvEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_EvEditor.Designer.cs">
       <DependentUpon>Tool_EvEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerIconEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerIconEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerIconEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerIconEditor.Designer.cs">
       <DependentUpon>Tool_PlayerIconEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_FinalSpSkillCutInEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_FinalSpSkillCutInEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_FinalSpSkillCutInEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_FinalSpSkillCutInEditor.Designer.cs">
       <DependentUpon>Tool_FinalSpSkillCutInEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_ItemInfoEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_ItemInfoEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_ItemInfoEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_ItemInfoEditor.Designer.cs">
       <DependentUpon>Tool_ItemInfoEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_MessageInfoEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_MessageInfoEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_MessageInfoEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_MessageInfoEditor.Designer.cs">
       <DependentUpon>Tool_MessageInfoEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_MusicParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_MusicParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_MusicParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_MusicParamEditor.Designer.cs">
       <DependentUpon>Tool_MusicParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_MovesetCoder.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_MovesetCoder.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_MovesetCoder.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_MovesetCoder.Designer.cs">
       <DependentUpon>Tool_MovesetCoder.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_OugiFinishParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_OugiFinishParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_OugiFinishParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_OugiFinishParamEditor.Designer.cs">
       <DependentUpon>Tool_OugiFinishParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_ParticleEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_ParticleEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_ParticleEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_ParticleEditor.Designer.cs">
       <DependentUpon>Tool_ParticleEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_ParticleChunkReferenceEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_ParticleChunkReferenceEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_ParticleChunkReferenceEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_ParticleChunkReferenceEditor.Designer.cs">
       <DependentUpon>Tool_ParticleChunkReferenceEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_TrailEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\EffectFieldGroups.cs" />
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_TrailEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_TrailEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_TrailEditor.Designer.cs">
       <DependentUpon>Tool_TrailEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_XmlBinaryEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_XmlBinaryEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_XmlBinaryEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_XmlBinaryEditor.Designer.cs">
       <DependentUpon>Tool_XmlBinaryEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_playerCollisionEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_playerCollisionEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_playerCollisionEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_playerCollisionEditor.Designer.cs">
       <DependentUpon>Tool_playerCollisionEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PRMEtcEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_PRMEtcEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PRMEtcEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_PRMEtcEditor.Designer.cs">
       <DependentUpon>Tool_PRMEtcEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PlayerSettingParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerSettingParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PortPRM.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_PortPRM.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PortPRM.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_PortPRM.Designer.cs">
       <DependentUpon>Tool_PortPRM.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CharacterSelectParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CharacterSelectParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_CharacterSelectParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CharacterSelectParamEditor.Designer.cs">
       <DependentUpon>Tool_CharacterSelectParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_SkillCustomizeParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SkillCustomizeParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_SkillCustomizeParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SkillCustomizeParamEditor.Designer.cs">
       <DependentUpon>Tool_SkillCustomizeParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_SpcloadEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_SpcloadEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_SpcloadEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_SpcloadEditor.Designer.cs">
       <DependentUpon>Tool_SpcloadEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_SpSkillCustomizeParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SpSkillCustomizeParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_SpSkillCustomizeParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SpSkillCustomizeParamEditor.Designer.cs">
       <DependentUpon>Tool_SpSkillCustomizeParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_SpTypeSupportParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SpTypeSupportParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_SpTypeSupportParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SpTypeSupportParamEditor.Designer.cs">
       <DependentUpon>Tool_SpTypeSupportParamEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_UnlockCharaTotalEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_UnlockCharaTotalEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_EvoUnlockItemParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\EvoSpecificParams\Tool_EvoUnlockItemParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="XfbinParser.cs" />
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PrivateCameraEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PrivateCameraEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_PrivateCameraEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PrivateCameraEditor.Designer.cs">
       <DependentUpon>Tool_PrivateCameraEditor.cs</DependentUpon>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_EvoCustomParamEditor.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\EvoSpecificParams\Tool_EvoCustomParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="NSUNS4_Character_Manager\Tools\Tool_EvoCustomParamEditor.Designer.cs">
+    <Compile Include="NSUNS4_Character_Manager\Tools\EvoSpecificParams\Tool_EvoCustomParamEditor.Designer.cs">
       <DependentUpon>Tool_EvoCustomParamEditor.cs</DependentUpon>
     </Compile>
     <Compile Include="NSUNS4_Character_Manager\XfbinContainer.cs" />
@@ -495,145 +538,151 @@
     <EmbeddedResource Include="NSUNS4_Character_Manager\Functions\Tool_AddCostume.resx">
       <DependentUpon>Tool_AddCostume.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Misc\Tool_nus3bankEditor_v2.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_nus3bankEditor_v2.resx">
       <DependentUpon>Tool_nus3bankEditor_v2.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="NSUNS4_Character_Manager\Misc\Tool_PathList.resx">
       <DependentUpon>Tool_PathList.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Misc\Tool_StageInfoEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Stage\Tool_StageInfoEditor.resx">
       <DependentUpon>Tool_StageInfoEditor.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="NSUNS4_Character_Manager\Misc\Tool_TextureReplacer.resx">
       <DependentUpon>Tool_TextureReplacer.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\PRMEditorInfo.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\CharacterManagement\PRMEditorInfo.resx">
       <DependentUpon>PRMEditorInfo.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_AfterAttachObjectEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_AfterAttachObjectEditor.resx">
       <DependentUpon>Tool_AfterAttachObjectEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_AppearanceAnmEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_AppearanceAnmEditor.resx">
       <DependentUpon>Tool_AppearanceAnmEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_AwakeAuraEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_AwakeAuraEditor.resx">
       <DependentUpon>Tool_AwakeAuraEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_BattleParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\StoryMode\Tool_BattleParamEditor.resx">
       <DependentUpon>Tool_BattleParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_CharacodeEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_CcAdjustParamEditor.resx">
+      <DependentUpon>Tool_CcAdjustParamEditor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CharacodeEditor.resx">
       <DependentUpon>Tool_CharacodeEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_CmnparamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CmnparamEditor.resx">
       <DependentUpon>Tool_CmnparamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_ConditionprmEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_ConditionprmEditor.resx">
       <DependentUpon>Tool_ConditionprmEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_CostumeBreakParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CostumeBreakParamEditor.resx">
       <DependentUpon>Tool_CostumeBreakParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_CommandListParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CommandListParamEditor.resx">
       <DependentUpon>Tool_CommandListParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_CpuparamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_CpuparamEditor.resx">
       <DependentUpon>Tool_CpuparamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDecalSettingEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_HugeAwakeComboCameraParamEditor.resx">
+      <DependentUpon>Tool_HugeAwakeComboCameraParamEditor.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerDecalSettingEditor.resx">
       <DependentUpon>Tool_PlayerDecalSettingEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PlayerDoubleEffectParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerDoubleEffectParamEditor.resx">
       <DependentUpon>Tool_PlayerDoubleEffectParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_DamageeffEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DamageeffEditor.resx">
       <DependentUpon>Tool_DamageeffEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_DamageprmEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DamageprmEditor.resx">
       <DependentUpon>Tool_DamageprmEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_DSP_ItemList.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DSP_ItemList.resx">
       <DependentUpon>Tool_DSP_ItemList.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_DuelPlayerParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_DuelPlayerParamEditor.resx">
       <DependentUpon>Tool_DuelPlayerParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_EffectprmEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_EffectprmEditor.resx">
       <DependentUpon>Tool_EffectprmEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_EvEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_EvEditor.resx">
       <DependentUpon>Tool_EvEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_EvoCustomParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\EvoSpecificParams\Tool_EvoCustomParamEditor.resx">
       <DependentUpon>Tool_EvoCustomParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PlayerIconEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerIconEditor.resx">
       <DependentUpon>Tool_PlayerIconEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_FinalSpSkillCutInEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_FinalSpSkillCutInEditor.resx">
       <DependentUpon>Tool_FinalSpSkillCutInEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_ItemInfoEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_ItemInfoEditor.resx">
       <DependentUpon>Tool_ItemInfoEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_MessageInfoEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_MessageInfoEditor.resx">
       <DependentUpon>Tool_MessageInfoEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_MovesetCoder.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_MovesetCoder.resx">
       <DependentUpon>Tool_MovesetCoder.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_MusicParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_MusicParamEditor.resx">
       <DependentUpon>Tool_MusicParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_OugiFinishParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_OugiFinishParamEditor.resx">
       <DependentUpon>Tool_OugiFinishParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_ParticleEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_ParticleEditor.resx">
       <DependentUpon>Tool_ParticleEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_ParticleChunkReferenceEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_ParticleChunkReferenceEditor.resx">
       <DependentUpon>Tool_ParticleChunkReferenceEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_playerCollisionEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_playerCollisionEditor.resx">
       <DependentUpon>Tool_playerCollisionEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PlayerSettingParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PlayerSettingParamEditor.resx">
       <DependentUpon>Tool_PlayerSettingParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PortPRM.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_PortPRM.resx">
       <DependentUpon>Tool_PortPRM.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PrivateCameraEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_PrivateCameraEditor.resx">
       <DependentUpon>Tool_PrivateCameraEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_PRMEtcEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_PRMEtcEditor.resx">
       <DependentUpon>Tool_PRMEtcEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_CharacterSelectParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_CharacterSelectParamEditor.resx">
       <DependentUpon>Tool_CharacterSelectParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_SkillCustomizeParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SkillCustomizeParamEditor.resx">
       <DependentUpon>Tool_SkillCustomizeParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_SpcloadEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_SpcloadEditor.resx">
       <DependentUpon>Tool_SpcloadEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_SpSkillCustomizeParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SpSkillCustomizeParamEditor.resx">
       <DependentUpon>Tool_SpSkillCustomizeParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_SpTypeSupportParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_SpTypeSupportParamEditor.resx">
       <DependentUpon>Tool_SpTypeSupportParamEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_TrailEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_TrailEditor.resx">
       <DependentUpon>Tool_TrailEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_XmlBinaryEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_XmlBinaryEditor.resx">
       <DependentUpon>Tool_XmlBinaryEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_UnlockCharaTotalEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\GlobalSettings\Tool_UnlockCharaTotalEditor.resx">
       <DependentUpon>Tool_UnlockCharaTotalEditor.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\Tool_EvoUnlockItemParamEditor.resx">
+    <EmbeddedResource Include="NSUNS4_Character_Manager\Tools\EvoSpecificParams\Tool_EvoUnlockItemParamEditor.resx">
       <DependentUpon>Tool_EvoUnlockItemParamEditor.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -686,12 +735,6 @@
       <Install>false</Install>
     </BootstrapperPackage>
   </ItemGroup>
-  <ItemGroup>
-    <None Include="extraTools\**\*.*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <IsDataFile>true</IsDataFile>
-    </None>
-  </ItemGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <GenerateManifests>false</GenerateManifests>
     <SignManifests>false</SignManifests>
@@ -712,7 +755,6 @@
     <MakeDir Directories="$(OutputPath)dependencies" />
     <ItemGroup>
       <ManagedDependencyFiles Include="$(OutputPath)*.dll" />
-      <ManagedDependencyFiles Include="$(OutputPath)Newtonsoft.Json.xml" Condition="Exists('$(OutputPath)Newtonsoft.Json.xml')" />
       <ManagedDependencyFiles Include="$(OutputPath)*.pdb" Exclude="$(OutputPath)NSUNS4Evo Toolbox.pdb" />
     </ItemGroup>
     <Copy SourceFiles="@(ManagedDependencyFiles)" DestinationFolder="$(OutputPath)dependencies" SkipUnchangedFiles="true" Condition="'@(ManagedDependencyFiles)' != ''" />

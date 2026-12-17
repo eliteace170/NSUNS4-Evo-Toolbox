@@ -1,4 +1,3 @@
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -389,38 +388,53 @@ namespace NSUNS4_Character_Manager
 
     public sealed class XfbinParserPageDefinition
     {
-        [JsonProperty("Chunk Maps")]
         public List<XfbinParserChunkMap> ChunkMaps;
-        [JsonProperty("Chunk References")]
         public List<object> ChunkReferences;
-        [JsonProperty("Chunks")]
         public List<XfbinParserChunkEntry> Chunks;
+
+        /// <summary>Deep copy; chunk references of unknown types are kept as the same objects.</summary>
+        public XfbinParserPageDefinition Clone()
+        {
+            return new XfbinParserPageDefinition
+            {
+                ChunkMaps = ChunkMaps == null ? null : ChunkMaps.Select(x => x == null ? null : x.Clone()).ToList(),
+                ChunkReferences = ChunkReferences == null ? null : ChunkReferences
+                    .Select(x => x is XfbinParserChunkReference reference ? reference.Clone() : x).ToList(),
+                Chunks = Chunks == null ? null : Chunks.Select(x => x == null ? null : x.Clone()).ToList()
+            };
+        }
     }
     public sealed class XfbinParserChunkEntry
     {
-        [JsonProperty("File Name")]
         public string FileName;
-        [JsonProperty("Version")]
         public int Version;
-        [JsonProperty("Version Attribute")]
         public int VersionAttribute;
-        [JsonProperty("Chunk")]
         public XfbinParserChunkMap Chunk;
+
+        public XfbinParserChunkEntry Clone()
+        {
+            return new XfbinParserChunkEntry { FileName = FileName, Version = Version, VersionAttribute = VersionAttribute, Chunk = Chunk == null ? null : Chunk.Clone() };
+        }
     }
     public sealed class XfbinParserChunkMap
     {
-        [JsonProperty("Name")]
         public string Name;
-        [JsonProperty("Type")]
         public string Type;
-        [JsonProperty("Path")]
         public string Path;
+
+        public XfbinParserChunkMap Clone()
+        {
+            return new XfbinParserChunkMap { Name = Name, Type = Type, Path = Path };
+        }
     }
     public sealed class XfbinParserChunkReference
     {
-        [JsonProperty("Name")]
         public string Name;
-        [JsonProperty("Chunk")]
         public XfbinParserChunkMap Chunk;
+
+        public XfbinParserChunkReference Clone()
+        {
+            return new XfbinParserChunkReference { Name = Name, Chunk = Chunk == null ? null : Chunk.Clone() };
+        }
     }
 }

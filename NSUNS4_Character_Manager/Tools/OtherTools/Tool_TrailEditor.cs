@@ -1,4 +1,3 @@
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -43,7 +42,6 @@ namespace NSUNS4_Character_Manager
 
     public partial class Tool_TrailEditor : Form
     {
-        private const string ClipboardPrefix = "NS4_TRAIL_EDITOR_ENTRY_V2:";
         private const string TrailChunkType = "nuccChunkTrail";
         private const int HeaderCount = 5;
         private const int HeaderSize = 8;
@@ -61,40 +59,7 @@ namespace NSUNS4_Character_Manager
         public Tool_TrailEditor()
         {
             InitializeComponent();
-            WireListFormatting();
-            WirePropertyGridEvents();
             UpdateUiState();
-        }
-
-        private void WireListFormatting()
-        {
-            this.chunkComboBox.Format += chunkComboBox_Format;
-            this.managersListBox.Format += managersListBox_Format;
-            this.resourcesListBox.Format += resourcesListBox_Format;
-            this.positionsListBox.Format += positionsListBox_Format;
-            this.forceFieldsListBox.Format += forceFieldsListBox_Format;
-            this.mapIdsListBox.Format += mapIdsListBox_Format;
-            this.nodesListBox.Format += nodesListBox_Format;
-            this.framesListBox.Format += framesListBox_Format;
-
-            this.managersListBox.SelectedIndexChanged += managersListBox_SelectedIndexChanged;
-            this.resourcesListBox.SelectedIndexChanged += resourcesListBox_SelectedIndexChanged;
-            this.positionsListBox.SelectedIndexChanged += positionsListBox_SelectedIndexChanged;
-            this.forceFieldsListBox.SelectedIndexChanged += forceFieldsListBox_SelectedIndexChanged;
-            this.mapIdsListBox.SelectedIndexChanged += mapIdsListBox_SelectedIndexChanged;
-            this.nodesListBox.SelectedIndexChanged += nodesListBox_SelectedIndexChanged;
-            this.framesListBox.SelectedIndexChanged += framesListBox_SelectedIndexChanged;
-        }
-
-        private void WirePropertyGridEvents()
-        {
-            this.managersPropertyGrid.PropertyValueChanged += AnyPropertyGrid_PropertyValueChanged;
-            this.resourcesPropertyGrid.PropertyValueChanged += AnyPropertyGrid_PropertyValueChanged;
-            this.positionsPropertyGrid.PropertyValueChanged += AnyPropertyGrid_PropertyValueChanged;
-            this.forceFieldsPropertyGrid.PropertyValueChanged += AnyPropertyGrid_PropertyValueChanged;
-            this.mapIdsPropertyGrid.PropertyValueChanged += AnyPropertyGrid_PropertyValueChanged;
-            this.nodesPropertyGrid.PropertyValueChanged += AnyPropertyGrid_PropertyValueChanged;
-            this.framesPropertyGrid.PropertyValueChanged += AnyPropertyGrid_PropertyValueChanged;
         }
 
         private TrailChunkState CurrentChunk
@@ -168,11 +133,9 @@ namespace NSUNS4_Character_Manager
             public List<TrailNodeEntry> Nodes = new List<TrailNodeEntry>();
         }
 
-        private sealed class TrailClipboardPayload
-        {
-            public string EntryType;
-            public string Json;
-        }
+        // Copied entry, shared by every Trail Editor window in this toolbox session.
+        private static string copiedEntryType = "";
+        private static object copiedEntry;
 
         public sealed class TrailMapEntry
         {
@@ -188,150 +151,150 @@ namespace NSUNS4_Character_Manager
 
         public sealed class TrailManagerEntry
         {
-            [Category("Parameters"), Description("Offset 0x00 (u32). ")]
+            [Category("Parameters"), Description("")]
             public int AnimationChunkMapId { get; set; }
-            [Category("Links"), Description("Offset 0x04 (u32). Matches resources, positions and forces; timelines use array order.")]
+            [Category("Links"), Description("Matches resources, positions and forces; timelines use array order.")]
             public int EntryIndex { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x08 (u32). Replaced on load: resolved AnimationChunkIndex pointer.")]
+            [Category("Reserved / Runtime"), Description("Replaced on load: resolved AnimationChunkIndex pointer.")]
             public uint AnimationRef { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x0C (u32). Unused by game loader: skipped prefix word.")]
+            [Category("Reserved / Runtime"), Description("Unused by game loader: skipped prefix word.")]
             public uint Field0C { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x10 (u32). Unknown: copied; no use found in traced NX/S4/Connections trail code.")]
+            [Category("Reserved / Runtime"), Description("Unknown: copied; no use found in traced NX/S4/Connections trail code.")]
             public uint Field10 { get; set; }
-            [Category("Parameters"), Description("Offset 0x14 (u32). History length in 30 FPS frames.")]
+            [Category("Parameters"), Description("History length in 30 FPS frames.")]
             public uint Lifetime { get; set; }
-            [Category("Parameters"), Description("Offset 0x18 (u32). Extra samples used to smooth the trail.")]
+            [Category("Parameters"), Description("Extra samples used to smooth the trail.")]
             public uint Subdivisions { get; set; }
-            [Category("Parameters"), Description("Offset 0x1C (u16). Named bits are used; other bits have no confirmed game use.")]
+            [Category("Parameters"), Description("Named bits are used; other bits have no confirmed game use.")]
             public TrailFlags TrailFlags { get; set; }
-            [Category("Parameters"), Description("Offset 0x1E (u8). Unused without FadeAlpha bit; otherwise fade per update after stop, raw / 255. Stored raw; divide by 255 for the game value.")]
+            [Category("Parameters"), Description("Unused without FadeAlpha bit; otherwise fade per update after stop, raw / 255. Stored raw; divide by 255 for the game value.")]
             public byte AlphaFade { get; set; }
-            [Category("Parameters"), Description("Offset 0x1F (u8). Unused without FadeWidth bit; otherwise shrink per update after stop, raw / 255. Stored raw; divide by 255 for the game value.")]
+            [Category("Parameters"), Description("Unused without FadeWidth bit; otherwise shrink per update after stop, raw / 255. Stored raw; divide by 255 for the game value.")]
             public byte WidthFade { get; set; }
-            [Category("Parameters"), Description("Offset 0x20 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorStartR { get; set; }
-            [Category("Parameters"), Description("Offset 0x24 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorStartG { get; set; }
-            [Category("Parameters"), Description("Offset 0x28 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorStartB { get; set; }
-            [Category("Parameters"), Description("Offset 0x2C (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorStartA { get; set; }
-            [Category("Parameters"), Description("Offset 0x30 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorMiddleR { get; set; }
-            [Category("Parameters"), Description("Offset 0x34 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorMiddleG { get; set; }
-            [Category("Parameters"), Description("Offset 0x38 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorMiddleB { get; set; }
-            [Category("Parameters"), Description("Offset 0x3C (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorMiddleA { get; set; }
-            [Category("Parameters"), Description("Offset 0x40 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorEndR { get; set; }
-            [Category("Parameters"), Description("Offset 0x44 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorEndG { get; set; }
-            [Category("Parameters"), Description("Offset 0x48 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorEndB { get; set; }
-            [Category("Parameters"), Description("Offset 0x4C (f32). ")]
+            [Category("Parameters"), Description("")]
             public float ColorEndA { get; set; }
-            [Category("Parameters"), Description("Offset 0x50 (f32). Middle color position along trail distance, 0..1.")]
+            [Category("Parameters"), Description("Middle color position along trail distance, 0..1.")]
             public float ColorFactor { get; set; }
-            [Category("Parameters"), Description("Offset 0x54 (u16). Width samples use raw / 255. Stored raw; divide by 255 for the game value.")]
+            [Category("Parameters"), Description("Width samples use raw / 255. Stored raw; divide by 255 for the game value.")]
             public ushort WidthStart { get; set; }
-            [Category("Parameters"), Description("Offset 0x56 (u16).  Stored raw; divide by 255 for the game value.")]
+            [Category("Parameters"), Description(" Stored raw; divide by 255 for the game value.")]
             public ushort WidthMiddle { get; set; }
-            [Category("Parameters"), Description("Offset 0x58 (u16).  Stored raw; divide by 255 for the game value.")]
+            [Category("Parameters"), Description(" Stored raw; divide by 255 for the game value.")]
             public ushort WidthEnd { get; set; }
-            [Category("Parameters"), Description("Offset 0x5A (u8). Middle width position in the history; raw / 255. Stored raw; divide by 255 for the game value.")]
+            [Category("Parameters"), Description("Middle width position in the history; raw / 255. Stored raw; divide by 255 for the game value.")]
             public byte WidthMiddlePoint { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x5B (u8). Unknown use: copied byte, seen as 0x00 and 0x20. Preserve it.")]
+            [Category("Reserved / Runtime"), Description("Unknown use: copied byte, seen as 0x00 and 0x20. Preserve it.")]
             public byte Field5B { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x5C (u32). Unknown: copied without byte swapping; no confirmed game use.")]
+            [Category("Reserved / Runtime"), Description("Unknown: copied without byte swapping; no confirmed game use.")]
             public uint Field5C { get; set; }
             public TrailManagerEntry Clone() { return (TrailManagerEntry)MemberwiseClone(); }
         }
 
         public sealed class TrailResourceEntry
         {
-            [Category("Parameters"), Description("Offset 0x00 (u32). ")]
+            [Category("Parameters"), Description("")]
             public int EffectChunkMapId { get; set; }
-            [Category("Links"), Description("Offset 0x04 (u32). ")]
+            [Category("Links"), Description("")]
             public int TrailEntryIndex { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x08 (u32). Replaced on load: resolved EffectChunkIndex pointer.")]
+            [Category("Reserved / Runtime"), Description("Replaced on load: resolved EffectChunkIndex pointer.")]
             public uint EffectRef { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x0C (u32). Unused by game loader: skipped prefix word.")]
+            [Category("Reserved / Runtime"), Description("Unused by game loader: skipped prefix word.")]
             public uint Field0C { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x10 (u32). Used as cached billboard pointer; replaced by lookup when CacheState is 0.")]
+            [Category("Reserved / Runtime"), Description("Used as cached billboard pointer; replaced by lookup when CacheState is 0.")]
             public uint BillboardPtr { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x14 (u32). 0 allows lookup; runtime becomes 2. Keep file value unchanged.")]
+            [Category("Reserved / Runtime"), Description("0 allows lookup; runtime becomes 2. Keep file value unchanged.")]
             public uint CacheState { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x18 (u32). Unknown: copied beside cache state; no confirmed game use.")]
+            [Category("Reserved / Runtime"), Description("Unknown: copied beside cache state; no confirmed game use.")]
             public uint Field18 { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x1C (u32). Unknown: copied resource tail; no confirmed game use.")]
+            [Category("Reserved / Runtime"), Description("Unknown: copied resource tail; no confirmed game use.")]
             public uint Field1C { get; set; }
             public TrailResourceEntry Clone() { return (TrailResourceEntry)MemberwiseClone(); }
         }
 
         public sealed class TrailPositionEntry
         {
-            [Category("Parameters"), Description("Offset 0x00 (s32). ")]
+            [Category("Parameters"), Description("")]
             public int CoordChunkMapId { get; set; }
-            [Category("Links"), Description("Offset 0x04 (u32). Matching records supply the trail edges, in file order.")]
+            [Category("Links"), Description("Matching records supply the trail edges, in file order.")]
             public int TrailEntryIndex { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x08 (s32). Replaced on load: resolved CoordChunkIndex pointer.")]
+            [Category("Reserved / Runtime"), Description("Replaced on load: resolved CoordChunkIndex pointer.")]
             public int CoordRef { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x0C (s32). Unknown prefix word: no confirmed game use.")]
+            [Category("Reserved / Runtime"), Description("Unknown prefix word: no confirmed game use.")]
             public int Field0C { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x10 (s32). Unknown: copied; no endpoint offset or other game use established.")]
+            [Category("Reserved / Runtime"), Description("Unknown: copied; no endpoint offset or other game use established.")]
             public int Field10 { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x14 (s32). Unknown: copied; no confirmed game use.")]
+            [Category("Reserved / Runtime"), Description("Unknown: copied; no confirmed game use.")]
             public int Field14 { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x18 (s32). Unknown: copied; no confirmed game use.")]
+            [Category("Reserved / Runtime"), Description("Unknown: copied; no confirmed game use.")]
             public int Field18 { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x1C (s32). Unknown: copied; no confirmed game use.")]
+            [Category("Reserved / Runtime"), Description("Unknown: copied; no confirmed game use.")]
             public int Field1C { get; set; }
-            [Category("Parameters"), Description("Offset 0x20 (s32). ")]
+            [Category("Parameters"), Description("")]
             public int ClumpChunkMapId { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x24 (s32). Replaced on load when ClumpChunkIndex != -1: clump reference pointer.")]
+            [Category("Reserved / Runtime"), Description("Replaced on load when ClumpChunkIndex != -1: clump reference pointer.")]
             public int ClumpRef { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x28 (s32). Unused by game loader (0x79+): not mapped into runtime data.")]
+            [Category("Reserved / Runtime"), Description("Unused by game loader (0x79+): not mapped into runtime data.")]
             public int Field28 { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x2C (s32). Unused by game loader (0x79+): not mapped into runtime data.")]
+            [Category("Reserved / Runtime"), Description("Unused by game loader (0x79+): not mapped into runtime data.")]
             public int Field2C { get; set; }
             public TrailPositionEntry Clone() { return (TrailPositionEntry)MemberwiseClone(); }
         }
 
         public sealed class TrailForceFieldEntry
         {
-            [Category("Parameters"), Description("Offset 0x00 (s32). ")]
+            [Category("Parameters"), Description("")]
             public int CoordChunkMapId { get; set; }
-            [Category("Links"), Description("Offset 0x04 (u32). ")]
+            [Category("Links"), Description("")]
             public int TrailEntryIndex { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x08 (s32). Replaced on load: resolved CoordChunkIndex pointer.")]
+            [Category("Reserved / Runtime"), Description("Replaced on load: resolved CoordChunkIndex pointer.")]
             public int CoordRef { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x0C (s32). Unknown prefix word: no confirmed game use.")]
+            [Category("Reserved / Runtime"), Description("Unknown prefix word: no confirmed game use.")]
             public int Field0C { get; set; }
-            [Category("Parameters"), Description("Offset 0x10 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float DirectionX { get; set; }
-            [Category("Parameters"), Description("Offset 0x14 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float DirectionY { get; set; }
-            [Category("Parameters"), Description("Offset 0x18 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float DirectionZ { get; set; }
-            [Category("Parameters"), Description("Offset 0x1C (f32). Each update: velocity += velocity * value.")]
+            [Category("Parameters"), Description("Each update: velocity += velocity * value.")]
             public float VelocityGrowth { get; set; }
-            [Category("Parameters"), Description("Offset 0x20 (u32). ")]
+            [Category("Parameters"), Description("")]
             public TrailForceType ForceType { get; set; }
-            [Category("Parameters"), Description("Offset 0x24 (f32). Game multiplies this value by 100.")]
+            [Category("Parameters"), Description("Game multiplies this value by 100.")]
             public float Radius { get; set; }
-            [Category("Parameters"), Description("Offset 0x28 (f32). ")]
+            [Category("Parameters"), Description("")]
             public float Strength { get; set; }
-            [Category("Parameters"), Description("Offset 0x2C (u32). Named bits are used; other bits have no confirmed game use.")]
+            [Category("Parameters"), Description("Named bits are used; other bits have no confirmed game use.")]
             public TrailForceFlags ForceFlags { get; set; }
-            [Category("Parameters"), Description("Offset 0x30 (s32). ")]
+            [Category("Parameters"), Description("")]
             public int ClumpChunkMapId { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x34 (s32). Replaced on load when ClumpChunkIndex != -1: clump reference pointer.")]
+            [Category("Reserved / Runtime"), Description("Replaced on load when ClumpChunkIndex != -1: clump reference pointer.")]
             public int ClumpRef { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x38 (s32). Unused by game loader (0x79+): not mapped into runtime data.")]
+            [Category("Reserved / Runtime"), Description("Unused by game loader (0x79+): not mapped into runtime data.")]
             public int Field38 { get; set; }
-            [Category("Reserved / Runtime"), Description("Offset 0x3C (s32). Unused by game loader (0x79+): not mapped into runtime data.")]
+            [Category("Reserved / Runtime"), Description("Unused by game loader (0x79+): not mapped into runtime data.")]
             public int Field3C { get; set; }
             public TrailForceFieldEntry Clone() { return (TrailForceFieldEntry)MemberwiseClone(); }
         }
@@ -418,6 +381,13 @@ namespace NSUNS4_Character_Manager
             RefreshChunkCombo();
             this.chunkComboBox.SelectedIndex = 0;
             UpdateUiState();
+            this.Text = "Trail Editor - " + Path.GetFileName(filePath);
+            SetStatus("Opened " + Path.GetFileName(filePath) + ": " + fileState.Chunks.Count + (fileState.Chunks.Count == 1 ? " trail chunk." : " trail chunks."));
+        }
+
+        private void SetStatus(string text)
+        {
+            this.statusLabel.Text = text;
         }
 
         private void SaveFile(bool saveAs)
@@ -451,6 +421,7 @@ namespace NSUNS4_Character_Manager
             backend.RepackTo(outputPath);
             if (saveAs)
                 LoadFile(outputPath);
+            SetStatus("Saved " + outputPath);
         }
 
         private void CloseFile()
@@ -461,6 +432,8 @@ namespace NSUNS4_Character_Manager
                 backend = null;
             }
 
+            this.Text = "Trail Editor";
+            SetStatus("Open an effect file (File > Open) to edit its trails.");
             fileState = null;
             suppressChunkFields = true;
             this.chunkComboBox.Items.Clear();
@@ -527,7 +500,7 @@ namespace NSUNS4_Character_Manager
                 ChunkName = page.ChunkName ?? string.Empty,
                 ChunkPath = page.ChunkPath ?? string.Empty,
                 SourcePage = page,
-                OriginalDefinition = DeepClone(page.Definition),
+                OriginalDefinition = page.Definition == null ? null : page.Definition.Clone(),
                 MapEntries = LoadMapEntries(page.Definition)
             };
 
@@ -734,6 +707,8 @@ namespace NSUNS4_Character_Manager
             return offset == end;
         }
 
+        private const int StoredSectionEntrySize = 0x60;
+
         private byte[] BuildChunkData(TrailChunkState chunk)
         {
             MemoryStream stream = new MemoryStream();
@@ -752,9 +727,12 @@ namespace NSUNS4_Character_Manager
             stream.Position = 0;
             for (int i = 0; i < headers.Length; i++)
             {
+                // Game files store count x 96 as the size of the first four sections, whatever their record size
+                // (the loader ignores it); the timeline section stores its real byte size.
+                int storedSize = i < 4 ? headers[i].Count * StoredSectionEntrySize : headers[i].Size;
                 WriteUInt32BE(writer, (uint)headers[i].Offset);
                 WriteUInt16BE(writer, checked((ushort)headers[i].Count));
-                WriteUInt16BE(writer, checked((ushort)headers[i].Size));
+                WriteUInt16BE(writer, checked((ushort)storedSize));
             }
 
             return stream.ToArray();
@@ -901,7 +879,7 @@ namespace NSUNS4_Character_Manager
 
         private XfbinParserPageDefinition BuildPageDefinition(TrailChunkState chunk)
         {
-            XfbinParserPageDefinition definition = DeepClone(chunk.OriginalDefinition) ?? new XfbinParserPageDefinition();
+            XfbinParserPageDefinition definition = chunk.OriginalDefinition == null ? new XfbinParserPageDefinition() : chunk.OriginalDefinition.Clone();
             definition.ChunkReferences = definition.ChunkReferences ?? new List<object>();
             definition.ChunkMaps = chunk.MapEntries.Select(x => new XfbinParserChunkMap
             {
@@ -983,13 +961,6 @@ namespace NSUNS4_Character_Manager
                     Path = value.Chunk.Path
                 }
             };
-        }
-
-        private static T DeepClone<T>(T value)
-        {
-            if (Equals(value, default(T)))
-                return default(T);
-            return JsonConvert.DeserializeObject<T>(JsonConvert.SerializeObject(value));
         }
 
         private void RefreshChunkCombo()
@@ -1127,6 +1098,7 @@ namespace NSUNS4_Character_Manager
         {
             (s as PropertyGrid)?.Refresh();
             RefreshAllDisplays();
+            SetStatus("Changed " + (e.ChangedItem != null ? e.ChangedItem.Label : "a value") + ". Save the file to keep it.");
         }
 
         private string GetChunkDisplay(TrailChunkState chunk)
@@ -1151,7 +1123,7 @@ namespace NSUNS4_Character_Manager
             if (chunk == null || index >= chunk.Managers.Count)
                 return string.Format("{0}: <invalid>", index);
             TrailManagerEntry manager = chunk.Managers[index];
-            return string.Format("Trail Entry {0} | Animation {1}", manager.EntryIndex, GetMapDisplay(chunk, manager.AnimationChunkMapId));
+            return string.Format("Trail {0} (ID {1}) | {2}", index + 1, manager.EntryIndex, GetMapName(chunk, manager.AnimationChunkMapId));
         }
 
         private string GetTrailEntryDisplay(TrailChunkState chunk, int trailEntryIndex)
@@ -1159,17 +1131,36 @@ namespace NSUNS4_Character_Manager
             if (trailEntryIndex < 0)
                 return "Unlinked trail";
 
-            TrailManagerEntry manager = chunk != null ? chunk.Managers.FirstOrDefault(x => x.EntryIndex == trailEntryIndex) : null;
-            return manager != null
-                ? string.Format("Trail Entry {0}", manager.EntryIndex)
-                : string.Format("Unlinked trail ({0})", trailEntryIndex);
+            int ordinal = chunk != null ? chunk.Managers.FindIndex(x => x.EntryIndex == trailEntryIndex) : -1;
+            return ordinal >= 0
+                ? string.Format("Trail {0}", ordinal + 1)
+                : string.Format("No trail (ID {0})", trailEntryIndex);
+        }
+
+        // Text for a Trail ID value in the property grid. It starts with the ID and a colon so the grid can read it back.
+        private string GetTrailIdDisplay(TrailChunkState chunk, int trailEntryIndex)
+        {
+            if (trailEntryIndex < 0)
+                return "-1: None";
+            int ordinal = chunk != null ? chunk.Managers.FindIndex(x => x.EntryIndex == trailEntryIndex) : -1;
+            return ordinal >= 0
+                ? string.Format("{0}: Trail {1} | {2}", trailEntryIndex, ordinal + 1, GetMapName(chunk, chunk.Managers[ordinal].AnimationChunkMapId))
+                : string.Format("{0}: no trail has this ID", trailEntryIndex);
+        }
+
+        private static string GetMapName(TrailChunkState chunk, int index)
+        {
+            if (chunk == null || index < 0 || index >= chunk.MapEntries.Count)
+                return "(none)";
+            string name = chunk.MapEntries[index].Name;
+            return string.IsNullOrWhiteSpace(name) ? "(unnamed)" : name;
         }
 
         private void chunkComboBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailChunkState ? GetChunkDisplay((TrailChunkState)e.ListItem) : string.Empty; }
         private void managersListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailManagerEntry ? GetManagerDisplay(CurrentChunk, CurrentChunk.Managers.IndexOf((TrailManagerEntry)e.ListItem)) : string.Empty; }
-        private void resourcesListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailResourceEntry ? string.Format("{0} | Effect {1}", GetTrailEntryDisplay(CurrentChunk, ((TrailResourceEntry)e.ListItem).TrailEntryIndex), GetMapDisplay(CurrentChunk, ((TrailResourceEntry)e.ListItem).EffectChunkMapId)) : string.Empty; }
-        private void positionsListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailPositionEntry ? string.Format("{0} | Coord {1}", GetTrailEntryDisplay(CurrentChunk, ((TrailPositionEntry)e.ListItem).TrailEntryIndex), GetMapDisplay(CurrentChunk, ((TrailPositionEntry)e.ListItem).CoordChunkMapId)) : string.Empty; }
-        private void forceFieldsListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailForceFieldEntry ? string.Format("{0} | Force Field", GetTrailEntryDisplay(CurrentChunk, ((TrailForceFieldEntry)e.ListItem).TrailEntryIndex)) : string.Empty; }
+        private void resourcesListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailResourceEntry ? string.Format("{0} | {1}", GetTrailEntryDisplay(CurrentChunk, ((TrailResourceEntry)e.ListItem).TrailEntryIndex), GetMapName(CurrentChunk, ((TrailResourceEntry)e.ListItem).EffectChunkMapId)) : string.Empty; }
+        private void positionsListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailPositionEntry ? string.Format("{0} | bone {1}", GetTrailEntryDisplay(CurrentChunk, ((TrailPositionEntry)e.ListItem).TrailEntryIndex), GetMapName(CurrentChunk, ((TrailPositionEntry)e.ListItem).CoordChunkMapId)) : string.Empty; }
+        private void forceFieldsListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailForceFieldEntry ? string.Format("{0} | force at {1}", GetTrailEntryDisplay(CurrentChunk, ((TrailForceFieldEntry)e.ListItem).TrailEntryIndex), GetMapName(CurrentChunk, ((TrailForceFieldEntry)e.ListItem).CoordChunkMapId)) : string.Empty; }
         private void mapIdsListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailMapEntry ? GetMapDisplay(CurrentChunk, CurrentChunk.MapEntries.IndexOf((TrailMapEntry)e.ListItem)) : string.Empty; }
         private void nodesListBox_Format(object sender, ListControlConvertEventArgs e)
         {
@@ -1177,10 +1168,10 @@ namespace NSUNS4_Character_Manager
             if (node == null || CurrentChunk == null) { e.Value = string.Empty; return; }
             int ordinal = CurrentChunk.Nodes.IndexOf(node);
             string manager = ordinal >= 0 && ordinal < CurrentChunk.Managers.Count
-                ? GetManagerDisplay(CurrentChunk, ordinal) : "Unlinked timeline";
-            e.Value = string.Format("{0} | {1} events", manager, node.Frames.Count);
+                ? GetManagerDisplay(CurrentChunk, ordinal) : "No trail";
+            e.Value = string.Format("{0} | {1} {2}", manager, node.Frames.Count, node.Frames.Count == 1 ? "event" : "events");
         }
-        private void framesListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailFrameEntry ? string.Format("Frame {0} | Enabled {1} | Time units {2}", CurrentNode != null ? CurrentNode.Frames.IndexOf((TrailFrameEntry)e.ListItem) : -1, ((TrailFrameEntry)e.ListItem).Enabled, ((TrailFrameEntry)e.ListItem).TimeUnits) : string.Empty; }
+        private void framesListBox_Format(object sender, ListControlConvertEventArgs e) { e.Value = e.ListItem is TrailFrameEntry ? string.Format("Event {0}: {1} at {2}", CurrentNode != null ? CurrentNode.Frames.IndexOf((TrailFrameEntry)e.ListItem) + 1 : 0, ((TrailFrameEntry)e.ListItem).Enabled ? "on" : "off", ((TrailFrameEntry)e.ListItem).TimeUnits) : string.Empty; }
 
         private void managersListBox_SelectedIndexChanged(object sender, EventArgs e) { this.managersPropertyGrid.SelectedObject = CurrentChunk != null && this.managersListBox.SelectedItem is TrailManagerEntry ? new TrailManagerViewModel(this, CurrentChunk, (TrailManagerEntry)this.managersListBox.SelectedItem) : null; }
         private void resourcesListBox_SelectedIndexChanged(object sender, EventArgs e) { this.resourcesPropertyGrid.SelectedObject = CurrentChunk != null && this.resourcesListBox.SelectedItem is TrailResourceEntry ? new TrailResourceViewModel(this, CurrentChunk, (TrailResourceEntry)this.resourcesListBox.SelectedItem) : null; }
@@ -1190,13 +1181,6 @@ namespace NSUNS4_Character_Manager
         private void nodesListBox_SelectedIndexChanged(object sender, EventArgs e) { this.nodesPropertyGrid.SelectedObject = CurrentChunk != null && this.nodesListBox.SelectedItem is TrailNodeEntry ? new TrailNodeViewModel(this, CurrentChunk, (TrailNodeEntry)this.nodesListBox.SelectedItem) : null; RefreshFrames(); }
         private void framesListBox_SelectedIndexChanged(object sender, EventArgs e) { this.framesPropertyGrid.SelectedObject = CurrentChunk != null && this.framesListBox.SelectedItem is TrailFrameEntry ? new TrailFrameViewModel((TrailFrameEntry)this.framesListBox.SelectedItem) : null; }
 
-        private void managersPropertyGrid_PropertyValueChanged(object sender, PropertyValueChangedEventArgs e) { }
-        private void resourcesPropertyGrid_PropertyValueChanged(object sender, PropertyValueChangedEventArgs e) { }
-        private void positionsPropertyGrid_PropertyValueChanged(object sender, PropertyValueChangedEventArgs e) { }
-        private void forceFieldsPropertyGrid_PropertyValueChanged(object sender, PropertyValueChangedEventArgs e) { }
-        private void mapIdsPropertyGrid_PropertyValueChanged(object sender, PropertyValueChangedEventArgs e) { }
-        private void nodesPropertyGrid_PropertyValueChanged(object sender, PropertyValueChangedEventArgs e) { }
-        private void framesPropertyGrid_PropertyValueChanged(object sender, PropertyValueChangedEventArgs e) { }
 
         private void AddManagerButton_Click(object sender, EventArgs e) { AddListEntry(CurrentChunk != null ? CurrentChunk.Managers : null, new TrailManagerEntry(), this.managersListBox); }
 
@@ -1348,13 +1332,8 @@ namespace NSUNS4_Character_Manager
             if (entry == null)
                 return;
 
-            TrailClipboardPayload payload = new TrailClipboardPayload
-            {
-                EntryType = entryType,
-                Json = JsonConvert.SerializeObject(entry)
-            };
-
-            Clipboard.SetText(ClipboardPrefix + JsonConvert.SerializeObject(payload));
+            copiedEntryType = entryType;
+            copiedEntry = CloneCopiedEntry(entry);
         }
 
         private void PasteClipboardEntry<T>(List<T> list, ListBox listBox, string entryType, Action<T> prepare = null, Action refresh = null) where T : class
@@ -1380,19 +1359,23 @@ namespace NSUNS4_Character_Manager
         private bool TryReadClipboardEntry<T>(string entryType, out T entry) where T : class
         {
             entry = null;
-            if (!Clipboard.ContainsText())
+            if (copiedEntry == null || !string.Equals(copiedEntryType, entryType, StringComparison.Ordinal))
                 return false;
 
-            string text = Clipboard.GetText();
-            if (string.IsNullOrWhiteSpace(text) || !text.StartsWith(ClipboardPrefix, StringComparison.Ordinal))
-                return false;
-
-            TrailClipboardPayload payload = JsonConvert.DeserializeObject<TrailClipboardPayload>(text.Substring(ClipboardPrefix.Length));
-            if (payload == null || !string.Equals(payload.EntryType, entryType, StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(payload.Json))
-                return false;
-
-            entry = JsonConvert.DeserializeObject<T>(payload.Json);
+            entry = CloneCopiedEntry(copiedEntry) as T;
             return entry != null;
+        }
+
+        private static object CloneCopiedEntry(object entry)
+        {
+            if (entry is TrailManagerEntry) return ((TrailManagerEntry)entry).Clone();
+            if (entry is TrailResourceEntry) return ((TrailResourceEntry)entry).Clone();
+            if (entry is TrailPositionEntry) return ((TrailPositionEntry)entry).Clone();
+            if (entry is TrailForceFieldEntry) return ((TrailForceFieldEntry)entry).Clone();
+            if (entry is TrailMapEntry) return ((TrailMapEntry)entry).Clone();
+            if (entry is TrailNodeEntry) return ((TrailNodeEntry)entry).Clone();
+            if (entry is TrailFrameEntry) return ((TrailFrameEntry)entry).Clone();
+            return null;
         }
 
         private int GetNextTrailEntryIndex()
@@ -1474,9 +1457,9 @@ namespace NSUNS4_Character_Manager
         {
             private readonly TrailMapEntry entry;
             public TrailMapViewModel(TrailMapEntry entry) { this.entry = entry; }
-            [Category("Map")] public string Name { get { return entry.Name; } set { entry.Name = value ?? string.Empty; } }
-            [Category("Map")] public string Type { get { return entry.Type; } set { entry.Type = value ?? string.Empty; } }
-            [Category("Map")] public string Path { get { return entry.Path; } set { entry.Path = value ?? string.Empty; } }
+            [Category(EffectFieldGroups.LinkedChunk), DisplayName("Name"), Description("Name of the linked chunk.")] public string Name { get { return entry.Name; } set { entry.Name = value ?? string.Empty; } }
+            [Category(EffectFieldGroups.LinkedChunk), DisplayName("Type"), Description("Chunk type, e.g. nuccChunkAnm (animation), nuccChunkCoord (bone), nuccChunkClump (model) or nuccChunkBillboard (texture).")] public string Type { get { return entry.Type; } set { entry.Type = value ?? string.Empty; } }
+            [Category(EffectFieldGroups.LinkedChunk), DisplayName("Path"), Description("File path stored for the linked chunk.")] public string Path { get { return entry.Path; } set { entry.Path = value ?? string.Empty; } }
         }
 
         private static int ToScaleRaw(float value, int maximum)
@@ -1492,41 +1475,44 @@ namespace NSUNS4_Character_Manager
             public TrailManagerViewModel(Tool_TrailEditor editor, TrailChunkState chunk, TrailManagerEntry entry) { Editor = editor; Chunk = chunk; this.entry = entry; }
             [Browsable(false)] public Tool_TrailEditor Editor { get; private set; }
             [Browsable(false)] public TrailChunkState Chunk { get; private set; }
-            [Category("Links"), TypeConverter(typeof(MapReferenceConverter))] public int AnimationChunkMapId { get { return entry.AnimationChunkMapId; } set { entry.AnimationChunkMapId = value; } }
-            [Category("Parameters"), Description("Offset 0x04. Matches resources, positions and forces; timelines use array order.")] public int EntryIndex { get { return entry.EntryIndex; } set { entry.EntryIndex = value; } }
-            [Category("Parameters"), Description("Offset 0x08. Replaced on load: resolved AnimationChunkIndex pointer.")] public uint AnimationRef { get { return entry.AnimationRef; } set { entry.AnimationRef = value; } }
-            [Category("Parameters"), Description("Offset 0x0C. Unused by game loader: skipped prefix word.")] public uint Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
-            [Category("Parameters"), Description("Offset 0x10. Unknown: copied; no use found in traced NX/S4/Connections trail code.")] public uint Field10 { get { return entry.Field10; } set { entry.Field10 = value; } }
-            [Category("Parameters"), Description("Offset 0x14. History length in 30 FPS frames.")] public uint Lifetime { get { return entry.Lifetime; } set { entry.Lifetime = value; } }
-            [Category("Parameters"), Description("Offset 0x18. Extra samples used to smooth the trail.")] public uint Subdivisions { get { return entry.Subdivisions; } set { entry.Subdivisions = value; } }
-            [Category("Parameters"), Description("Offset 0x1C. Named bits are used; other bits have no confirmed game use.")] public TrailFlags TrailFlags { get { return entry.TrailFlags; } set { entry.TrailFlags = value; } }
-            [Category("Parameters"), Description("Offset 0x1E. Unused without FadeAlpha bit; otherwise fade per update after stop, raw / 255.")] public byte AlphaFade { get { return entry.AlphaFade; } set { entry.AlphaFade = value; } }
-            [Category("Scaled values"), RefreshProperties(RefreshProperties.All), Description("Editable game value (raw / 255), rounded to the nearest stored step.")] public float AlphaFadeValue { get { return entry.AlphaFade / 255f; } set { entry.AlphaFade = (byte)ToScaleRaw(value, byte.MaxValue); } }
-            [Category("Parameters"), Description("Offset 0x1F. Unused without FadeWidth bit; otherwise shrink per update after stop, raw / 255.")] public byte WidthFade { get { return entry.WidthFade; } set { entry.WidthFade = value; } }
-            [Category("Scaled values"), RefreshProperties(RefreshProperties.All), Description("Editable game value (raw / 255), rounded to the nearest stored step.")] public float WidthFadeValue { get { return entry.WidthFade / 255f; } set { entry.WidthFade = (byte)ToScaleRaw(value, byte.MaxValue); } }
-            [Category("Parameters"), Description("Offset 0x20. ")] public float ColorStartR { get { return entry.ColorStartR; } set { entry.ColorStartR = value; } }
-            [Category("Parameters"), Description("Offset 0x24. ")] public float ColorStartG { get { return entry.ColorStartG; } set { entry.ColorStartG = value; } }
-            [Category("Parameters"), Description("Offset 0x28. ")] public float ColorStartB { get { return entry.ColorStartB; } set { entry.ColorStartB = value; } }
-            [Category("Parameters"), Description("Offset 0x2C. ")] public float ColorStartA { get { return entry.ColorStartA; } set { entry.ColorStartA = value; } }
-            [Category("Parameters"), Description("Offset 0x30. ")] public float ColorMiddleR { get { return entry.ColorMiddleR; } set { entry.ColorMiddleR = value; } }
-            [Category("Parameters"), Description("Offset 0x34. ")] public float ColorMiddleG { get { return entry.ColorMiddleG; } set { entry.ColorMiddleG = value; } }
-            [Category("Parameters"), Description("Offset 0x38. ")] public float ColorMiddleB { get { return entry.ColorMiddleB; } set { entry.ColorMiddleB = value; } }
-            [Category("Parameters"), Description("Offset 0x3C. ")] public float ColorMiddleA { get { return entry.ColorMiddleA; } set { entry.ColorMiddleA = value; } }
-            [Category("Parameters"), Description("Offset 0x40. ")] public float ColorEndR { get { return entry.ColorEndR; } set { entry.ColorEndR = value; } }
-            [Category("Parameters"), Description("Offset 0x44. ")] public float ColorEndG { get { return entry.ColorEndG; } set { entry.ColorEndG = value; } }
-            [Category("Parameters"), Description("Offset 0x48. ")] public float ColorEndB { get { return entry.ColorEndB; } set { entry.ColorEndB = value; } }
-            [Category("Parameters"), Description("Offset 0x4C. ")] public float ColorEndA { get { return entry.ColorEndA; } set { entry.ColorEndA = value; } }
-            [Category("Parameters"), Description("Offset 0x50. Middle color position along trail distance, 0..1.")] public float ColorFactor { get { return entry.ColorFactor; } set { entry.ColorFactor = value; } }
-            [Category("Parameters"), Description("Offset 0x54. Width samples use raw / 255.")] public ushort WidthStart { get { return entry.WidthStart; } set { entry.WidthStart = value; } }
-            [Category("Scaled values"), RefreshProperties(RefreshProperties.All), Description("Editable game value (raw / 255), rounded to the nearest stored step.")] public float WidthStartValue { get { return entry.WidthStart / 255f; } set { entry.WidthStart = (ushort)ToScaleRaw(value, ushort.MaxValue); } }
-            [Category("Parameters"), Description("Offset 0x56. ")] public ushort WidthMiddle { get { return entry.WidthMiddle; } set { entry.WidthMiddle = value; } }
-            [Category("Scaled values"), RefreshProperties(RefreshProperties.All), Description("Editable game value (raw / 255), rounded to the nearest stored step.")] public float WidthMiddleValue { get { return entry.WidthMiddle / 255f; } set { entry.WidthMiddle = (ushort)ToScaleRaw(value, ushort.MaxValue); } }
-            [Category("Parameters"), Description("Offset 0x58. ")] public ushort WidthEnd { get { return entry.WidthEnd; } set { entry.WidthEnd = value; } }
-            [Category("Scaled values"), RefreshProperties(RefreshProperties.All), Description("Editable game value (raw / 255), rounded to the nearest stored step.")] public float WidthEndValue { get { return entry.WidthEnd / 255f; } set { entry.WidthEnd = (ushort)ToScaleRaw(value, ushort.MaxValue); } }
-            [Category("Parameters"), Description("Offset 0x5A. Middle width position in the history; raw / 255.")] public byte WidthMiddlePoint { get { return entry.WidthMiddlePoint; } set { entry.WidthMiddlePoint = value; } }
-            [Category("Scaled values"), RefreshProperties(RefreshProperties.All), Description("Editable game value (raw / 255), rounded to the nearest stored step.")] public float WidthMiddlePointValue { get { return entry.WidthMiddlePoint / 255f; } set { entry.WidthMiddlePoint = (byte)ToScaleRaw(value, byte.MaxValue); } }
-            [Category("Parameters"), Description("Offset 0x5B. Unknown use: copied byte, seen as 0x00 and 0x20. Preserve it.")] public byte Field5B { get { return entry.Field5B; } set { entry.Field5B = value; } }
-            [Category("Parameters"), Description("Offset 0x5C. Unknown: copied without byte swapping; no confirmed game use.")] public uint Field5C { get { return entry.Field5C; } set { entry.Field5C = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Animation chunk"), Description("The animation this trail belongs to."), TypeConverter(typeof(MapReferenceConverter))] public int AnimationChunkMapId { get { return entry.AnimationChunkMapId; } set { entry.AnimationChunkMapId = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Trail ID"), Description("Textures, edge points and forces with the same Trail ID belong to this trail. Timelines attach by list order.")] public int EntryIndex { get { return entry.EntryIndex; } set { entry.EntryIndex = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 1"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")] public uint AnimationRef { get { return entry.AnimationRef; } set { entry.AnimationRef = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 2"), Description("The game skips this value when it loads the file. Saved unchanged.")] public uint Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 3"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public uint Field10 { get { return entry.Field10; } set { entry.Field10 = value; } }
+            [Category(EffectFieldGroups.TrailShape), DisplayName("Length"), Description("How many frames of movement the trail remembers (30 per second). Longer = longer trail.")] public uint Lifetime { get { return entry.Lifetime; } set { entry.Lifetime = value; } }
+            [Category(EffectFieldGroups.TrailShape), DisplayName("Smoothness"), Description("Extra points added between frames to smooth curves.")] public uint Subdivisions { get { return entry.Subdivisions; } set { entry.Subdivisions = value; } }
+            [Category(EffectFieldGroups.Fading), DisplayName("Fade options"), Description("Fade alpha / Fade width: how the trail disappears after it stops. Width profile: uses the start, middle and end widths below. If neither fade is set, the game fades both at once.")] public TrailFlags TrailFlags { get { return entry.TrailFlags; } set { entry.TrailFlags = value; } }
+            [Browsable(false)] public byte AlphaFade { get { return entry.AlphaFade; } set { entry.AlphaFade = value; } }
+            [Category(EffectFieldGroups.Fading), DisplayName("Fade-out speed"), Description("How much opacity the trail loses per update after it stops (0-1). Needs Fade alpha."), RefreshProperties(RefreshProperties.All)] public float AlphaFadeValue { get { return entry.AlphaFade / 255f; } set { entry.AlphaFade = (byte)ToScaleRaw(value, byte.MaxValue); } }
+            [Browsable(false)] public byte WidthFade { get { return entry.WidthFade; } set { entry.WidthFade = value; } }
+            [Category(EffectFieldGroups.Fading), DisplayName("Shrink speed"), Description("How much width the trail loses per update after it stops (0-1). Needs Fade width."), RefreshProperties(RefreshProperties.All)] public float WidthFadeValue { get { return entry.WidthFade / 255f; } set { entry.WidthFade = (byte)ToScaleRaw(value, byte.MaxValue); } }
+            [Category(EffectFieldGroups.Color), DisplayName("Start color"), Description("Pick the color at the head of the trail. Sets Start red, green and blue; values above 1 show as full brightness."), RefreshProperties(RefreshProperties.All)] public System.Drawing.Color ColorStart { get { return EffectColor.ToColor(ColorStartR, ColorStartG, ColorStartB); } set { ColorStartR = EffectColor.ToChannel(value.R); ColorStartG = EffectColor.ToChannel(value.G); ColorStartB = EffectColor.ToChannel(value.B); } }
+            [Category(EffectFieldGroups.Color), DisplayName("Start red"), Description("Red at the head of the trail, 0-1.")] public float ColorStartR { get { return entry.ColorStartR; } set { entry.ColorStartR = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("Start green"), Description("Green at the head of the trail, 0-1.")] public float ColorStartG { get { return entry.ColorStartG; } set { entry.ColorStartG = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("Start blue"), Description("Blue at the head of the trail, 0-1.")] public float ColorStartB { get { return entry.ColorStartB; } set { entry.ColorStartB = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("Start opacity"), Description("Opacity at the head of the trail, 0-1.")] public float ColorStartA { get { return entry.ColorStartA; } set { entry.ColorStartA = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("Middle color"), Description("Pick the middle color. Sets Middle red, green and blue; values above 1 show as full brightness."), RefreshProperties(RefreshProperties.All)] public System.Drawing.Color ColorMiddle { get { return EffectColor.ToColor(ColorMiddleR, ColorMiddleG, ColorMiddleB); } set { ColorMiddleR = EffectColor.ToChannel(value.R); ColorMiddleG = EffectColor.ToChannel(value.G); ColorMiddleB = EffectColor.ToChannel(value.B); } }
+            [Category(EffectFieldGroups.Color), DisplayName("Middle red"), Description("Red at the Middle color point, 0-1.")] public float ColorMiddleR { get { return entry.ColorMiddleR; } set { entry.ColorMiddleR = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("Middle green"), Description("Green at the Middle color point, 0-1.")] public float ColorMiddleG { get { return entry.ColorMiddleG; } set { entry.ColorMiddleG = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("Middle blue"), Description("Blue at the Middle color point, 0-1.")] public float ColorMiddleB { get { return entry.ColorMiddleB; } set { entry.ColorMiddleB = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("Middle opacity"), Description("Opacity at the Middle color point, 0-1.")] public float ColorMiddleA { get { return entry.ColorMiddleA; } set { entry.ColorMiddleA = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("End color"), Description("Pick the color at the tail of the trail. Sets End red, green and blue; values above 1 show as full brightness."), RefreshProperties(RefreshProperties.All)] public System.Drawing.Color ColorEnd { get { return EffectColor.ToColor(ColorEndR, ColorEndG, ColorEndB); } set { ColorEndR = EffectColor.ToChannel(value.R); ColorEndG = EffectColor.ToChannel(value.G); ColorEndB = EffectColor.ToChannel(value.B); } }
+            [Category(EffectFieldGroups.Color), DisplayName("End red"), Description("Red at the tail of the trail, 0-1.")] public float ColorEndR { get { return entry.ColorEndR; } set { entry.ColorEndR = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("End green"), Description("Green at the tail of the trail, 0-1.")] public float ColorEndG { get { return entry.ColorEndG; } set { entry.ColorEndG = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("End blue"), Description("Blue at the tail of the trail, 0-1.")] public float ColorEndB { get { return entry.ColorEndB; } set { entry.ColorEndB = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("End opacity"), Description("Opacity at the tail of the trail, 0-1.")] public float ColorEndA { get { return entry.ColorEndA; } set { entry.ColorEndA = value; } }
+            [Category(EffectFieldGroups.Color), DisplayName("Middle color point"), Description("Where along the trail the middle color is reached (0.5 = halfway).")] public float ColorFactor { get { return entry.ColorFactor; } set { entry.ColorFactor = value; } }
+            [Browsable(false)] public ushort WidthStart { get { return entry.WidthStart; } set { entry.WidthStart = value; } }
+            [Category(EffectFieldGroups.Width), DisplayName("Start width"), Description("Width at the head of the trail. Needs Width profile."), RefreshProperties(RefreshProperties.All)] public float WidthStartValue { get { return entry.WidthStart / 255f; } set { entry.WidthStart = (ushort)ToScaleRaw(value, ushort.MaxValue); } }
+            [Browsable(false)] public ushort WidthMiddle { get { return entry.WidthMiddle; } set { entry.WidthMiddle = value; } }
+            [Category(EffectFieldGroups.Width), DisplayName("Middle width"), Description("Width at the Middle width point. Needs Width profile."), RefreshProperties(RefreshProperties.All)] public float WidthMiddleValue { get { return entry.WidthMiddle / 255f; } set { entry.WidthMiddle = (ushort)ToScaleRaw(value, ushort.MaxValue); } }
+            [Browsable(false)] public ushort WidthEnd { get { return entry.WidthEnd; } set { entry.WidthEnd = value; } }
+            [Category(EffectFieldGroups.Width), DisplayName("End width"), Description("Width at the tail of the trail. Needs Width profile."), RefreshProperties(RefreshProperties.All)] public float WidthEndValue { get { return entry.WidthEnd / 255f; } set { entry.WidthEnd = (ushort)ToScaleRaw(value, ushort.MaxValue); } }
+            [Browsable(false)] public byte WidthMiddlePoint { get { return entry.WidthMiddlePoint; } set { entry.WidthMiddlePoint = value; } }
+            [Category(EffectFieldGroups.Width), DisplayName("Middle width point"), Description("Where along the trail the middle width is reached (0-1)."), RefreshProperties(RefreshProperties.All)] public float WidthMiddlePointValue { get { return entry.WidthMiddlePoint / 255f; } set { entry.WidthMiddlePoint = (byte)ToScaleRaw(value, byte.MaxValue); } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 4"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public byte Field5B { get { return entry.Field5B; } set { entry.Field5B = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 5"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public uint Field5C { get { return entry.Field5C; } set { entry.Field5C = value; } }
         }
 
         private sealed class TrailResourceViewModel : IChunkViewModel
@@ -1535,14 +1521,14 @@ namespace NSUNS4_Character_Manager
             public TrailResourceViewModel(Tool_TrailEditor editor, TrailChunkState chunk, TrailResourceEntry entry) { Editor = editor; Chunk = chunk; this.entry = entry; }
             [Browsable(false)] public Tool_TrailEditor Editor { get; private set; }
             [Browsable(false)] public TrailChunkState Chunk { get; private set; }
-            [Category("Links"), TypeConverter(typeof(MapReferenceConverter))] public int EffectChunkMapId { get { return entry.EffectChunkMapId; } set { entry.EffectChunkMapId = value; } }
-            [Category("Links"), TypeConverter(typeof(ManagerReferenceConverter))] public int TrailEntryIndex { get { return entry.TrailEntryIndex; } set { entry.TrailEntryIndex = value; } }
-            [Category("Parameters"), Description("Offset 0x08. Replaced on load: resolved EffectChunkIndex pointer.")] public uint EffectRef { get { return entry.EffectRef; } set { entry.EffectRef = value; } }
-            [Category("Parameters"), Description("Offset 0x0C. Unused by game loader: skipped prefix word.")] public uint Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
-            [Category("Parameters"), Description("Offset 0x10. Used as cached billboard pointer; replaced by lookup when CacheState is 0.")] public uint BillboardPtr { get { return entry.BillboardPtr; } set { entry.BillboardPtr = value; } }
-            [Category("Parameters"), Description("Offset 0x14. 0 allows lookup; runtime becomes 2. Keep file value unchanged.")] public uint CacheState { get { return entry.CacheState; } set { entry.CacheState = value; } }
-            [Category("Parameters"), Description("Offset 0x18. Unknown: copied beside cache state; no confirmed game use.")] public uint Field18 { get { return entry.Field18; } set { entry.Field18 = value; } }
-            [Category("Parameters"), Description("Offset 0x1C. Unknown: copied resource tail; no confirmed game use.")] public uint Field1C { get { return entry.Field1C; } set { entry.Field1C = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Texture"), Description("The texture (billboard) drawn along the trail."), TypeConverter(typeof(MapReferenceConverter))] public int EffectChunkMapId { get { return entry.EffectChunkMapId; } set { entry.EffectChunkMapId = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Trail"), Description("Which trail uses this texture."), TypeConverter(typeof(ManagerReferenceConverter))] public int TrailEntryIndex { get { return entry.TrailEntryIndex; } set { entry.TrailEntryIndex = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 1"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")] public uint EffectRef { get { return entry.EffectRef; } set { entry.EffectRef = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 2"), Description("The game skips this value when it loads the file. Saved unchanged.")] public uint Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 3"), Description("Used by the game while it runs; the stored value only matters if Unused 4 is not 0. Keep it unchanged.")] public uint BillboardPtr { get { return entry.BillboardPtr; } set { entry.BillboardPtr = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 4"), Description("Must stay 0 so the game looks the texture up. Keep it unchanged.")] public uint CacheState { get { return entry.CacheState; } set { entry.CacheState = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 5"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public uint Field18 { get { return entry.Field18; } set { entry.Field18 = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 6"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public uint Field1C { get { return entry.Field1C; } set { entry.Field1C = value; } }
         }
 
         private sealed class TrailPositionViewModel : IChunkViewModel
@@ -1551,18 +1537,18 @@ namespace NSUNS4_Character_Manager
             public TrailPositionViewModel(Tool_TrailEditor editor, TrailChunkState chunk, TrailPositionEntry entry) { Editor = editor; Chunk = chunk; this.entry = entry; }
             [Browsable(false)] public Tool_TrailEditor Editor { get; private set; }
             [Browsable(false)] public TrailChunkState Chunk { get; private set; }
-            [Category("Links"), TypeConverter(typeof(MapReferenceConverter))] public int CoordChunkMapId { get { return entry.CoordChunkMapId; } set { entry.CoordChunkMapId = value; } }
-            [Category("Links"), TypeConverter(typeof(ManagerReferenceConverter))] public int TrailEntryIndex { get { return entry.TrailEntryIndex; } set { entry.TrailEntryIndex = value; } }
-            [Category("Parameters"), Description("Offset 0x08. Replaced on load: resolved CoordChunkIndex pointer.")] public int CoordRef { get { return entry.CoordRef; } set { entry.CoordRef = value; } }
-            [Category("Parameters"), Description("Offset 0x0C. Unknown prefix word: no confirmed game use.")] public int Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
-            [Category("Parameters"), Description("Offset 0x10. Unknown: copied; no endpoint offset or other game use established.")] public int Field10 { get { return entry.Field10; } set { entry.Field10 = value; } }
-            [Category("Parameters"), Description("Offset 0x14. Unknown: copied; no confirmed game use.")] public int Field14 { get { return entry.Field14; } set { entry.Field14 = value; } }
-            [Category("Parameters"), Description("Offset 0x18. Unknown: copied; no confirmed game use.")] public int Field18 { get { return entry.Field18; } set { entry.Field18 = value; } }
-            [Category("Parameters"), Description("Offset 0x1C. Unknown: copied; no confirmed game use.")] public int Field1C { get { return entry.Field1C; } set { entry.Field1C = value; } }
-            [Category("Links"), TypeConverter(typeof(MapReferenceConverter))] public int ClumpChunkMapId { get { return entry.ClumpChunkMapId; } set { entry.ClumpChunkMapId = value; } }
-            [Category("Parameters"), Description("Offset 0x24. Replaced on load when ClumpChunkIndex != -1: clump reference pointer.")] public int ClumpRef { get { return entry.ClumpRef; } set { entry.ClumpRef = value; } }
-            [Category("Parameters"), Description("Offset 0x28. Unused by game loader (0x79+): not mapped into runtime data.")] public int Field28 { get { return entry.Field28; } set { entry.Field28 = value; } }
-            [Category("Parameters"), Description("Offset 0x2C. Unused by game loader (0x79+): not mapped into runtime data.")] public int Field2C { get { return entry.Field2C; } set { entry.Field2C = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Bone"), Description("The bone (coord chunk) one edge of the trail follows. Each trail uses its edge points in list order."), TypeConverter(typeof(MapReferenceConverter))] public int CoordChunkMapId { get { return entry.CoordChunkMapId; } set { entry.CoordChunkMapId = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Trail"), Description("Which trail this edge point belongs to."), TypeConverter(typeof(ManagerReferenceConverter))] public int TrailEntryIndex { get { return entry.TrailEntryIndex; } set { entry.TrailEntryIndex = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 1"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")] public int CoordRef { get { return entry.CoordRef; } set { entry.CoordRef = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 2"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public int Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 3"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public int Field10 { get { return entry.Field10; } set { entry.Field10 = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 4"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public int Field14 { get { return entry.Field14; } set { entry.Field14 = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 5"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public int Field18 { get { return entry.Field18; } set { entry.Field18 = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 6"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public int Field1C { get { return entry.Field1C; } set { entry.Field1C = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Model"), Description("The model (clump) the bone belongs to. None = look the bone up by name only."), TypeConverter(typeof(MapReferenceConverter))] public int ClumpChunkMapId { get { return entry.ClumpChunkMapId; } set { entry.ClumpChunkMapId = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 7"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")] public int ClumpRef { get { return entry.ClumpRef; } set { entry.ClumpRef = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 8"), Description("The game skips this value when it loads the file. Saved unchanged.")] public int Field28 { get { return entry.Field28; } set { entry.Field28 = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 9"), Description("The game skips this value when it loads the file. Saved unchanged.")] public int Field2C { get { return entry.Field2C; } set { entry.Field2C = value; } }
         }
 
         private sealed class TrailForceFieldViewModel : IChunkViewModel
@@ -1571,22 +1557,22 @@ namespace NSUNS4_Character_Manager
             public TrailForceFieldViewModel(Tool_TrailEditor editor, TrailChunkState chunk, TrailForceFieldEntry entry) { Editor = editor; Chunk = chunk; this.entry = entry; }
             [Browsable(false)] public Tool_TrailEditor Editor { get; private set; }
             [Browsable(false)] public TrailChunkState Chunk { get; private set; }
-            [Category("Links"), TypeConverter(typeof(MapReferenceConverter))] public int CoordChunkMapId { get { return entry.CoordChunkMapId; } set { entry.CoordChunkMapId = value; } }
-            [Category("Links"), TypeConverter(typeof(ManagerReferenceConverter))] public int TrailEntryIndex { get { return entry.TrailEntryIndex; } set { entry.TrailEntryIndex = value; } }
-            [Category("Parameters"), Description("Offset 0x08. Replaced on load: resolved CoordChunkIndex pointer.")] public int CoordRef { get { return entry.CoordRef; } set { entry.CoordRef = value; } }
-            [Category("Parameters"), Description("Offset 0x0C. Unknown prefix word: no confirmed game use.")] public int Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
-            [Category("Parameters"), Description("Offset 0x10. ")] public float DirectionX { get { return entry.DirectionX; } set { entry.DirectionX = value; } }
-            [Category("Parameters"), Description("Offset 0x14. ")] public float DirectionY { get { return entry.DirectionY; } set { entry.DirectionY = value; } }
-            [Category("Parameters"), Description("Offset 0x18. ")] public float DirectionZ { get { return entry.DirectionZ; } set { entry.DirectionZ = value; } }
-            [Category("Parameters"), Description("Offset 0x1C. Each update: velocity += velocity * value.")] public float VelocityGrowth { get { return entry.VelocityGrowth; } set { entry.VelocityGrowth = value; } }
-            [Category("Parameters"), Description("Offset 0x20. ")] public TrailForceType ForceType { get { return entry.ForceType; } set { entry.ForceType = value; } }
-            [Category("Parameters"), Description("Offset 0x24. Game multiplies this value by 100.")] public float Radius { get { return entry.Radius; } set { entry.Radius = value; } }
-            [Category("Parameters"), Description("Offset 0x28. ")] public float Strength { get { return entry.Strength; } set { entry.Strength = value; } }
-            [Category("Parameters"), Description("Offset 0x2C. Named bits are used; other bits have no confirmed game use.")] public TrailForceFlags ForceFlags { get { return entry.ForceFlags; } set { entry.ForceFlags = value; } }
-            [Category("Links"), TypeConverter(typeof(MapReferenceConverter))] public int ClumpChunkMapId { get { return entry.ClumpChunkMapId; } set { entry.ClumpChunkMapId = value; } }
-            [Category("Parameters"), Description("Offset 0x34. Replaced on load when ClumpChunkIndex != -1: clump reference pointer.")] public int ClumpRef { get { return entry.ClumpRef; } set { entry.ClumpRef = value; } }
-            [Category("Parameters"), Description("Offset 0x38. Unused by game loader (0x79+): not mapped into runtime data.")] public int Field38 { get { return entry.Field38; } set { entry.Field38 = value; } }
-            [Category("Parameters"), Description("Offset 0x3C. Unused by game loader (0x79+): not mapped into runtime data.")] public int Field3C { get { return entry.Field3C; } set { entry.Field3C = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Bone"), Description("The bone (coord chunk) at the center of the force."), TypeConverter(typeof(MapReferenceConverter))] public int CoordChunkMapId { get { return entry.CoordChunkMapId; } set { entry.CoordChunkMapId = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Trail"), Description("Which trail this force moves."), TypeConverter(typeof(ManagerReferenceConverter))] public int TrailEntryIndex { get { return entry.TrailEntryIndex; } set { entry.TrailEntryIndex = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 1"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")] public int CoordRef { get { return entry.CoordRef; } set { entry.CoordRef = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 2"), Description("The game copies this value but no effect from it was found. Saved unchanged.")] public int Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
+            [Category(EffectFieldGroups.Force), DisplayName("Direction X"), Description("Direction the force pushes the trail.")] public float DirectionX { get { return entry.DirectionX; } set { entry.DirectionX = value; } }
+            [Category(EffectFieldGroups.Force), DisplayName("Direction Y"), Description("Direction the force pushes the trail, Y part.")] public float DirectionY { get { return entry.DirectionY; } set { entry.DirectionY = value; } }
+            [Category(EffectFieldGroups.Force), DisplayName("Direction Z"), Description("Direction the force pushes the trail, Z part.")] public float DirectionZ { get { return entry.DirectionZ; } set { entry.DirectionZ = value; } }
+            [Category(EffectFieldGroups.Force), DisplayName("Speed growth"), Description("Each update the trail's speed grows by this fraction of itself.")] public float VelocityGrowth { get { return entry.VelocityGrowth; } set { entry.VelocityGrowth = value; } }
+            [Category(EffectFieldGroups.Force), DisplayName("Force type"), Description("No force, or a push in one direction.")] public TrailForceType ForceType { get { return entry.ForceType; } set { entry.ForceType = value; } }
+            [Category(EffectFieldGroups.Force), DisplayName("Radius"), Description("Reach of the force. The game multiplies it by 100.")] public float Radius { get { return entry.Radius; } set { entry.Radius = value; } }
+            [Category(EffectFieldGroups.Force), DisplayName("Strength"), Description("How strong the push is.")] public float Strength { get { return entry.Strength; } set { entry.Strength = value; } }
+            [Category(EffectFieldGroups.Force), DisplayName("Force options"), Description("Half strength, weaker toward the edge (inward) or center (outward), and World direction to use world axes instead of the bone's.")] public TrailForceFlags ForceFlags { get { return entry.ForceFlags; } set { entry.ForceFlags = value; } }
+            [Category(EffectFieldGroups.Links), DisplayName("Model"), Description("The model (clump) the bone belongs to. None = look the bone up by name only."), TypeConverter(typeof(MapReferenceConverter))] public int ClumpChunkMapId { get { return entry.ClumpChunkMapId; } set { entry.ClumpChunkMapId = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 3"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")] public int ClumpRef { get { return entry.ClumpRef; } set { entry.ClumpRef = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 4"), Description("The game skips this value when it loads the file. Saved unchanged.")] public int Field38 { get { return entry.Field38; } set { entry.Field38 = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 5"), Description("The game skips this value when it loads the file. Saved unchanged.")] public int Field3C { get { return entry.Field3C; } set { entry.Field3C = value; } }
         }
 
         private sealed class TrailNodeViewModel : IChunkViewModel
@@ -1595,19 +1581,19 @@ namespace NSUNS4_Character_Manager
             public TrailNodeViewModel(Tool_TrailEditor editor, TrailChunkState chunk, TrailNodeEntry entry) { Editor = editor; Chunk = chunk; this.entry = entry; }
             [Browsable(false)] public Tool_TrailEditor Editor { get; private set; }
             [Browsable(false)] public TrailChunkState Chunk { get; private set; }
-            [Category("Stored metadata"), Description("Unused stored ID. Timelines attach to managers by node order.")] public int TrailEntry { get { return entry.TrailEntryIndex; } set { entry.TrailEntryIndex = value; } }
-            [Category("Main")] public int FrameCount { get { return entry.Frames.Count; } }
-            [Category("Unknown")] public uint Field00 { get { return entry.Field00; } set { entry.Field00 = value; } }
-            [Category("Unknown")] public uint Field08 { get { return entry.Field08; } set { entry.Field08 = value; } }
-            [Category("Unknown")] public uint Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused ID"), Description("Not used: timelines attach to trails by list order (first timeline = first trail).")] public int TrailEntry { get { return entry.TrailEntryIndex; } set { entry.TrailEntryIndex = value; } }
+            [Category(EffectFieldGroups.Timeline), DisplayName("Events"), Description("Number of on/off events in this timeline.")] public int FrameCount { get { return entry.Frames.Count; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 1"), Description("The game skips this value when it loads the file. Saved unchanged.")] public uint Field00 { get { return entry.Field00; } set { entry.Field00 = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 2"), Description("The game skips this value when it loads the file. Saved unchanged.")] public uint Field08 { get { return entry.Field08; } set { entry.Field08 = value; } }
+            [Category(EffectFieldGroups.Unused), DisplayName("Unused 3"), Description("The game skips this value when it loads the file. Saved unchanged.")] public uint Field0C { get { return entry.Field0C; } set { entry.Field0C = value; } }
         }
 
         private sealed class TrailFrameViewModel
         {
             private readonly TrailFrameEntry entry;
             public TrailFrameViewModel(TrailFrameEntry entry) { this.entry = entry; }
-            [Category("Main")] public bool Enabled { get { return entry.Enabled; } set { entry.Enabled = value; } }
-            [Category("Main")] [Description("Ticks in version 0x79 and later; legacy units in older versions.")] public uint TimeUnits { get { return entry.TimeUnits; } set { entry.TimeUnits = value; } }
+            [Category(EffectFieldGroups.Timeline), DisplayName("Turns trail on"), Description("True: the trail starts drawing at this time. False: it stops.")] public bool Enabled { get { return entry.Enabled; } set { entry.Enabled = value; } }
+            [Category(EffectFieldGroups.Timeline), DisplayName("Time"), Description("When this happens, in animation time units (newer files: 1/1000 of a second).")] public uint TimeUnits { get { return entry.TimeUnits; } set { entry.TimeUnits = value; } }
         }
 
         private sealed class MapReferenceConverter : Int32Converter
@@ -1650,7 +1636,7 @@ namespace NSUNS4_Character_Manager
             {
                 IChunkViewModel vm = context != null ? context.Instance as IChunkViewModel : null;
                 List<int> values = new List<int> { -1 };
-                if (vm != null) values.AddRange(Enumerable.Range(0, vm.Chunk.Managers.Count));
+                if (vm != null) values.AddRange(vm.Chunk.Managers.Select(x => x.EntryIndex).Distinct());
                 return new StandardValuesCollection(values);
             }
             public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
@@ -1658,7 +1644,7 @@ namespace NSUNS4_Character_Manager
                 if (destinationType == typeof(string) && value is int && context != null && context.Instance is IChunkViewModel)
                 {
                     IChunkViewModel vm = (IChunkViewModel)context.Instance;
-                    return vm.Editor.GetManagerDisplay(vm.Chunk, (int)value);
+                    return vm.Editor.GetTrailIdDisplay(vm.Chunk, (int)value);
                 }
                 return base.ConvertTo(context, culture, value, destinationType);
             }
@@ -1749,34 +1735,5 @@ namespace NSUNS4_Character_Manager
             writer.Write(bytes[0]);
         }
 
-        private void managersPropertyGrid_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void resourcesListBox_SelectedIndexChanged_1(object sender, EventArgs e)
-        {
-
-        }
-
-        private void managersSplitContainer_Panel2_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void managersSplitContainer_Panel1_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void resourcesSplitContainer_Panel1_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void positionsSplitContainer_Panel2_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
     }
 }

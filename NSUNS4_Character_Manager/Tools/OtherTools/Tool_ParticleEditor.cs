@@ -1,4 +1,3 @@
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -23,7 +22,6 @@ namespace NSUNS4_Character_Manager
         private const int ParticleForceFieldSize = 0x70;
         private static readonly uint[] DefaultHeaderValues = { 0x28u, 0x0D28u, 0x1768u, 0x21F8u, 0x21F8u };
 
-        private const string ClipboardPrefix = "NS4_PARTICLE_EDITOR_ENTRY_V2:";
 
         private static object WrapProperties(object entry, ParticleChunkState chunk)
         {
@@ -113,32 +111,21 @@ namespace NSUNS4_Character_Manager
             }
         }
 
-        private sealed class ReferenceComboItem
-        {
-            public int Index;
-            public string Label = "";
-            public override string ToString() { return Label; }
-        }
-
-        private sealed class ParticleClipboardPayload
-        {
-            public string EntryType = "";
-            public string Json = "";
-        }
-
         private sealed class ParticleNodeClipboardEntry
         {
             public ParticleManagerEntry Manager;
             public ParticleNodeEntry Node;
         }
 
+        // Copied entry, shared by every Particle Editor window in this toolbox session.
+        private static string copiedEntryType = "";
+        private static object copiedEntry;
+
         private readonly List<ParticleChunkState> chunks = new List<ParticleChunkState>();
         private readonly Dictionary<Tool_ParticleChunkReferenceEditor, ParticleChunkState> openReferenceEditors = new Dictionary<Tool_ParticleChunkReferenceEditor, ParticleChunkState>();
         private string filePath = "";
         private bool suppressChunkSelection;
         private bool suppressSectionSelection;
-        private bool suppressReferenceSelection;
-        private bool suppressIndexSelection;
         private int lastNodeIndex = -1;
         public Tool_ParticleEditor()
         {
@@ -179,9 +166,25 @@ namespace NSUNS4_Character_Manager
 
         private void entryPropertyGrid_PropertyValueChanged(object sender, PropertyValueChangedEventArgs e)
         {
+            // Picking a texture or model also sets the matching resource type.
+            ParticleChunkState chunk = SelectedChunk;
+            ParticleResourceEntry resource = SelectedResourceEntry;
+            if (sender == resourcePropertyGrid && resource != null && chunk != null && e.ChangedItem != null && e.ChangedItem.PropertyDescriptor != null &&
+                e.ChangedItem.PropertyDescriptor.Name == "EffectChunkIndex" && resource.EffectChunkIndex < chunk.References.Count)
+            {
+                switch (chunk.References[(int)resource.EffectChunkIndex].Type)
+                {
+                    case "nuccChunkClump": resource.ResourceType = ParticleResourceType.Clump; break;
+                    case "nuccChunkAnm": resource.ResourceType = ParticleResourceType.Animation; break;
+                    case "nuccChunkSprite": resource.ResourceType = ParticleResourceType.Sprite3D; break;
+                    case "nuccChunkSprite2": resource.ResourceType = ParticleResourceType.Sprite2D; break;
+                    case "nuccChunkBillboard": resource.ResourceType = ParticleResourceType.Billboard; break;
+                }
+                resourcePropertyGrid.Refresh();
+            }
+
             RefreshSectionLists();
-            PopulateReferenceCombos();
-            PopulateIndexControls();
+            SetStatus("Changed " + (e.ChangedItem != null ? e.ChangedItem.Label : "a value") + ". Save the file to keep it.");
         }
 
         private void cutoutPropertyGrid_PropertyValueChanged(object sender, PropertyValueChangedEventArgs e)
@@ -192,7 +195,8 @@ namespace NSUNS4_Character_Manager
 
         private void ResetUi()
         {
-            Text = "Particle Chunk Editor";
+            Text = "Particle Editor";
+            SetStatus("Open an effect file (File > Open) to edit its particles.");
             suppressChunkSelection = true;
             chunkComboBox.Items.Clear();
             chunkComboBox.SelectedIndex = -1;
@@ -210,37 +214,11 @@ namespace NSUNS4_Character_Manager
             positionPropertyGrid.SelectedObject = null;
             forceFieldPropertyGrid.SelectedObject = null;
             cutoutPropertyGrid.SelectedObject = null;
-            ClearReferenceCombos();
-            suppressIndexSelection = true;
-            managerEntryIndexNumericUpDown.Value = 0;
-            resourceParticleIndexNumericUpDown.Value = 0;
-            positionParticleIndexNumericUpDown.Value = 0;
-            forceFieldParticleIndexNumericUpDown.Value = 0;
-            nodeParticleIndexNumericUpDown.Value = 0;
-            suppressIndexSelection = false;
             nodeEventsGrid.Rows.Clear();
             chunkEditorPanel.Enabled = false;
             particleTabControl.Enabled = false;
             lastNodeIndex = -1;
             UpdateEditorContext();
-        }
-
-        private void ClearReferenceCombos()
-        {
-            suppressReferenceSelection = true;
-            managerAnimationComboBox.Items.Clear();
-            resourceEffectComboBox.Items.Clear();
-            positionCoordComboBox.Items.Clear();
-            positionClumpComboBox.Items.Clear();
-            forceFieldCoordComboBox.Items.Clear();
-            forceFieldClumpComboBox.Items.Clear();
-            managerAnimationComboBox.SelectedIndex = -1;
-            resourceEffectComboBox.SelectedIndex = -1;
-            positionCoordComboBox.SelectedIndex = -1;
-            positionClumpComboBox.SelectedIndex = -1;
-            forceFieldCoordComboBox.SelectedIndex = -1;
-            forceFieldClumpComboBox.SelectedIndex = -1;
-            suppressReferenceSelection = false;
         }
 
         private void LoadFile(string path)
@@ -276,10 +254,11 @@ namespace NSUNS4_Character_Manager
             }
 
             filePath = path;
-            Text = "Particle Chunk Editor - " + Path.GetFileName(path);
+            Text = "Particle Editor - " + Path.GetFileName(path);
             chunks.Clear();
             chunks.AddRange(parsedChunks);
             RefreshChunkList(0);
+            SetStatus("Opened " + Path.GetFileName(path) + ": " + parsedChunks.Count + (parsedChunks.Count == 1 ? " particle chunk." : " particle chunks."));
         }
 
         private void RefreshChunkList(int selectedIndex)
@@ -328,8 +307,8 @@ namespace NSUNS4_Character_Manager
             {
                 RefreshSectionList(managerListBox, chunk.Managers, x => BuildManagerLabel(chunk, x));
                 RefreshSectionList(resourceListBox, chunk.Resources, x => BuildParticleLinkLabel(chunk, x.ParticleEntryIndex) + " | " + ResolveReferenceLabel(chunk, x.EffectChunkIndex));
-                RefreshSectionList(positionListBox, chunk.Positions, x => BuildParticleLinkLabel(chunk, x.ParticleEntryIndex) + " | Coord: " + ResolveReferenceLabel(chunk, x.CoordChunkIndex) + " | Clump: " + ResolveReferenceLabel(chunk, x.ClumpChunkIndex));
-                RefreshSectionList(forceFieldListBox, chunk.ForceFields, x => BuildParticleLinkLabel(chunk, x.ParticleEntryIndex) + " | Coord: " + ResolveReferenceLabel(chunk, x.CoordChunkIndex) + " | Clump: " + ResolveReferenceLabel(chunk, x.ClumpChunkIndex));
+                RefreshSectionList(positionListBox, chunk.Positions, x => BuildParticleLinkLabel(chunk, x.ParticleEntryIndex) + " | " + ResolveReferenceLabel(chunk, x.CoordChunkIndex));
+                RefreshSectionList(forceFieldListBox, chunk.ForceFields, x => BuildParticleLinkLabel(chunk, x.ParticleEntryIndex) + " | " + ResolveReferenceLabel(chunk, x.CoordChunkIndex));
                 RefreshSectionList(nodeListBox, chunk.Nodes.Select((node, index) => new { node, index }).ToList(), x => BuildNodeLabel(chunk, x.index, x.node));
             }
             finally
@@ -342,14 +321,14 @@ namespace NSUNS4_Character_Manager
         private static string BuildManagerLabel(ParticleChunkState chunk, ParticleManagerEntry entry)
         {
             int slot = GetManagerSlotByEntryIndex(chunk, entry.EntryIndex);
-            string slotLabel = slot >= 0 ? "Particle Setting " + (slot + 1) + " (ID " + entry.EntryIndex + ")" : "Particle Setting ?";
+            string slotLabel = slot >= 0 ? "Emitter " + (slot + 1) : "Emitter ?";
             return slotLabel + " | " + ResolveReferenceLabel(chunk, entry.AnimationChunkIndex);
         }
 
         private static string BuildParticleLinkLabel(ParticleChunkState chunk, uint entryIndex)
         {
             int slot = GetManagerSlotByEntryIndex(chunk, entryIndex);
-            return slot >= 0 ? "Particle Setting " + (slot + 1) : "Unlinked Setting (" + entryIndex + ")";
+            return slot >= 0 ? "Emitter " + (slot + 1) : "No emitter (ID " + entryIndex + ")";
         }
 
         private static int GetManagerSlotByEntryIndex(ParticleChunkState chunk, uint entryIndex)
@@ -370,10 +349,10 @@ namespace NSUNS4_Character_Manager
         {
             List<ParticleNodeEvent> events = DecodeNodeEvents(node);
             string linkLabel = nodeIndex >= 0 && nodeIndex < chunk.Managers.Count
-                ? "Particle Setting " + (nodeIndex + 1)
-                : "Unlinked Setting";
+                ? "Emitter " + (nodeIndex + 1)
+                : "No emitter";
             if (events.Count == 0)
-                return linkLabel + " | No timing";
+                return linkLabel + " | no events";
 
             return linkLabel + " | " + string.Join(", ", events.Select(x =>
                 string.Format(CultureInfo.InvariantCulture, "{0} @ {1:0.###}", GetNodeActionLabel(x.Action), x.Frame)).ToArray());
@@ -394,7 +373,7 @@ namespace NSUNS4_Character_Manager
             listBox.Items.Clear();
             if (items.Count == 0)
             {
-                listBox.Items.Add("No entries found...");
+                listBox.Items.Add("(none)");
                 listBox.SelectedIndex = -1;
                 return;
             }
@@ -414,48 +393,8 @@ namespace NSUNS4_Character_Manager
             resourcePropertyGrid.SelectedObject = WrapProperties(SelectedResourceEntry, chunk);
             positionPropertyGrid.SelectedObject = WrapProperties(SelectedPositionEntry, chunk);
             forceFieldPropertyGrid.SelectedObject = WrapProperties(SelectedForceFieldEntry, chunk);
-            PopulateReferenceCombos();
-            PopulateIndexControls();
             LoadSelectedNode();
             UpdateEditorContext();
-        }
-
-        private void PopulateIndexControls()
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            suppressIndexSelection = true;
-            try
-            {
-                SetIndexNumeric(managerEntryIndexNumericUpDown, chunk != null && managerListBox.SelectedIndex >= 0 && managerListBox.SelectedIndex < chunk.Managers.Count
-                    ? chunk.Managers[managerListBox.SelectedIndex].EntryIndex
-                    : 0u);
-                SetIndexNumeric(resourceParticleIndexNumericUpDown, chunk != null && resourceListBox.SelectedIndex >= 0 && resourceListBox.SelectedIndex < chunk.Resources.Count
-                    ? chunk.Resources[resourceListBox.SelectedIndex].ParticleEntryIndex
-                    : 0u);
-                SetIndexNumeric(positionParticleIndexNumericUpDown, chunk != null && positionListBox.SelectedIndex >= 0 && positionListBox.SelectedIndex < chunk.Positions.Count
-                    ? chunk.Positions[positionListBox.SelectedIndex].ParticleEntryIndex
-                    : 0u);
-                SetIndexNumeric(forceFieldParticleIndexNumericUpDown, chunk != null && forceFieldListBox.SelectedIndex >= 0 && forceFieldListBox.SelectedIndex < chunk.ForceFields.Count
-                    ? chunk.ForceFields[forceFieldListBox.SelectedIndex].ParticleEntryIndex
-                    : 0u);
-                SetIndexNumeric(nodeParticleIndexNumericUpDown, chunk != null && nodeListBox.SelectedIndex >= 0 && nodeListBox.SelectedIndex < chunk.Managers.Count
-                    ? chunk.Managers[nodeListBox.SelectedIndex].EntryIndex
-                    : 0u);
-            }
-            finally
-            {
-                suppressIndexSelection = false;
-            }
-        }
-
-        private static void SetIndexNumeric(NumericUpDown control, uint value)
-        {
-            decimal decimalValue = value;
-            if (decimalValue < control.Minimum)
-                decimalValue = control.Minimum;
-            if (decimalValue > control.Maximum)
-                decimalValue = control.Maximum;
-            control.Value = decimalValue;
         }
 
         private static T GetSelectedItem<T>(List<T> list, ListBox listBox) where T : class
@@ -464,64 +403,6 @@ namespace NSUNS4_Character_Manager
                 return null;
             int index = listBox.SelectedIndex;
             return index >= 0 && index < list.Count ? list[index] : null;
-        }
-
-        private void PopulateReferenceCombos()
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            ParticleManagerEntry manager = GetSelectedItem(chunk != null ? chunk.Managers : null, managerListBox);
-            ParticleResourceEntry resource = GetSelectedItem(chunk != null ? chunk.Resources : null, resourceListBox);
-            ParticlePositionEntry position = GetSelectedItem(chunk != null ? chunk.Positions : null, positionListBox);
-            ParticleForceFieldEntry forceField = GetSelectedItem(chunk != null ? chunk.ForceFields : null, forceFieldListBox);
-            suppressReferenceSelection = true;
-            try
-            {
-                PopulateReferenceCombo(managerAnimationComboBox, chunk, "nuccChunkAnm", manager != null ? (int)manager.AnimationChunkIndex : 0, false);
-                PopulateReferenceCombo(resourceEffectComboBox, chunk, null, resource != null ? (int)resource.EffectChunkIndex : 0, false);
-                PopulateReferenceCombo(positionCoordComboBox, chunk, "nuccChunkCoord", position != null ? position.CoordChunkIndex : -1, true);
-                PopulateReferenceCombo(positionClumpComboBox, chunk, "nuccChunkClump", position != null ? position.ClumpChunkIndex : -1, true);
-                PopulateReferenceCombo(forceFieldCoordComboBox, chunk, "nuccChunkCoord", forceField != null ? forceField.CoordChunkIndex : -1, true);
-                PopulateReferenceCombo(forceFieldClumpComboBox, chunk, "nuccChunkClump", forceField != null ? forceField.ClumpChunkIndex : -1, true);
-            }
-            finally
-            {
-                suppressReferenceSelection = false;
-            }
-        }
-
-        private static void PopulateReferenceCombo(ComboBox comboBox, ParticleChunkState chunk, string chunkTypeFilter, int selectedIndex, bool allowNone)
-        {
-            comboBox.Items.Clear();
-            if (chunk == null)
-            {
-                comboBox.SelectedIndex = -1;
-                return;
-            }
-
-            if (allowNone)
-                comboBox.Items.Add(new ReferenceComboItem { Index = -1, Label = "(none / -1)" });
-
-            foreach (var pair in chunk.References.Select((entry, index) => new { entry, index }))
-            {
-                comboBox.Items.Add(new ReferenceComboItem
-                {
-                    Index = pair.index,
-                    Label = pair.entry.ToString()
-                });
-            }
-
-            for (int i = 0; i < comboBox.Items.Count; i++)
-            {
-                ReferenceComboItem item = comboBox.Items[i] as ReferenceComboItem;
-                if (item != null && item.Index == selectedIndex)
-                {
-                    comboBox.SelectedIndex = i;
-                    return;
-                }
-            }
-
-            comboBox.Items.Add(new ReferenceComboItem { Index = selectedIndex, Label = "(unresolved chunk index " + selectedIndex + ")" });
-            comboBox.SelectedIndex = comboBox.Items.Count - 1;
         }
 
         private void LoadSelectedNode()
@@ -536,7 +417,6 @@ namespace NSUNS4_Character_Manager
                     nodeEventsGrid.Rows[rowIndex].Tag = particleEvent.PreservedFlags;
                 }
             }
-            PopulateIndexControls();
             lastNodeIndex = nodeListBox.SelectedIndex;
             UpdateEditorContext();
         }
@@ -550,11 +430,11 @@ namespace NSUNS4_Character_Manager
             int forceFieldCount = chunk != null ? chunk.ForceFields.Count : 0;
             int timelineCount = chunk != null ? chunk.Nodes.Count : 0;
 
-            managerHintLabel.Text = BuildEditorHeading("Generator parameters", managerCount, managerListBox.SelectedIndex);
-            resourceHintLabel.Text = BuildEditorHeading("Resource parameters", resourceCount, resourceListBox.SelectedIndex);
-            positionHintLabel.Text = BuildEditorHeading("Position parameters", positionCount, positionListBox.SelectedIndex);
-            forceFieldHintLabel.Text = BuildEditorHeading("Force-field parameters", forceFieldCount, forceFieldListBox.SelectedIndex);
-            nodeHintLabel.Text = BuildEditorHeading("Timeline events", timelineCount, nodeListBox.SelectedIndex);
+            managerHintLabel.Text = BuildEditorHeading("Emitter", managerCount, managerListBox.SelectedIndex);
+            resourceHintLabel.Text = BuildEditorHeading("Texture or model", resourceCount, resourceListBox.SelectedIndex);
+            positionHintLabel.Text = BuildEditorHeading("Spawn point", positionCount, positionListBox.SelectedIndex);
+            forceFieldHintLabel.Text = BuildEditorHeading("Force", forceFieldCount, forceFieldListBox.SelectedIndex);
+            nodeHintLabel.Text = BuildEditorHeading("Timeline", timelineCount, nodeListBox.SelectedIndex);
 
             bool hasChunk = chunk != null;
             bool hasManager = hasChunk && managerListBox.SelectedIndex >= 0 && managerListBox.SelectedIndex < managerCount;
@@ -563,11 +443,11 @@ namespace NSUNS4_Character_Manager
             bool hasForceField = hasChunk && forceFieldListBox.SelectedIndex >= 0 && forceFieldListBox.SelectedIndex < forceFieldCount;
             bool hasTimeline = hasChunk && nodeListBox.SelectedIndex >= 0 && nodeListBox.SelectedIndex < timelineCount;
 
-            SetControlsEnabled(hasManager, managerAnimationComboBox, managerEntryIndexNumericUpDown, managerPropertyGrid, managerCopyButton, managerDuplicateButton, managerDeleteButton, managerSaveButton);
-            SetControlsEnabled(hasResource, resourceEffectComboBox, resourceParticleIndexNumericUpDown, resourcePropertyGrid, resourceCopyButton, resourceDuplicateButton, resourceDeleteButton, resourceSaveButton);
-            SetControlsEnabled(hasPosition, positionCoordComboBox, positionClumpComboBox, positionParticleIndexNumericUpDown, positionPropertyGrid, positionCopyButton, positionDuplicateButton, positionDeleteButton, positionSaveButton);
-            SetControlsEnabled(hasForceField, forceFieldCoordComboBox, forceFieldClumpComboBox, forceFieldParticleIndexNumericUpDown, forceFieldPropertyGrid, forceFieldCopyButton, forceFieldDuplicateButton, forceFieldDeleteButton, forceFieldSaveButton);
-            SetControlsEnabled(hasTimeline, nodeParticleIndexNumericUpDown, nodeEventsGrid, nodeCopyButton, nodeDuplicateButton, nodeDeleteButton, nodeSaveButton, nodeAddEventButton);
+            SetControlsEnabled(hasManager, managerPropertyGrid, managerCopyButton, managerDuplicateButton, managerDeleteButton);
+            SetControlsEnabled(hasResource, resourcePropertyGrid, resourceCopyButton, resourceDuplicateButton, resourceDeleteButton);
+            SetControlsEnabled(hasPosition, positionPropertyGrid, positionCopyButton, positionDuplicateButton, positionDeleteButton);
+            SetControlsEnabled(hasForceField, forceFieldPropertyGrid, forceFieldCopyButton, forceFieldDuplicateButton, forceFieldDeleteButton);
+            SetControlsEnabled(hasTimeline, nodeEventsGrid, nodeCopyButton, nodeDuplicateButton, nodeDeleteButton, nodeSaveButton, nodeAddEventButton);
 
             managerAddButton.Enabled = hasChunk;
             resourceAddButton.Enabled = hasChunk;
@@ -582,12 +462,18 @@ namespace NSUNS4_Character_Manager
             nodeDeleteEventButton.Enabled = hasTimeline && nodeEventsGrid.SelectedRows.Count > 0;
         }
 
+        private void SetStatus(string text)
+        {
+            statusLabel.Text = text;
+        }
+
         private static string BuildEditorHeading(string title, int count, int selectedIndex)
         {
-            string selected = selectedIndex >= 0 && selectedIndex < count
-                ? "Selected " + (selectedIndex + 1).ToString(CultureInfo.InvariantCulture)
-                : "No selection";
-            return string.Format(CultureInfo.InvariantCulture, "{0}  |  {1} entries  |  {2}", title, count, selected);
+            if (count == 0)
+                return title + "s: none yet. Use Add to create one.";
+            if (selectedIndex < 0 || selectedIndex >= count)
+                return string.Format(CultureInfo.InvariantCulture, "{0}s: {1}", title, count);
+            return string.Format(CultureInfo.InvariantCulture, "{0} {1} of {2}", title, selectedIndex + 1, count);
         }
 
         private static void SetControlsEnabled(bool enabled, params Control[] controls)
@@ -702,7 +588,8 @@ namespace NSUNS4_Character_Manager
             }
 
             filePath = outputPath;
-            Text = "Particle Chunk Editor - " + Path.GetFileName(outputPath);
+            Text = "Particle Editor - " + Path.GetFileName(outputPath);
+            SetStatus("Saved " + outputPath);
             foreach (ParticleChunkState chunk in chunks.Where(x => !x.DeletePending))
                 chunk.OriginalChunkName = chunk.ChunkName;
             chunks.RemoveAll(x => x.DeletePending);
@@ -811,38 +698,6 @@ namespace NSUNS4_Character_Manager
             }
         }
 
-        private void ApplySelectedReferenceCombo(ComboBox comboBox, Action<uint> apply)
-        {
-            if (suppressReferenceSelection)
-                return;
-            ReferenceComboItem item = comboBox.SelectedItem as ReferenceComboItem;
-            if (item == null)
-                return;
-            apply((uint)item.Index);
-            RefreshSectionLists();
-        }
-
-        private void ApplySelectedSignedReferenceCombo(ComboBox comboBox, Action<int> apply)
-        {
-            if (suppressReferenceSelection)
-                return;
-            ReferenceComboItem item = comboBox.SelectedItem as ReferenceComboItem;
-            if (item == null)
-                return;
-            apply(item.Index);
-            RefreshSectionLists();
-        }
-
-        private void ApplySelectedIndex(NumericUpDown numericUpDown, Action<uint> apply)
-        {
-            if (suppressIndexSelection)
-                return;
-
-            apply((uint)numericUpDown.Value);
-            RefreshSectionLists();
-            LoadSelectedObjects();
-        }
-
         private void RefreshSelectedSection(bool reloadObjects)
         {
             RefreshSectionLists();
@@ -936,31 +791,36 @@ namespace NSUNS4_Character_Manager
             if (entry == null)
                 return;
 
-            ParticleClipboardPayload payload = new ParticleClipboardPayload
-            {
-                EntryType = entryType,
-                Json = JsonConvert.SerializeObject(entry)
-            };
-
-            Clipboard.SetText(ClipboardPrefix + JsonConvert.SerializeObject(payload));
+            copiedEntryType = entryType;
+            copiedEntry = CloneCopiedEntry(entry);
         }
 
         private bool TryReadClipboardEntry<T>(string entryType, out T entry) where T : class
         {
             entry = null;
-            if (!Clipboard.ContainsText())
+            if (copiedEntry == null || !string.Equals(copiedEntryType, entryType, StringComparison.Ordinal))
                 return false;
 
-            string text = Clipboard.GetText();
-            if (string.IsNullOrWhiteSpace(text) || !text.StartsWith(ClipboardPrefix, StringComparison.Ordinal))
-                return false;
-
-            ParticleClipboardPayload payload = JsonConvert.DeserializeObject<ParticleClipboardPayload>(text.Substring(ClipboardPrefix.Length));
-            if (payload == null || !string.Equals(payload.EntryType, entryType, StringComparison.OrdinalIgnoreCase) || string.IsNullOrWhiteSpace(payload.Json))
-                return false;
-
-            entry = JsonConvert.DeserializeObject<T>(payload.Json);
+            entry = CloneCopiedEntry(copiedEntry) as T;
             return entry != null;
+        }
+
+        private static object CloneCopiedEntry(object entry)
+        {
+            if (entry is ParticleManagerEntry) return CloneManager((ParticleManagerEntry)entry);
+            if (entry is ParticleResourceEntry) return CloneResource((ParticleResourceEntry)entry);
+            if (entry is ParticlePositionEntry) return ClonePosition((ParticlePositionEntry)entry);
+            if (entry is ParticleForceFieldEntry) return CloneForceField((ParticleForceFieldEntry)entry);
+            ParticleNodeClipboardEntry bundle = entry as ParticleNodeClipboardEntry;
+            if (bundle != null)
+            {
+                return new ParticleNodeClipboardEntry
+                {
+                    Manager = bundle.Manager != null ? CloneManager(bundle.Manager) : null,
+                    Node = bundle.Node != null ? CloneNode(bundle.Node) : null
+                };
+            }
+            return null;
         }
 
         private void CopyManagerEntry() { CopyClipboardEntry(SelectedManagerEntry, "manager"); }
@@ -1092,123 +952,26 @@ namespace NSUNS4_Character_Manager
                 row.Cells[2].Value = timeMilliseconds / 33f;
         }
 
-        private void managerAnimationComboBox_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedManagerEntry != null)
-                ApplySelectedReferenceCombo(managerAnimationComboBox, v => SelectedManagerEntry.AnimationChunkIndex = v);
-        }
-
-        private void managerEntryIndexNumericUpDown_ValueChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedManagerEntry != null)
-                ApplySelectedIndex(managerEntryIndexNumericUpDown, v => SelectedManagerEntry.EntryIndex = v);
-        }
-
-        private void resourceEffectComboBox_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedResourceEntry != null)
-            {
-                ApplySelectedReferenceCombo(resourceEffectComboBox, v =>
-                {
-                    SelectedResourceEntry.EffectChunkIndex = v;
-                    if (chunk != null && v < chunk.References.Count)
-                    {
-                        switch (chunk.References[(int)v].Type)
-                        {
-                            case "nuccChunkClump": SelectedResourceEntry.ResourceType = ParticleResourceType.Clump; break;
-                            case "nuccChunkAnm": SelectedResourceEntry.ResourceType = ParticleResourceType.Animation; break;
-                            case "nuccChunkSprite": SelectedResourceEntry.ResourceType = ParticleResourceType.Sprite3D; break;
-                            case "nuccChunkSprite2": SelectedResourceEntry.ResourceType = ParticleResourceType.Sprite2D; break;
-                            case "nuccChunkBillboard": SelectedResourceEntry.ResourceType = ParticleResourceType.Billboard; break;
-                        }
-                    }
-                });
-            }
-        }
-
-        private void resourceParticleIndexNumericUpDown_ValueChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedResourceEntry != null)
-                ApplySelectedIndex(resourceParticleIndexNumericUpDown, v => SelectedResourceEntry.ParticleEntryIndex = v);
-        }
-
-        private void positionCoordComboBox_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedPositionEntry != null)
-                ApplySelectedSignedReferenceCombo(positionCoordComboBox, v => SelectedPositionEntry.CoordChunkIndex = v);
-        }
-
-        private void positionParticleIndexNumericUpDown_ValueChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedPositionEntry != null)
-                ApplySelectedIndex(positionParticleIndexNumericUpDown, v => SelectedPositionEntry.ParticleEntryIndex = v);
-        }
-
-        private void positionClumpComboBox_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedPositionEntry != null)
-                ApplySelectedSignedReferenceCombo(positionClumpComboBox, v => SelectedPositionEntry.ClumpChunkIndex = v);
-        }
-
-        private void forceFieldCoordComboBox_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedForceFieldEntry != null)
-                ApplySelectedSignedReferenceCombo(forceFieldCoordComboBox, v => SelectedForceFieldEntry.CoordChunkIndex = v);
-        }
-
-        private void forceFieldParticleIndexNumericUpDown_ValueChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedForceFieldEntry != null)
-                ApplySelectedIndex(forceFieldParticleIndexNumericUpDown, v => SelectedForceFieldEntry.ParticleEntryIndex = v);
-        }
-
-        private void forceFieldClumpComboBox_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (SelectedForceFieldEntry != null)
-                ApplySelectedSignedReferenceCombo(forceFieldClumpComboBox, v => SelectedForceFieldEntry.ClumpChunkIndex = v);
-        }
-
-        private void nodeParticleIndexNumericUpDown_ValueChanged(object sender, EventArgs e)
-        {
-            ParticleChunkState chunk = SelectedChunk;
-            if (chunk != null && SelectedNodeRowIndex >= 0 && SelectedNodeRowIndex < chunk.Managers.Count)
-                ApplySelectedIndex(nodeParticleIndexNumericUpDown, v => chunk.Managers[SelectedNodeRowIndex].EntryIndex = v);
-        }
-
         private void managerAddButton_Click(object sender, EventArgs e) { AddManagerEntry(null); }
         private void managerCopyButton_Click(object sender, EventArgs e) { CopyManagerEntry(); }
         private void managerPasteButton_Click(object sender, EventArgs e) { PasteManagerEntry(); }
         private void managerDuplicateButton_Click(object sender, EventArgs e) { AddManagerEntry(SelectedManagerEntry); }
         private void managerDeleteButton_Click(object sender, EventArgs e) { DeleteManagerEntry(); }
-        private void managerSaveButton_Click(object sender, EventArgs e) { managerPropertyGrid.Refresh(); RefreshSelectedSection(false); }
         private void resourceAddButton_Click(object sender, EventArgs e) { AddListEntry(SelectedChunk != null ? SelectedChunk.Resources : null, null, CloneResource); }
         private void resourceCopyButton_Click(object sender, EventArgs e) { CopyResourceEntry(); }
         private void resourcePasteButton_Click(object sender, EventArgs e) { PasteResourceEntry(); }
         private void resourceDuplicateButton_Click(object sender, EventArgs e) { AddListEntry(SelectedChunk != null ? SelectedChunk.Resources : null, SelectedResourceEntry, CloneResource); }
         private void resourceDeleteButton_Click(object sender, EventArgs e) { DeleteListEntry(SelectedChunk != null ? SelectedChunk.Resources : null, SelectedResourceIndex); }
-        private void resourceSaveButton_Click(object sender, EventArgs e) { resourcePropertyGrid.Refresh(); RefreshSelectedSection(false); }
         private void positionAddButton_Click(object sender, EventArgs e) { AddListEntry(SelectedChunk != null ? SelectedChunk.Positions : null, null, ClonePosition); }
         private void positionCopyButton_Click(object sender, EventArgs e) { CopyPositionEntry(); }
         private void positionPasteButton_Click(object sender, EventArgs e) { PastePositionEntry(); }
         private void positionDuplicateButton_Click(object sender, EventArgs e) { AddListEntry(SelectedChunk != null ? SelectedChunk.Positions : null, SelectedPositionEntry, ClonePosition); }
         private void positionDeleteButton_Click(object sender, EventArgs e) { DeleteListEntry(SelectedChunk != null ? SelectedChunk.Positions : null, SelectedPositionIndex); }
-        private void positionSaveButton_Click(object sender, EventArgs e) { positionPropertyGrid.Refresh(); RefreshSelectedSection(false); }
         private void forceFieldAddButton_Click(object sender, EventArgs e) { AddListEntry(SelectedChunk != null ? SelectedChunk.ForceFields : null, null, CloneForceField); }
         private void forceFieldCopyButton_Click(object sender, EventArgs e) { CopyForceFieldEntry(); }
         private void forceFieldPasteButton_Click(object sender, EventArgs e) { PasteForceFieldEntry(); }
         private void forceFieldDuplicateButton_Click(object sender, EventArgs e) { AddListEntry(SelectedChunk != null ? SelectedChunk.ForceFields : null, SelectedForceFieldEntry, CloneForceField); }
         private void forceFieldDeleteButton_Click(object sender, EventArgs e) { DeleteListEntry(SelectedChunk != null ? SelectedChunk.ForceFields : null, SelectedForceFieldIndex); }
-        private void forceFieldSaveButton_Click(object sender, EventArgs e) { forceFieldPropertyGrid.Refresh(); RefreshSelectedSection(false); }
         private void nodeAddButton_Click(object sender, EventArgs e) { AddNodeEntry(false); }
         private void nodeCopyButton_Click(object sender, EventArgs e) { CopyNodeEntry(); }
         private void nodePasteButton_Click(object sender, EventArgs e) { PasteNodeEntry(); }
@@ -1623,10 +1386,11 @@ namespace NSUNS4_Character_Manager
             Buffer.BlockCopy(nodeBytes, 0, output, HeaderTableSize + managerBytes.Length + resourceBytes.Length + positionBytes.Length + forceFieldBytes.Length, nodeBytes.Length);
             Buffer.BlockCopy(extendedData, 0, output, HeaderTableSize + managerBytes.Length + resourceBytes.Length + positionBytes.Length + forceFieldBytes.Length + nodeBytes.Length, extendedData.Length);
 
-            WriteSectionHeader(output, 0x00, chunk.Headers[0].Value == 0 ? DefaultHeaderValues[0] : chunk.Headers[0].Value, chunk.Managers.Count, ParticleManagerSize);
-            WriteSectionHeader(output, 0x08, chunk.Headers[1].Value == 0 ? DefaultHeaderValues[1] : chunk.Headers[1].Value, chunk.Resources.Count, ParticleResourceSize);
-            WriteSectionHeader(output, 0x10, chunk.Headers[2].Value == 0 ? DefaultHeaderValues[2] : chunk.Headers[2].Value, chunk.Positions.Count, chunk.UsesVersion78Layout ? ParticlePositionSize : ParticlePositionLegacySize);
-            WriteSectionHeader(output, 0x18, chunk.Headers[3].Value == 0 ? DefaultHeaderValues[3] : chunk.Headers[3].Value, chunk.ForceFields.Count, chunk.UsesVersion78Layout ? ParticleForceFieldSize : ParticleForceFieldLegacySize);
+            // Each section entry stores the section's total byte size (count x record size), as in every game file.
+            WriteSectionHeader(output, 0x00, chunk.Headers[0].Value == 0 ? DefaultHeaderValues[0] : chunk.Headers[0].Value, chunk.Managers.Count, managerBytes.Length);
+            WriteSectionHeader(output, 0x08, chunk.Headers[1].Value == 0 ? DefaultHeaderValues[1] : chunk.Headers[1].Value, chunk.Resources.Count, resourceBytes.Length);
+            WriteSectionHeader(output, 0x10, chunk.Headers[2].Value == 0 ? DefaultHeaderValues[2] : chunk.Headers[2].Value, chunk.Positions.Count, positionBytes.Length);
+            WriteSectionHeader(output, 0x18, chunk.Headers[3].Value == 0 ? DefaultHeaderValues[3] : chunk.Headers[3].Value, chunk.ForceFields.Count, forceFieldBytes.Length);
             WriteSectionHeader(output, 0x20, chunk.Headers[4].Value == 0 ? DefaultHeaderValues[4] : chunk.Headers[4].Value, chunk.Nodes.Count, nodeBytes.Length);
             return output;
         }
@@ -2434,145 +2198,151 @@ namespace NSUNS4_Character_Manager
 
     internal sealed class ParticleManagerEntry
     {
-        [Category("Links"), Description("Offset 0x00 (u32). ")]
+        [Category(EffectFieldGroups.Links), DisplayName("Animation chunk"), Description("The animation this emitter belongs to. The first emitter links the whole effect to it.")]
         public uint AnimationChunkIndex { get; set; }
-        [Category("Links"), Description("Offset 0x04 (u32). Unused for NX attachment (ordinal + 1); used by Connections cutout lookup.")]
+        [Category(EffectFieldGroups.Links), DisplayName("Emitter ID"), Description("ID that textures, spawn points and forces use to point at this emitter. Keep it equal to the emitter's place in the list (1 = first): the game links by list position. Connections also uses it to find cutout shapes.")]
         public uint EntryIndex { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x08 (u32). +08: replaced on load with animation reference. +0C: unknown runtime slot.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 1"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")]
         public uint Reserved08Word0 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x0C (u32). +08: replaced on load with animation reference. +0C: unknown runtime slot.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 2"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved08Word1 { get; set; }
-        [Category("Parameters"), Description("Offset 0x10 (u8). ")]
+        [Category(EffectFieldGroups.Emission), DisplayName("Emit mode"), Description("Burst: emits Particle count particles at once each time the timeline starts it. Continuous: emits Particle count particles per second.")]
         public ParticleEmitMode AllocationMode { get; set; }
-        [Category("Parameters"), Description("Offset 0x11 (u8). ")]
+        [Category(EffectFieldGroups.Emission), DisplayName("Spawn shape"), Description("Where particles appear: a tiny point, a flat circle, a sphere, or a tube between spawn points (tubes need at least two spawn points).")]
         public ParticleSpawnType SpawnType { get; set; }
-        [Category("Parameters"), Description("Offset 0x12 (u8). ")]
+        [Category(EffectFieldGroups.DirectionAndSpeed), DisplayName("Direction"), Description("Which way particles move: away from the center, toward it, in a random direction, or inside a cone.")]
         public ParticleDirectionType DirectionType { get; set; }
-        [Category("Parameters"), Description("Offset 0x13 (u8). ")]
+        [Category(EffectFieldGroups.DirectionAndSpeed), DisplayName("Follow emitter"), Description("Free: particles stay where they spawned. Follow: they keep moving with the emitter. Inherit: they take the emitter's movement once, when they spawn.")]
         public ParticleFollowMode ParticleInstanceMode { get; set; }
-        [Category("Parameters"), Description("Offset 0x14 (u8). ")]
+        [Category(EffectFieldGroups.DirectionAndSpeed), DisplayName("Rotation"), Description("No rotation, a random rotation, aligned to the movement direction, or aligned plus a random spin.")]
         public ParticleRotationType RotationType { get; set; }
-        [Category("Parameters"), Description("Offset 0x15 (u8). Low 6 bits: time rate; 0 uses game default. High 2 bits: unknown use.")]
+        [Category(EffectFieldGroups.Emission), DisplayName("Time rate"), Description("Particle updates per second. 0 uses the game's normal frame rate. Only the lowest 6 bits are used (0-63).")]
         public byte ControlRate { get; set; }
-        [Category("Parameters"), Description("Offset 0x16 (u16). Named bits are used; other bits have no confirmed game use.")]
+        [Category(EffectFieldGroups.Emission), DisplayName("Emitter options"), Description("Random size per axis: each axis gets its own random size. Use color: applies the color keys below. Smooth path: smooths tube movement.")]
         public ParticleGeneratorFlags GeneratorFlags { get; set; }
-        [Category("Parameters"), Description("Offset 0x18 (u32). Bits 0, 8 and 16 are used; other bits have no confirmed game use.")]
+        [Category(EffectFieldGroups.ResponseToForces), DisplayName("Affected by forces"), Description("Which forces move these particles: this emitter's own forces, forces from the same animation, and/or world forces.")]
         public ParticleForceScope ForceFieldMask { get; set; }
-        [Category("Parameters"), Description("Offset 0x1C (s16). -1 = endless; otherwise generator update count.")]
+        [Category(EffectFieldGroups.Emission), DisplayName("Emitter end time"), Description("-1 = keeps emitting while active. Otherwise the number of updates before the emitter stops on its own.")]
         public short GeneratorEndTime { get; set; }
-        [Category("Parameters"), Description("Offset 0x1E (u8). Nonzero enables cutouts in 0x7B+; Connections clears it for older versions.")]
+        [Category(EffectFieldGroups.Emission), DisplayName("Use cutout shape"), Description("Non-zero draws particles with the cutout shapes from the Cutout shapes tab (Connections-format files only).")]
         public byte Cutout { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x1F (u8). Unknown: no confirmed game use.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 3"), Description("No game code reads this value. Saved unchanged.")]
         public byte Reserved1F { get; set; }
-        [Category("Parameters"), Description("Offset 0x20 (f32). Burst count, or particles per second in continuous mode.")]
+        [Category(EffectFieldGroups.Emission), DisplayName("Particle count"), Description("Burst: how many particles to emit. Continuous: particles per second.")]
         public float ParticleCountOrRate { get; set; }
-        [Category("Parameters"), Description("Offset 0x24 (f32). Unused in Point mode, which uses radius 0.01 (NX).")]
+        [Category(EffectFieldGroups.Emission), DisplayName("Spawn radius"), Description("Size of the spawn circle or sphere. Scaled with the emitter. Not used by the Point shape.")]
         public float SpawnRadius { get; set; }
-        [Category("Parameters"), Description("Offset 0x28 (f32). Fraction of the radius sampled inward from the surface.")]
+        [Category(EffectFieldGroups.Emission), DisplayName("Spawn depth"), Description("How far inside the radius particles may appear, as a fraction of it. 0 = only on the edge, 1 = anywhere inside.")]
         public float SpawnRadiusRandomness { get; set; }
-        [Category("Parameters"), Description("Offset 0x2C (u16). ")]
+        [Category(EffectFieldGroups.LifetimeAndFading), DisplayName("Lifetime"), Description("How long each particle lives, in updates. 0 creates no particles.")]
         public ushort Lifetime { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x2E (u16). Unknown: no endian conversion or game use established.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 4"), Description("No game code reads this value. Saved unchanged.")]
         public ushort Reserved2E { get; set; }
-        [Category("Parameters"), Description("Offset 0x30 (f32). Lifetime *= 1 + random(0, value).")]
+        [Category(EffectFieldGroups.LifetimeAndFading), DisplayName("Lifetime randomness"), Description("Adds up to this fraction of the lifetime at random (0.5 = up to 50% longer).")]
         public float LifetimeRandomness { get; set; }
-        [Category("Parameters"), Description("Offset 0x34 (f32). ")]
+        [Category(EffectFieldGroups.DirectionAndSpeed), DisplayName("Start speed"), Description("How fast particles move when they appear. Scaled with the emitter.")]
         public float InitialSpeed { get; set; }
-        [Category("Parameters"), Description("Offset 0x38 (f32). InitialSpeed *= 1 + random(0, value).")]
+        [Category(EffectFieldGroups.DirectionAndSpeed), DisplayName("Start speed randomness"), Description("Adds up to this fraction of the speed at random (0.5 = up to 50% faster).")]
         public float InitialSpeedRandomness { get; set; }
-        [Category("Parameters"), Description("Offset 0x3C (f32). Cone half-angle in radians; unused outside Cone direction mode (NX).")]
+        [Category(EffectFieldGroups.DirectionAndSpeed), DisplayName("Cone angle 1"), Description("Half-width of the cone, in radians (0.5 is about 29 degrees). Only used when Direction is Cone.")]
         public float EmissionAngle1 { get; set; }
-        [Category("Parameters"), Description("Offset 0x40 (f32). Second cone half-angle; unused outside Cone direction mode (NX).")]
+        [Category(EffectFieldGroups.DirectionAndSpeed), DisplayName("Cone angle 2"), Description("Half-width of the cone on the other axis, in radians. Only used when Direction is Cone.")]
         public float EmissionAngle2 { get; set; }
-        [Category("Parameters"), Description("Offset 0x44 (f32). Expands Angle1 by (1 + value); unused outside Cone mode (NX).")]
+        [Category(EffectFieldGroups.DirectionAndSpeed), DisplayName("Cone angle 1 spread"), Description("Widens Cone angle 1 by this fraction (0.5 = 50% wider). Only used when Direction is Cone.")]
         public float EmissionAngle1Randomness { get; set; }
-        [Category("Parameters"), Description("Offset 0x48 (f32). Expands Angle2 by (1 + value); unused outside Cone mode (NX).")]
+        [Category(EffectFieldGroups.DirectionAndSpeed), DisplayName("Cone angle 2 spread"), Description("Widens Cone angle 2 by this fraction. Only used when Direction is Cone.")]
         public float EmissionAngle2Randomness { get; set; }
-        [Category("Parameters"), Description("Offset 0x4C (f32). Fraction of particle lifetime.")]
+        [Category(EffectFieldGroups.LifetimeAndFading), DisplayName("Fade in"), Description("Part of the lifetime spent fading in (0.2 = the first 20%). 0 = appears at full opacity.")]
         public float FadeIn { get; set; }
-        [Category("Parameters"), Description("Offset 0x50 (f32). Fraction of particle lifetime.")]
+        [Category(EffectFieldGroups.LifetimeAndFading), DisplayName("Fade out"), Description("Part of the lifetime spent fading out at the end (0.3 = the last 30%).")]
         public float FadeOut { get; set; }
-        [Category("Parameters"), Description("Offset 0x54 (f32). Response to force fields.")]
+        [Category(EffectFieldGroups.ResponseToForces), DisplayName("Force response"), Description("How strongly particles react to forces. 1 = normal, 0 = not at all.")]
         public float ForceMultiplier { get; set; }
-        [Category("Parameters"), Description("Offset 0x58 (f32). Added to ForceMultiplier as random(0, value).")]
+        [Category(EffectFieldGroups.ResponseToForces), DisplayName("Force response randomness"), Description("Adds a random amount up to this value to Force response for each particle.")]
         public float ForceRandomness { get; set; }
-        [Category("Parameters"), Description("Offset 0x5C (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("Start size X"), Description("Size when the particle appears, on the X axis.")]
         public float StartScaleX { get; set; }
-        [Category("Parameters"), Description("Offset 0x60 (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("Start size Y"), Description("Size when the particle appears, on the Y axis.")]
         public float StartScaleY { get; set; }
-        [Category("Parameters"), Description("Offset 0x64 (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("Start size Z"), Description("Size when the particle appears, on the Z axis.")]
         public float StartScaleZ { get; set; }
-        [Category("Parameters"), Description("Offset 0x68 (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("Random size X"), Description("Makes each particle up to this fraction bigger on X, at every size key.")]
         public float RandomScaleX { get; set; }
-        [Category("Parameters"), Description("Offset 0x6C (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("Random size Y"), Description("Makes each particle up to this fraction bigger on Y, at every size key.")]
         public float RandomScaleY { get; set; }
-        [Category("Parameters"), Description("Offset 0x70 (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("Random size Z"), Description("Makes each particle up to this fraction bigger on Z, at every size key.")]
         public float RandomScaleZ { get; set; }
-        [Category("Parameters"), Description("Offset 0x74 (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("Middle size X"), Description("Size at the Middle size point, on X.")]
         public float MiddleScaleX { get; set; }
-        [Category("Parameters"), Description("Offset 0x78 (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("Middle size Y"), Description("Size at the Middle size point, on Y.")]
         public float MiddleScaleY { get; set; }
-        [Category("Parameters"), Description("Offset 0x7C (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("Middle size Z"), Description("Size at the Middle size point, on Z.")]
         public float MiddleScaleZ { get; set; }
-        [Category("Parameters"), Description("Offset 0x80 (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("End size X"), Description("Size at the end of the lifetime, on X.")]
         public float EndScaleX { get; set; }
-        [Category("Parameters"), Description("Offset 0x84 (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("End size Y"), Description("Size at the end of the lifetime, on Y.")]
         public float EndScaleY { get; set; }
-        [Category("Parameters"), Description("Offset 0x88 (f32). ")]
+        [Category(EffectFieldGroups.Size), DisplayName("End size Z"), Description("Size at the end of the lifetime, on Z.")]
         public float EndScaleZ { get; set; }
-        [Category("Parameters"), Description("Offset 0x8C (f32). Middle key position within lifetime, 0..1.")]
+        [Category(EffectFieldGroups.Size), DisplayName("Middle size point"), Description("When the middle size is reached, as a fraction of the lifetime (0.5 = halfway). 0 keeps the start size.")]
         public float ScaleInterpolationPoint { get; set; }
-        [Category("Parameters"), Description("Offset 0x90 (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("Start color"), Description("Pick the start color. Sets Start red, green and blue; values above 1 show as full brightness."), RefreshProperties(RefreshProperties.All)]
+        public System.Drawing.Color StartColor { get { return EffectColor.ToColor(StartColorR, StartColorG, StartColorB); } set { StartColorR = EffectColor.ToChannel(value.R); StartColorG = EffectColor.ToChannel(value.G); StartColorB = EffectColor.ToChannel(value.B); } }
+        [Category(EffectFieldGroups.Color), DisplayName("Start red"), Description("Red at the start, 0-1. Colors only apply when Emitter options includes Use color.")]
         public float StartColorR { get; set; }
-        [Category("Parameters"), Description("Offset 0x94 (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("Start green"), Description("Green at the start, 0-1.")]
         public float StartColorG { get; set; }
-        [Category("Parameters"), Description("Offset 0x98 (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("Start blue"), Description("Blue at the start, 0-1.")]
         public float StartColorB { get; set; }
-        [Category("Parameters"), Description("Offset 0x9C (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("Start opacity"), Description("Opacity at the start, 0-1. Always used, even without Use color.")]
         public float StartColorA { get; set; }
-        [Category("Parameters"), Description("Offset 0xA0 (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("Middle color"), Description("Pick the middle color. Sets Middle red, green and blue; values above 1 show as full brightness."), RefreshProperties(RefreshProperties.All)]
+        public System.Drawing.Color MiddleColor { get { return EffectColor.ToColor(MiddleColorR, MiddleColorG, MiddleColorB); } set { MiddleColorR = EffectColor.ToChannel(value.R); MiddleColorG = EffectColor.ToChannel(value.G); MiddleColorB = EffectColor.ToChannel(value.B); } }
+        [Category(EffectFieldGroups.Color), DisplayName("Middle red"), Description("Red at the Middle color point, 0-1.")]
         public float MiddleColorR { get; set; }
-        [Category("Parameters"), Description("Offset 0xA4 (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("Middle green"), Description("Green at the Middle color point, 0-1.")]
         public float MiddleColorG { get; set; }
-        [Category("Parameters"), Description("Offset 0xA8 (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("Middle blue"), Description("Blue at the Middle color point, 0-1.")]
         public float MiddleColorB { get; set; }
-        [Category("Parameters"), Description("Offset 0xAC (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("Middle opacity"), Description("Opacity at the Middle color point, 0-1.")]
         public float MiddleColorA { get; set; }
-        [Category("Parameters"), Description("Offset 0xB0 (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("End color"), Description("Pick the end color. Sets End red, green and blue; values above 1 show as full brightness."), RefreshProperties(RefreshProperties.All)]
+        public System.Drawing.Color EndColor { get { return EffectColor.ToColor(EndColorR, EndColorG, EndColorB); } set { EndColorR = EffectColor.ToChannel(value.R); EndColorG = EffectColor.ToChannel(value.G); EndColorB = EffectColor.ToChannel(value.B); } }
+        [Category(EffectFieldGroups.Color), DisplayName("End red"), Description("Red at the end of the lifetime, 0-1.")]
         public float EndColorR { get; set; }
-        [Category("Parameters"), Description("Offset 0xB4 (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("End green"), Description("Green at the end of the lifetime, 0-1.")]
         public float EndColorG { get; set; }
-        [Category("Parameters"), Description("Offset 0xB8 (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("End blue"), Description("Blue at the end of the lifetime, 0-1.")]
         public float EndColorB { get; set; }
-        [Category("Parameters"), Description("Offset 0xBC (f32). ")]
+        [Category(EffectFieldGroups.Color), DisplayName("End opacity"), Description("Opacity at the end of the lifetime, 0-1.")]
         public float EndColorA { get; set; }
-        [Category("Parameters"), Description("Offset 0xC0 (f32). Middle key position within lifetime, 0..1.")]
+        [Category(EffectFieldGroups.Color), DisplayName("Middle color point"), Description("When the middle color is reached, as a fraction of the lifetime (0.5 = halfway).")]
         public float ColorInterpolationPoint { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0xC4 (u32). Unknown: no confirmed game use; preserve raw value.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 5"), Description("No game code reads this value. Saved unchanged.")]
         public uint FieldC4 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0xC8 (u32). Unknown: no confirmed game use; preserve raw value.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 6"), Description("No game code reads this value. Saved unchanged.")]
         public uint FieldC8 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0xCC (u32). Unknown: no confirmed game use; preserve raw value.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 7"), Description("No game code reads this value. Saved unchanged.")]
         public uint FieldCC { get; set; }
     }
 
     internal sealed class ParticleResourceEntry
     {
-        [Category("Links"), Description("Offset 0x00 (u32). ")]
+        [Category(EffectFieldGroups.Links), DisplayName("Texture or model"), Description("The chunk this entry draws: a texture (sprite or billboard), a model or an animation.")]
         public uint EffectChunkIndex { get; set; }
-        [Category("Links"), Description("Offset 0x04 (u32). ")]
+        [Category(EffectFieldGroups.Links), DisplayName("Emitter"), Description("Which emitter uses this entry, by Emitter ID (1 = the first emitter in the list). If an emitter has several, each particle picks one at random.")]
         public uint ParticleEntryIndex { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x08 (u32). Unknown use: expanded into runtime/cache slots; not confirmed unused.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 1"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved08Word0 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x0C (u32). Unknown use: expanded into runtime/cache slots; not confirmed unused.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 2"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved08Word1 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x10 (u32). Replaced on reference resolution: cached chunk pointer for EffectChunkIndex.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 3"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")]
         public uint Field10 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x14 (u32). Unknown use: expanded runtime slot; not an established effect control.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 4"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Field14 { get; set; }
-        [Category("Parameters"), Description("Offset 0x18 (u32). Used by sprite types 3/4; unnamed bits may also be used by the renderer.")]
+        [Category(EffectFieldGroups.Drawing), DisplayName("Draw options"), Description("Draw color: lets the particle color tint the sprite. Sort particles: draws in a fixed order instead of by depth. Vertex color: uses per-corner colors. The lowest bits also pick the blend mode.")]
         public ParticleDrawFlags DrawFlags { get; set; }
-        [Category("Parameters"), Description("Offset 0x1C (u32). ")]
+        [Category(EffectFieldGroups.Drawing), DisplayName("Type"), Description("What the chunk is: a model (clump), an animation, a 3D sprite, a 2D sprite or a billboard.")]
         public ParticleResourceType ResourceType { get; set; }
     }
 
@@ -2580,33 +2350,33 @@ namespace NSUNS4_Character_Manager
     {
         [Browsable(false)]
         public bool HasVersion78Fields { get; set; }
-        [Category("Links"), Description("Offset 0x00 (s32). ")]
+        [Category(EffectFieldGroups.Links), DisplayName("Bone"), Description("The bone (coord chunk) particles spawn from. None = the effect's origin.")]
         public int CoordChunkIndex { get; set; }
-        [Category("Links"), Description("Offset 0x04 (u32). ")]
+        [Category(EffectFieldGroups.Links), DisplayName("Emitter"), Description("Which emitter uses this spawn point, by Emitter ID (1 = the first emitter in the list).")]
         public uint ParticleEntryIndex { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x08 (u32). Replaced on load: resolved CoordChunkIndex pointer.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 1"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")]
         public uint Field08 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x0C (u32). Unknown: copied; no confirmed game use.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 2"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved0C { get; set; }
-        [Category("Parameters"), Description("Offset 0x10 (f32). ")]
+        [Category(EffectFieldGroups.SpawnPoint), DisplayName("Direction X"), Description("Direction particles shoot toward (used by the Cone direction). 0, 0, 0 means straight forward.")]
         public float DirectionX { get; set; }
-        [Category("Parameters"), Description("Offset 0x14 (f32). ")]
+        [Category(EffectFieldGroups.SpawnPoint), DisplayName("Direction Y"), Description("Direction particles shoot toward, Y part.")]
         public float DirectionY { get; set; }
-        [Category("Parameters"), Description("Offset 0x18 (f32). ")]
+        [Category(EffectFieldGroups.SpawnPoint), DisplayName("Direction Z"), Description("Direction particles shoot toward, Z part.")]
         public float DirectionZ { get; set; }
-        [Category("Parameters"), Description("Offset 0x1C (u32). ")]
+        [Category(EffectFieldGroups.SpawnPoint), DisplayName("Ends a tube"), Description("Non-zero marks the last spawn point of a tube. Tube shapes move between the spawn points before it.")]
         public uint NodeEnd { get; set; }
-        [Category("Parameters"), Description("Offset 0x20 (u32). ")]
+        [Category(EffectFieldGroups.SpawnPoint), DisplayName("Use world axes"), Description("Non-zero keeps the direction in world axes instead of turning with the bone. The spawn point still follows the bone's position.")]
         public uint WorldSpace { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x24 (u32). Unknown: copied; no confirmed game use.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 3"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved24Word0 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x28 (u32). Unknown: copied; no confirmed game use.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 4"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved24Word1 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x2C (u32). Unknown: copied; no confirmed game use.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 5"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved24Word2 { get; set; }
-        [Category("Links"), Description("Offset 0x30 (s32). ")]
+        [Category(EffectFieldGroups.Links), DisplayName("Model"), Description("The model (clump) the bone belongs to. None = look the bone up by name only.")]
         public int ClumpChunkIndex { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x34 (u32). Replaced on load when ClumpChunkIndex != -1: clump reference pointer.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 6"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")]
         public uint Field34 { get; set; }
     }
 
@@ -2614,67 +2384,67 @@ namespace NSUNS4_Character_Manager
     {
         [Browsable(false)]
         public bool HasVersion78Fields { get; set; }
-        [Category("Links"), Description("Offset 0x00 (s32). ")]
+        [Category(EffectFieldGroups.Links), DisplayName("Bone"), Description("The bone (coord chunk) at the center of the force. None = the effect's origin.")]
         public int CoordChunkIndex { get; set; }
-        [Category("Links"), Description("Offset 0x04 (u32). ")]
+        [Category(EffectFieldGroups.Links), DisplayName("Emitter"), Description("Which emitter owns this force, by Emitter ID (1 = the first emitter in the list).")]
         public uint ParticleEntryIndex { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x08 (u32). Replaced on load: resolved CoordChunkIndex pointer.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 1"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")]
         public uint Field08 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x0C (u32). Unknown: copied; no confirmed game use.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 2"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved0C { get; set; }
-        [Category("Parameters"), Description("Offset 0x10 (f32). ")]
+        [Category(EffectFieldGroups.Force), DisplayName("Direction X"), Description("Direction of the force, or the axis particles orbit around.")]
         public float DirectionX { get; set; }
-        [Category("Parameters"), Description("Offset 0x14 (f32). ")]
+        [Category(EffectFieldGroups.Force), DisplayName("Direction Y"), Description("Direction of the force, Y part.")]
         public float DirectionY { get; set; }
-        [Category("Parameters"), Description("Offset 0x18 (f32). ")]
+        [Category(EffectFieldGroups.Force), DisplayName("Direction Z"), Description("Direction of the force, Z part.")]
         public float DirectionZ { get; set; }
-        [Category("Parameters"), Description("Offset 0x1C (u32). Unused in traced NX/S4 force calculation; inherited position field.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 3"), Description("Shared with spawn points, but forces never use it. Saved unchanged.")]
         public uint NodeEnd { get; set; }
-        [Category("Parameters"), Description("Offset 0x20 (u32). Unused in traced NX/S4 force calculation; DirectionSpace is used instead.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 4"), Description("Shared with spawn points, but forces use Direction space instead. Saved unchanged.")]
         public uint WorldSpace { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x24 (u32). Unknown: copied; no confirmed game use.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 5"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved24Word0 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x28 (u32). Unknown: copied; no confirmed game use.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 6"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved24Word1 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x2C (u32). Unknown: copied; no confirmed game use.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 7"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved24Word2 { get; set; }
-        [Category("Parameters"), Description("Offset 0x30 (s8). ")]
+        [Category(EffectFieldGroups.Force), DisplayName("Force type"), Description("Orbit: circles around the axis. Speed: changes speed. Radial: pushes away from the center. Move: pushes along the direction. Rotate / Scale: spins or grows particles by Rotate or scale XYZ. Accelerate: speeds them up along the direction.")]
         public ParticleForceType CalcType { get; set; }
-        [Category("Parameters"), Description("Offset 0x31 (u8). ")]
+        [Category(EffectFieldGroups.Force), DisplayName("Direction space"), Description("Local: the direction turns with the bone. World: the direction uses world axes.")]
         public ParticleSpace DirectionSpace { get; set; }
-        [Category("Parameters"), Description("Offset 0x32 (u8). Enables the radius limit and falloff.")]
+        [Category(EffectFieldGroups.Force), DisplayName("Range"), Description("Unlimited: affects particles at any distance. Within radius: only inside Radius, weakened by Falloff.")]
         public ParticleRadiusMode UseRadius { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x33 (u8). Unknown: no use found in traced NX/S4 force methods.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 8"), Description("No game code reads this value. Saved unchanged.")]
         public byte Reserved33 { get; set; }
-        [Category("Parameters"), Description("Offset 0x34 (u32). ")]
+        [Category(EffectFieldGroups.Force), DisplayName("Affects"), Description("Which particles this force can move: this emitter's, the same animation's and/or every particle in the world.")]
         public ParticleForceScope ForceScope { get; set; }
-        [Category("Parameters"), Description("Offset 0x38 (f32). Unused when UseRadius is Unlimited (NX/S4).")]
+        [Category(EffectFieldGroups.Force), DisplayName("Radius"), Description("Reach of the force. Only used when Range is Within radius.")]
         public float Radius { get; set; }
-        [Category("Parameters"), Description("Offset 0x3C (u32). Unused when UseRadius is Unlimited or CalcType is Speed (NX/S4).")]
+        [Category(EffectFieldGroups.Force), DisplayName("Falloff"), Description("Constant: same strength everywhere. Inward falloff: weaker toward the edge. Outward falloff: weaker toward the center. Only used when Range is Within radius.")]
         public ParticleForceFalloff Falloff { get; set; }
-        [Category("Parameters"), Description("Offset 0x40 (f32). ")]
+        [Category(EffectFieldGroups.Force), DisplayName("Strength"), Description("How strong the force is.")]
         public float Strength { get; set; }
-        [Category("Parameters"), Description("Offset 0x44 (f32). Strength *= 1 + value; no random sampling.")]
+        [Category(EffectFieldGroups.Force), DisplayName("Strength adjustment"), Description("Multiplies Strength by 1 + this value (0.5 = 50% stronger).")]
         public float StrengthAdjustment { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x48 (u32). Unknown: copied; no use found in traced NX/S4 force methods.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 9"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved48Word0 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x4C (u32). Unknown: copied; no use found in traced NX/S4 force methods.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 10"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public uint Reserved48Word1 { get; set; }
-        [Category("Parameters"), Description("Offset 0x50 (f32). XYZ increments for Rotate/Scale; unused by other force modes (NX/S4).")]
+        [Category(EffectFieldGroups.Force), DisplayName("Rotate or scale X"), Description("For the Rotate type: spin per update on X. For the Scale type: growth per update on X. Other types ignore it.")]
         public float RotationScaleX { get; set; }
-        [Category("Parameters"), Description("Offset 0x54 (f32). XYZ increments for Rotate/Scale; unused by other force modes (NX/S4).")]
+        [Category(EffectFieldGroups.Force), DisplayName("Rotate or scale Y"), Description("Rotate or Scale type only, Y part.")]
         public float RotationScaleY { get; set; }
-        [Category("Parameters"), Description("Offset 0x58 (f32). XYZ increments for Rotate/Scale; unused by other force modes (NX/S4).")]
+        [Category(EffectFieldGroups.Force), DisplayName("Rotate or scale Z"), Description("Rotate or Scale type only, Z part.")]
         public float RotationScaleZ { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x5C (f32). Unused by all seven traced NX/S4 force modes; copied fourth component.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 11"), Description("The game copies this value but no effect from it was found. Saved unchanged.")]
         public float Field5C { get; set; }
-        [Category("Links"), Description("Offset 0x60 (s32). ")]
+        [Category(EffectFieldGroups.Links), DisplayName("Model"), Description("The model (clump) the bone belongs to. None = look the bone up by name only.")]
         public int ClumpChunkIndex { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x64 (u32). Replaced on load when ClumpChunkIndex != -1: clump reference pointer.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 12"), Description("The game overwrites this when it loads the file, so the stored value has no effect. Saved unchanged.")]
         public uint Field64 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x68 (u32). Unused by NX/S4 loader: record tail is not copied into runtime data.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 13"), Description("The game skips this value when it loads the file. Saved unchanged.")]
         public uint Reserved68Word0 { get; set; }
-        [Category("Reserved / Runtime"), Description("Offset 0x6C (u32). Unused by NX/S4 loader: record tail is not copied into runtime data.")]
+        [Category(EffectFieldGroups.Unused), DisplayName("Unused 14"), Description("The game skips this value when it loads the file. Saved unchanged.")]
         public uint Reserved68Word1 { get; set; }
     }
 
@@ -2706,18 +2476,28 @@ namespace NSUNS4_Character_Manager
     [TypeConverter(typeof(ExpandableObjectConverter))]
     public sealed class ParticleCutoutVertex
     {
-        [Category("Position")] public float PositionX { get; set; }
-        [Category("Position")] public float PositionY { get; set; }
-        [Category("Position")] public float PositionZ { get; set; }
-        [Category("UV0")] public float UV0U { get; set; }
-        [Category("UV0")] public float UV0V { get; set; }
-        [Category("UV1"), Description("If the first vertex's UV1U is float.MaxValue, the second UV stream is omitted by the game.")]
+        [Category(EffectFieldGroups.Shape), DisplayName("Position X"), Description("Corner position, X.")]
+        public float PositionX { get; set; }
+        [Category(EffectFieldGroups.Shape), DisplayName("Position Y"), Description("Corner position, Y.")]
+        public float PositionY { get; set; }
+        [Category(EffectFieldGroups.Shape), DisplayName("Position Z"), Description("Corner position, Z.")]
+        public float PositionZ { get; set; }
+        [Category(EffectFieldGroups.Texture), DisplayName("Texture U"), Description("Horizontal texture position, 0-1.")]
+        public float UV0U { get; set; }
+        [Category(EffectFieldGroups.Texture), DisplayName("Texture V"), Description("Vertical texture position, 0-1.")]
+        public float UV0V { get; set; }
+        [Category(EffectFieldGroups.Texture), DisplayName("Second texture U"), Description("Second texture position. If the first corner's value is the largest possible number, the game leaves out the second texture.")]
         public float UV1U { get; set; }
-        [Category("UV1")] public float UV1V { get; set; }
-        [Category("Color")] public float R { get; set; }
-        [Category("Color")] public float G { get; set; }
-        [Category("Color")] public float B { get; set; }
-        [Category("Color")] public float A { get; set; }
+        [Category(EffectFieldGroups.Texture), DisplayName("Second texture V"), Description("Second texture position, vertical.")]
+        public float UV1V { get; set; }
+        [Category(EffectFieldGroups.Color), DisplayName("Red"), Description("Corner color, 0-1.")]
+        public float R { get; set; }
+        [Category(EffectFieldGroups.Color), DisplayName("Green"), Description("Corner color, 0-1.")]
+        public float G { get; set; }
+        [Category(EffectFieldGroups.Color), DisplayName("Blue"), Description("Corner color, 0-1.")]
+        public float B { get; set; }
+        [Category(EffectFieldGroups.Color), DisplayName("Opacity"), Description("Corner opacity, 0-1.")]
+        public float A { get; set; }
     }
 
     internal sealed class ParticleFrameEntry
