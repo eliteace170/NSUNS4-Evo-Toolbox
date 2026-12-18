@@ -498,11 +498,6 @@ namespace NSUNS4_Character_Manager.Tools
 
         }
 
-        private void numericUpDown7_ValueChanged(object sender, EventArgs e)
-        {
-
-        }
-
         private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
 			if (isUpdatingSelection)
@@ -530,11 +525,6 @@ namespace NSUNS4_Character_Manager.Tools
 
 			LoadEntryToUi(x);
 		}
-
-        private void numericUpDown2_ValueChanged(object sender, EventArgs e)
-        {
-
-        }
 
         private void button1_Click(object sender, EventArgs e)
         {

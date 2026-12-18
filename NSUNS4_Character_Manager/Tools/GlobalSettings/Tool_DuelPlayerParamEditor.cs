@@ -328,16 +328,24 @@ namespace NSUNS4_Character_Manager
 
 		private void RefreshEntryListBox()
 		{
-			int selectedIndex = listBox1.SelectedIndex;
-			listBox1.Items.Clear();
-			foreach (DuelPlayerParamEntry entry in Entries)
-			{
-				listBox1.Items.Add(entry.BinName);
-			}
-			if (selectedIndex >= 0 && selectedIndex < listBox1.Items.Count)
-			{
-				listBox1.SelectedIndex = selectedIndex;
-			}
+		    listBox1.BeginUpdate();
+		    try
+		    {
+    			int selectedIndex = listBox1.SelectedIndex;
+    			listBox1.Items.Clear();
+    			foreach (DuelPlayerParamEntry entry in Entries)
+    			{
+    				listBox1.Items.Add(entry.BinName);
+    			}
+    			if (selectedIndex >= 0 && selectedIndex < listBox1.Items.Count)
+    			{
+    				listBox1.SelectedIndex = selectedIndex;
+    			}
+		    }
+		    finally
+		    {
+		        listBox1.EndUpdate();
+		    }
 		}
 
 		private DuelPlayerParamEntry CreateDefaultEntry(string prefix)
@@ -918,12 +926,20 @@ namespace NSUNS4_Character_Manager
 
 		private void InitializeConditionFlagList()
 		{
-            // Keep the existing checkbox order, raw-value conversion and custom setEvo1 field.
-			checkedListConditionFlags.Items.Clear();
-			foreach (string flagName in GetConditionFlagNames())
-			{
-				checkedListConditionFlags.Items.Add(flagName);
-			}
+		    checkedListConditionFlags.BeginUpdate();
+		    try
+		    {
+                // Keep the existing checkbox order, raw-value conversion and custom setEvo1 field.
+    			checkedListConditionFlags.Items.Clear();
+    			foreach (string flagName in GetConditionFlagNames())
+    			{
+    				checkedListConditionFlags.Items.Add(flagName);
+    			}
+		    }
+		    finally
+		    {
+		        checkedListConditionFlags.EndUpdate();
+		    }
 		}
 
 		private void LoadInlineSettingsFromEntry(DuelPlayerParamEntry entry)
@@ -1244,46 +1260,6 @@ namespace NSUNS4_Character_Manager
 				}
 			}
 			return unchecked((int)value);
-		}
-
-		public void UpdateCostumeEntry(int index, string[] costumes, bool awakening)
-		{
-			if (index < 0 || index >= Entries.Count)
-			{
-				return;
-			}
-
-			if (awakening)
-			{
-				Entries[index].AwakeCostumes = (string[])costumes.Clone();
-			}
-			else
-			{
-				Entries[index].BaseCostumes = (string[])costumes.Clone();
-			}
-
-			RefreshLegacyListsFromEntries();
-		}
-
-		public void UpdateSettingsEntry(int index, byte[] setting1, byte[] setting2, byte[] awakeSetting, int awaBodyPriority, int defaultAwaSkillIndex, int cameraDistance, int cameraUnknown1, int victoryCameraAngle, int cameraUnknown2, int cameraUnknown3, int cameraUnknown4)
-		{
-			if (index < 0 || index >= Entries.Count)
-			{
-				return;
-			}
-
-			Entries[index].SettingList = (byte[])setting1.Clone();
-			Entries[index].Setting2List = (byte[])setting2.Clone();
-			Entries[index].AwaSettingList = (byte[])awakeSetting.Clone();
-			Entries[index].AwaBodyPriority = awaBodyPriority;
-			Entries[index].DefaultAwaSkillIndex = defaultAwaSkillIndex;
-			Entries[index].CameraDistance = cameraDistance;
-			Entries[index].CameraUnknown1 = cameraUnknown1;
-			Entries[index].VictoryAngle = victoryCameraAngle;
-			Entries[index].CameraUnknown2 = cameraUnknown2;
-			Entries[index].CameraUnknown3 = cameraUnknown3;
-			Entries[index].CameraUnknown4 = cameraUnknown4;
-			RefreshLegacyListsFromEntries();
 		}
 
 		public void NewFile()
@@ -3008,13 +2984,6 @@ namespace NSUNS4_Character_Manager
 			base.Dispose(disposing);
 		}
 
-        private void Tool_DuelPlayerParamEditor_Load(object sender, EventArgs e)
-        {
-			if (File.Exists(Main.dppPath)) {
-				OpenFile(Main.dppPath);
-			}
-        }
-
         private void Search_Click(object sender, EventArgs e)
         {
 			if (FileOpen)
@@ -3049,10 +3018,6 @@ namespace NSUNS4_Character_Manager
 			}
 		}
 
-        private void Search_TB_TextChanged(object sender, EventArgs e)
-        {
-
-        }
         private void itemListToolStripMenuItem_Click(object sender, EventArgs e)
         {
 			Tool_DSP_ItemList s = new Tool_DSP_ItemList();

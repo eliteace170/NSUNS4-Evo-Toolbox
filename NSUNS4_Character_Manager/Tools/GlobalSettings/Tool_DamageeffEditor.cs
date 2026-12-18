@@ -54,53 +54,61 @@ namespace NSUNS4_Character_Manager.Tools {
         }
 
         public void OpenFile(string basepath = "") {
-            OpenFileDialog o = new OpenFileDialog();
+            listBox1.BeginUpdate();
+            try
             {
-                o.DefaultExt = ".xfbin";
-                o.Filter = "*.xfbin|*.xfbin";
-            }
-            if (basepath != "") {
-                o.FileName = basepath;
-            } else {
-                o.ShowDialog();
-            }
-            if (!(o.FileName != "") || !File.Exists(o.FileName)) {
-                return;
-            }
-            ClearFile();
-            FileOpen = true;
-            FilePath = o.FileName;
-            byte[] FileBytes = File.ReadAllBytes(FilePath);
-            EntryCount = Main.b_ReadInt(FileBytes, 0x138);
-            for (int x2 = 0; x2 < EntryCount; x2++) {
-                long _ptr = 0x13C + 0x24 * x2;
+                OpenFileDialog o = new OpenFileDialog();
+                {
+                    o.DefaultExt = ".xfbin";
+                    o.Filter = "*.xfbin|*.xfbin";
+                }
+                if (basepath != "") {
+                    o.FileName = basepath;
+                } else {
+                    o.ShowDialog();
+                }
+                if (!(o.FileName != "") || !File.Exists(o.FileName)) {
+                    return;
+                }
+                ClearFile();
+                FileOpen = true;
+                FilePath = o.FileName;
+                byte[] FileBytes = File.ReadAllBytes(FilePath);
+                EntryCount = Main.b_ReadInt(FileBytes, 0x138);
+                for (int x2 = 0; x2 < EntryCount; x2++) {
+                    long _ptr = 0x13C + 0x24 * x2;
 
-                int HitId = Main.b_ReadInt(FileBytes, (int)_ptr);
-                int ExtraHitId = Main.b_ReadInt(FileBytes, (int)_ptr+0x04);
-                int ExtraSoundId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x08);
-                int EffectPrmId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x0C);
-                int SoundId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x10);
-                int Unknown1 = Main.b_ReadInt(FileBytes, (int)_ptr + 0x14);
-                int Unknown2 = Main.b_ReadInt(FileBytes, (int)_ptr + 0x18);
-                int ExtraEffectPrmId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x1C);
-                int ExtraSoundTableId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x20);
+                    int HitId = Main.b_ReadInt(FileBytes, (int)_ptr);
+                    int ExtraHitId = Main.b_ReadInt(FileBytes, (int)_ptr+0x04);
+                    int ExtraSoundId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x08);
+                    int EffectPrmId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x0C);
+                    int SoundId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x10);
+                    int Unknown1 = Main.b_ReadInt(FileBytes, (int)_ptr + 0x14);
+                    int Unknown2 = Main.b_ReadInt(FileBytes, (int)_ptr + 0x18);
+                    int ExtraEffectPrmId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x1C);
+                    int ExtraSoundTableId = Main.b_ReadInt(FileBytes, (int)_ptr + 0x20);
 
 
-                HitId_List.Add(HitId);
-                ExtraHitId_List.Add(ExtraHitId);
-                ExtraSoundId_List.Add(ExtraSoundId);
-                EffectPrmId_List.Add(EffectPrmId);
-                SoundId_List.Add(SoundId);
-                Unknown1_List.Add(Unknown1);
-                Unknown2_List.Add(Unknown2);
-                ExtraEffectPrmId_List.Add(ExtraEffectPrmId);
-                ExtraSoundTableId_List.Add(ExtraSoundTableId);
+                    HitId_List.Add(HitId);
+                    ExtraHitId_List.Add(ExtraHitId);
+                    ExtraSoundId_List.Add(ExtraSoundId);
+                    EffectPrmId_List.Add(EffectPrmId);
+                    SoundId_List.Add(SoundId);
+                    Unknown1_List.Add(Unknown1);
+                    Unknown2_List.Add(Unknown2);
+                    ExtraEffectPrmId_List.Add(ExtraEffectPrmId);
+                    ExtraSoundTableId_List.Add(ExtraSoundTableId);
 
-            }
+                }
             
-            for (int x = 0; x < EntryCount; x++) {
-                string NewItem = "Hit ID: " + HitId_List[x];
-                listBox1.Items.Add(NewItem);
+                for (int x = 0; x < EntryCount; x++) {
+                    string NewItem = "Hit ID: " + HitId_List[x];
+                    listBox1.Items.Add(NewItem);
+                }
+            }
+            finally
+            {
+                listBox1.EndUpdate();
             }
         }
         public void ClearFile() {

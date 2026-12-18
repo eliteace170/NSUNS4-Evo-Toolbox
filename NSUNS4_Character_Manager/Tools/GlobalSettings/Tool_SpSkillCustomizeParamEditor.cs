@@ -1064,10 +1064,6 @@ namespace NSUNS4_Character_Manager.Tools
 
         }
 
-        private void char02_ValueChanged(object sender, EventArgs e) {
-
-        }
-
         private void label18_Click(object sender, EventArgs e)
         {
 

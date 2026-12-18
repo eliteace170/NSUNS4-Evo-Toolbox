@@ -458,15 +458,6 @@ namespace NSUNS4_Character_Manager
 			if (File.Exists(Main.cspPath)) OpenFile(Main.cspPath);
 		}
 
-        private void rowHead1_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void countLabel_Click(object sender, EventArgs e)
-        {
-
-        }
     }
 
 	// One row of the select screen model grid: one player in one screen state.

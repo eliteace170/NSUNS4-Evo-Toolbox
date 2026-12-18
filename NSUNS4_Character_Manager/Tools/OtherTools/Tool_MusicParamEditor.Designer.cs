@@ -36,11 +36,12 @@ namespace NSUNS4_Character_Manager
         private NumericUpDown indexValue;
         private NumericUpDown costValue;
         private NumericUpDown unknown1Value;
-        private NumericUpDown unknown2Value;
+        private ComboBox unknown2Value;
         private NumericUpDown unknown3Value;
         private NumericUpDown unknown4Value;
         private NumericUpDown unknown5Value;
         private NumericUpDown unknown6Value;
+        private ToolTip fieldTips;
 
         protected override void Dispose(bool disposing)
         {
@@ -51,6 +52,7 @@ namespace NSUNS4_Character_Manager
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -65,11 +67,12 @@ namespace NSUNS4_Character_Manager
             this.moveDownButton = new System.Windows.Forms.Button();
             this.saveSelectedButton = new System.Windows.Forms.Button();
             this.editorPanel = new System.Windows.Forms.Panel();
+            this.fieldTips = new System.Windows.Forms.ToolTip(this.components);
             this.unknown6Value = new System.Windows.Forms.NumericUpDown();
             this.unknown5Value = new System.Windows.Forms.NumericUpDown();
             this.unknown4Value = new System.Windows.Forms.NumericUpDown();
             this.unknown3Value = new System.Windows.Forms.NumericUpDown();
-            this.unknown2Value = new System.Windows.Forms.NumericUpDown();
+            this.unknown2Value = new System.Windows.Forms.ComboBox();
             this.unknown1Value = new System.Windows.Forms.NumericUpDown();
             this.costValue = new System.Windows.Forms.NumericUpDown();
             this.indexValue = new System.Windows.Forms.NumericUpDown();
@@ -91,7 +94,6 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.unknown5Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown4Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown3Value)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.unknown2Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown1Value)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.costValue)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.indexValue)).BeginInit();
@@ -306,13 +308,14 @@ namespace NSUNS4_Character_Manager
             // unknown2Value
             // 
             this.unknown2Value.Location = new System.Drawing.Point(94, 160);
-            this.unknown2Value.Maximum = new decimal(new int[] {
-            -1,
-            0,
-            0,
-            0});
+            this.unknown2Value.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.unknown2Value.FormattingEnabled = true;
+            this.unknown2Value.Items.AddRange(new object[] {
+            "Shop (0)",
+            "Automatic (1)",
+            "Shop with second price (2)"});
             this.unknown2Value.Name = "unknown2Value";
-            this.unknown2Value.Size = new System.Drawing.Size(154, 20);
+            this.unknown2Value.Size = new System.Drawing.Size(154, 21);
             this.unknown2Value.TabIndex = 11;
             // 
             // unknown1Value
@@ -372,7 +375,7 @@ namespace NSUNS4_Character_Manager
             this.unknown6Label.Name = "unknown6Label";
             this.unknown6Label.Size = new System.Drawing.Size(62, 13);
             this.unknown6Label.TabIndex = 15;
-            this.unknown6Label.Text = "Unknown6:";
+            this.unknown6Label.Text = "Unused 2:";
             // 
             // unknown5Label
             // 
@@ -381,7 +384,7 @@ namespace NSUNS4_Character_Manager
             this.unknown5Label.Name = "unknown5Label";
             this.unknown5Label.Size = new System.Drawing.Size(62, 13);
             this.unknown5Label.TabIndex = 14;
-            this.unknown5Label.Text = "Unknown5:";
+            this.unknown5Label.Text = "Price 2:";
             // 
             // unknown4Label
             // 
@@ -390,7 +393,7 @@ namespace NSUNS4_Character_Manager
             this.unknown4Label.Name = "unknown4Label";
             this.unknown4Label.Size = new System.Drawing.Size(62, 13);
             this.unknown4Label.TabIndex = 13;
-            this.unknown4Label.Text = "Unknown4:";
+            this.unknown4Label.Text = "Unused flag:";
             // 
             // unknown3Label
             // 
@@ -399,7 +402,7 @@ namespace NSUNS4_Character_Manager
             this.unknown3Label.Name = "unknown3Label";
             this.unknown3Label.Size = new System.Drawing.Size(62, 13);
             this.unknown3Label.TabIndex = 12;
-            this.unknown3Label.Text = "Unknown3:";
+            this.unknown3Label.Text = "Unused 1:";
             // 
             // unknown2Label
             // 
@@ -408,7 +411,7 @@ namespace NSUNS4_Character_Manager
             this.unknown2Label.Name = "unknown2Label";
             this.unknown2Label.Size = new System.Drawing.Size(62, 13);
             this.unknown2Label.TabIndex = 5;
-            this.unknown2Label.Text = "Unknown2:";
+            this.unknown2Label.Text = "Shop mode:";
             // 
             // unknown1Label
             // 
@@ -417,7 +420,7 @@ namespace NSUNS4_Character_Manager
             this.unknown1Label.Name = "unknown1Label";
             this.unknown1Label.Size = new System.Drawing.Size(62, 13);
             this.unknown1Label.TabIndex = 4;
-            this.unknown1Label.Text = "Unknown1:";
+            this.unknown1Label.Text = "Unlock cond.:";
             // 
             // costLabel
             // 
@@ -435,7 +438,7 @@ namespace NSUNS4_Character_Manager
             this.indexLabel.Name = "indexLabel";
             this.indexLabel.Size = new System.Drawing.Size(58, 13);
             this.indexLabel.TabIndex = 2;
-            this.indexLabel.Text = "Cue Index:";
+            this.indexLabel.Text = "Music cue:";
             // 
             // musicIdLabel
             // 
@@ -444,7 +447,7 @@ namespace NSUNS4_Character_Manager
             this.musicIdLabel.Name = "musicIdLabel";
             this.musicIdLabel.Size = new System.Drawing.Size(52, 13);
             this.musicIdLabel.TabIndex = 1;
-            this.musicIdLabel.Text = "Music ID:";
+            this.musicIdLabel.Text = "Name msg:";
             // 
             // musicStringLabel
             // 
@@ -453,13 +456,33 @@ namespace NSUNS4_Character_Manager
             this.musicStringLabel.Name = "musicStringLabel";
             this.musicStringLabel.Size = new System.Drawing.Size(68, 13);
             this.musicStringLabel.TabIndex = 0;
-            this.musicStringLabel.Text = "Music String:";
+            this.musicStringLabel.Text = "Item key:";
             // 
             // Tool_MusicParamEditor
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(758, 446);
+            this.fieldTips.SetToolTip(this.musicStringLabel, "Collection item key (+0x00). The game hashes it to remember whether this track is unlocked and new.");
+            this.fieldTips.SetToolTip(this.musicStringTextBox, "Collection item key (+0x00). The game hashes it to remember whether this track is unlocked and new.");
+            this.fieldTips.SetToolTip(this.musicIdLabel, "Message ID of the track name shown in the music collection (+0x08).");
+            this.fieldTips.SetToolTip(this.musicIdTextBox, "Message ID of the track name shown in the music collection (+0x08).");
+            this.fieldTips.SetToolTip(this.indexLabel, "Music cue number played when the track is selected (+0x10).");
+            this.fieldTips.SetToolTip(this.indexValue, "Music cue number played when the track is selected (+0x10).");
+            this.fieldTips.SetToolTip(this.costLabel, "Price (+0x14). Passed to the music collection list. Music is not sold in the shop.");
+            this.fieldTips.SetToolTip(this.costValue, "Price (+0x14). Passed to the music collection list. Music is not sold in the shop.");
+            this.fieldTips.SetToolTip(this.unknown1Label, "Unlock condition ID (+0x18). 1 = unlocked from the start; other IDs unlock when that condition is met.");
+            this.fieldTips.SetToolTip(this.unknown1Value, "Unlock condition ID (+0x18). 1 = unlocked from the start; other IDs unlock when that condition is met.");
+            this.fieldTips.SetToolTip(this.unknown2Label, "Acquisition mode (+0x1C). A value without a name shows as Other value (N) and is saved unchanged.\nShared with other collection items; the shop never lists music, so it has no effect here.");
+            this.fieldTips.SetToolTip(this.unknown2Value, "Acquisition mode (+0x1C). A value without a name shows as Other value (N) and is saved unchanged.\nShared with other collection items; the shop never lists music, so it has no effect here.");
+            this.fieldTips.SetToolTip(this.unknown3Label, "Stored by the game (+0x20) but never read.");
+            this.fieldTips.SetToolTip(this.unknown3Value, "Stored by the game (+0x20) but never read.");
+            this.fieldTips.SetToolTip(this.unknown4Label, "Stored as a yes/no flag (+0x24) but never read.");
+            this.fieldTips.SetToolTip(this.unknown4Value, "Stored as a yes/no flag (+0x24) but never read.");
+            this.fieldTips.SetToolTip(this.unknown5Label, "Second shop price (+0x28). Only used by the shop, which never lists music.");
+            this.fieldTips.SetToolTip(this.unknown5Value, "Second shop price (+0x28). Only used by the shop, which never lists music.");
+            this.fieldTips.SetToolTip(this.unknown6Label, "Never read by the game (+0x2C).");
+            this.fieldTips.SetToolTip(this.unknown6Value, "Never read by the game (+0x2C).");
             this.Controls.Add(this.editorPanel);
             this.Controls.Add(this.saveSelectedButton);
             this.Controls.Add(this.moveDownButton);
@@ -482,7 +505,6 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.unknown5Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown4Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown3Value)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.unknown2Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unknown1Value)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.costValue)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.indexValue)).EndInit();

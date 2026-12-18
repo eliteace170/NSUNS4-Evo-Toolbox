@@ -2570,11 +2570,6 @@ namespace NSUNS4_Character_Manager.Misc
 
         #endregion
 
-        private void Tool_StageInfoEditor_Load(object sender, EventArgs e)
-        {
-
-        }
-
         private void _objectsGroup_Enter(object sender, EventArgs e)
         {
 

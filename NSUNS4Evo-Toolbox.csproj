@@ -145,6 +145,13 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="NSUNS4_Character_Manager\Misc\DxtUtil.cs" />
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Nus3ToneFields.cs" />
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_nus3bankAdvancedSettings.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_nus3bankAdvancedSettings.Designer.cs">
+      <DependentUpon>Tool_nus3bankAdvancedSettings.cs</DependentUpon>
+    </Compile>
     <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_nus3bankEditor_v2.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -355,6 +362,13 @@
     <Compile Include="NSUNS4_Character_Manager\Tools\Stage\Tool_SelectStageEditor.Designer.cs">
       <DependentUpon>Tool_SelectStageEditor.cs</DependentUpon>
     </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\GfxIconFile.cs" />
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_GfxIconEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_GfxIconEditor.Designer.cs">
+      <DependentUpon>Tool_GfxIconEditor.cs</DependentUpon>
+    </Compile>
     <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_SurvivalParamEditor.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -403,6 +417,7 @@
     <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_MusicParamEditor.Designer.cs">
       <DependentUpon>Tool_MusicParamEditor.cs</DependentUpon>
     </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\MotionEventParams.cs" />
     <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_MovesetCoder.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -433,6 +448,13 @@
     </Compile>
     <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_TrailEditor.Designer.cs">
       <DependentUpon>Tool_TrailEditor.cs</DependentUpon>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\SkillEffectModel.cs" />
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_SkillEffectEditor.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Tools\CharacterManagement\Tool_SkillEffectEditor.Designer.cs">
+      <DependentUpon>Tool_SkillEffectEditor.cs</DependentUpon>
     </Compile>
     <Compile Include="NSUNS4_Character_Manager\Tools\OtherTools\Tool_XmlBinaryEditor.cs">
       <SubType>Form</SubType>

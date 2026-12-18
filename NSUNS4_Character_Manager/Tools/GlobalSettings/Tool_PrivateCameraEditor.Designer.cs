@@ -10,6 +10,7 @@ namespace NSUNS4_Character_Manager.Tools
         }
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.menuStrip = new System.Windows.Forms.MenuStrip();
             this.fileMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -22,6 +23,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.duplicateEntryButton = new System.Windows.Forms.Button();
             this.deleteEntryButton = new System.Windows.Forms.Button();
             this.saveEntryButton = new System.Windows.Forms.Button();
+            this.fieldTips = new System.Windows.Forms.ToolTip(this.components);
             this.cameraDistanceLabel = new System.Windows.Forms.Label();
             this.cameraDistanceTextBox = new System.Windows.Forms.TextBox();
             this.cameraSpeedLabel = new System.Windows.Forms.Label();
@@ -177,7 +179,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.cameraSpeedLabel.Name = "cameraSpeedLabel";
             this.cameraSpeedLabel.Size = new System.Drawing.Size(160, 23);
             this.cameraSpeedLabel.TabIndex = 15;
-            this.cameraSpeedLabel.Text = "Camera speed";
+            this.cameraSpeedLabel.Text = "Turn angle limit";
             // 
             // cameraSpeedTextBox
             // 
@@ -193,7 +195,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.cameraMovementLabel.Name = "cameraMovementLabel";
             this.cameraMovementLabel.Size = new System.Drawing.Size(160, 23);
             this.cameraMovementLabel.TabIndex = 17;
-            this.cameraMovementLabel.Text = "Camera movement";
+            this.cameraMovementLabel.Text = "Follow speed";
             // 
             // cameraMovementTextBox
             // 
@@ -209,7 +211,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.unk1Label.Name = "unk1Label";
             this.unk1Label.Size = new System.Drawing.Size(160, 23);
             this.unk1Label.TabIndex = 19;
-            this.unk1Label.Text = "Unknown 1";
+            this.unk1Label.Text = "Height blend gap";
             // 
             // unk1TextBox
             // 
@@ -225,7 +227,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.cameraHeightLabel.Name = "cameraHeightLabel";
             this.cameraHeightLabel.Size = new System.Drawing.Size(160, 23);
             this.cameraHeightLabel.TabIndex = 21;
-            this.cameraHeightLabel.Text = "Camera height";
+            this.cameraHeightLabel.Text = "Camera height (far)";
             // 
             // cameraHeightTextBox
             // 
@@ -241,7 +243,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.cameraAngleLabel.Name = "cameraAngleLabel";
             this.cameraAngleLabel.Size = new System.Drawing.Size(160, 23);
             this.cameraAngleLabel.TabIndex = 23;
-            this.cameraAngleLabel.Text = "Camera angle";
+            this.cameraAngleLabel.Text = "Camera height (close)";
             // 
             // cameraAngleTextBox
             // 
@@ -257,7 +259,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.cameraHeight2Label.Name = "cameraHeight2Label";
             this.cameraHeight2Label.Size = new System.Drawing.Size(160, 23);
             this.cameraHeight2Label.TabIndex = 25;
-            this.cameraHeight2Label.Text = "Camera height 2";
+            this.cameraHeight2Label.Text = "Look-at height (far)";
             // 
             // cameraHeight2TextBox
             // 
@@ -273,7 +275,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.fovLabel.Name = "fovLabel";
             this.fovLabel.Size = new System.Drawing.Size(160, 23);
             this.fovLabel.TabIndex = 27;
-            this.fovLabel.Text = "FOV";
+            this.fovLabel.Text = "Look-at height (close)";
             // 
             // fovTextBox
             // 
@@ -289,7 +291,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.unk2Label.Name = "unk2Label";
             this.unk2Label.Size = new System.Drawing.Size(160, 23);
             this.unk2Label.TabIndex = 29;
-            this.unk2Label.Text = "Unknown 2";
+            this.unk2Label.Text = "Close range";
             // 
             // unk2TextBox
             // 
@@ -305,7 +307,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.cameraDistance2Label.Name = "cameraDistance2Label";
             this.cameraDistance2Label.Size = new System.Drawing.Size(160, 23);
             this.cameraDistance2Label.TabIndex = 31;
-            this.cameraDistance2Label.Text = "Camera distance 2";
+            this.cameraDistance2Label.Text = "Far range";
             // 
             // cameraDistance2TextBox
             // 
@@ -321,7 +323,7 @@ namespace NSUNS4_Character_Manager.Tools
             this.fov2Label.Name = "fov2Label";
             this.fov2Label.Size = new System.Drawing.Size(160, 23);
             this.fov2Label.TabIndex = 33;
-            this.fov2Label.Text = "FOV 2";
+            this.fov2Label.Text = "Field of view";
             // 
             // fov2TextBox
             // 
@@ -335,6 +337,34 @@ namespace NSUNS4_Character_Manager.Tools
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            // 
+            // fieldTips
+            // 
+            this.fieldTips.AutoPopDelay = 15000;
+            this.fieldTips.InitialDelay = 400;
+            this.fieldTips.ReshowDelay = 100;
+            this.fieldTips.SetToolTip(this.cameraDistanceLabel, "How far the camera sits from the fighters. Below 0 turns this character's camera off (the normal camera is used).");
+            this.fieldTips.SetToolTip(this.cameraDistanceTextBox, "How far the camera sits from the fighters. Below 0 turns this character's camera off (the normal camera is used).");
+            this.fieldTips.SetToolTip(this.cameraSpeedLabel, "Degrees a fighter can drift from the centre of view before the camera turns to keep them in shot.");
+            this.fieldTips.SetToolTip(this.cameraSpeedTextBox, "Degrees a fighter can drift from the centre of view before the camera turns to keep them in shot.");
+            this.fieldTips.SetToolTip(this.cameraMovementLabel, "How quickly the camera moves to its new position each frame (0 to 1; 1 = instant).");
+            this.fieldTips.SetToolTip(this.cameraMovementTextBox, "How quickly the camera moves to its new position each frame (0 to 1; 1 = instant).");
+            this.fieldTips.SetToolTip(this.unk1Label, "Distance between the fighters at which the camera reaches its far height. Closer gaps blend toward the close height.");
+            this.fieldTips.SetToolTip(this.unk1TextBox, "Distance between the fighters at which the camera reaches its far height. Closer gaps blend toward the close height.");
+            this.fieldTips.SetToolTip(this.cameraHeightLabel, "Height added to the camera when the fighters are far apart.");
+            this.fieldTips.SetToolTip(this.cameraHeightTextBox, "Height added to the camera when the fighters are far apart.");
+            this.fieldTips.SetToolTip(this.cameraAngleLabel, "Height added to the camera when the fighters are close together.");
+            this.fieldTips.SetToolTip(this.cameraAngleTextBox, "Height added to the camera when the fighters are close together.");
+            this.fieldTips.SetToolTip(this.cameraHeight2Label, "Height of the point the camera looks at when the fighters are far apart.");
+            this.fieldTips.SetToolTip(this.cameraHeight2TextBox, "Height of the point the camera looks at when the fighters are far apart.");
+            this.fieldTips.SetToolTip(this.fovLabel, "Height of the point the camera looks at when the fighters are close together.");
+            this.fieldTips.SetToolTip(this.fovTextBox, "Height of the point the camera looks at when the fighters are close together.");
+            this.fieldTips.SetToolTip(this.unk2Label, "Fighter distance at or below which the close look-at settings apply fully and the camera centres on both fighters.");
+            this.fieldTips.SetToolTip(this.unk2TextBox, "Fighter distance at or below which the close look-at settings apply fully and the camera centres on both fighters.");
+            this.fieldTips.SetToolTip(this.cameraDistance2Label, "Fighter distance at which the far look-at settings apply.");
+            this.fieldTips.SetToolTip(this.cameraDistance2TextBox, "Fighter distance at which the far look-at settings apply.");
+            this.fieldTips.SetToolTip(this.fov2Label, "Camera field of view in degrees. The camera eases toward it. Below 0 turns this character's camera off.");
+            this.fieldTips.SetToolTip(this.fov2TextBox, "Camera field of view in degrees. The camera eases toward it. Below 0 turns this character's camera off.");
             this.ClientSize = new System.Drawing.Size(612, 529);
             this.Controls.Add(this.menuStrip);
             this.Controls.Add(this.entryListBox);
@@ -413,6 +443,7 @@ namespace NSUNS4_Character_Manager.Tools
         private System.Windows.Forms.Label cameraDistance2Label;
         private System.Windows.Forms.TextBox cameraDistance2TextBox;
         private System.Windows.Forms.Label fov2Label;
+        private System.Windows.Forms.ToolTip fieldTips;
         private System.Windows.Forms.TextBox fov2TextBox;
     }
 }

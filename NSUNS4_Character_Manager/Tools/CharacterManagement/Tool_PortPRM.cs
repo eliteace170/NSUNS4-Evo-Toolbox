@@ -28,7 +28,6 @@ namespace NSUNS4_Character_Manager.Tools
                 comboBox3.Items.Add(sectionnames[i]);
             }
         }
-        public bool changeSettings;
         private void Tool_PortPRM_Load(object sender, EventArgs e)
         {
 

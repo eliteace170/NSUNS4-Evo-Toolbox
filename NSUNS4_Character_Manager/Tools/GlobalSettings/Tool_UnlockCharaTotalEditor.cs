@@ -275,6 +275,10 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshEntryList(int selectedIndex = -1)
         {
+            entryListBox.BeginUpdate();
+            try
+            {
+    
             entryListBox.Items.Clear();
 
             if (entries.Count == 0)
@@ -297,6 +301,12 @@ namespace NSUNS4_Character_Manager
                 selectedIndex = 0;
 
             entryListBox.SelectedIndex = selectedIndex;
+
+            }
+            finally
+            {
+                entryListBox.EndUpdate();
+            }
         }
 
         private void RefreshEntryListPreserveSelection()

@@ -113,116 +113,124 @@ namespace NSUNS4_Character_Manager
 
 		public void OpenFile(string basepath = "")
 		{
-			OpenFileDialog o = new OpenFileDialog();
-			{
-				o.DefaultExt = ".xfbin";
-				o.Filter = "*.xfbin|*.xfbin";
-			}
+		    ListBox1.BeginUpdate();
+		    try
+		    {
+    			OpenFileDialog o = new OpenFileDialog();
+    			{
+    				o.DefaultExt = ".xfbin";
+    				o.Filter = "*.xfbin|*.xfbin";
+    			}
 
-			if (basepath != "")
-            {
-                o.FileName = basepath;
-            }
-            else
-            {
-                o.ShowDialog();
-            }
+    			if (basepath != "")
+                {
+                    o.FileName = basepath;
+                }
+                else
+                {
+                    o.ShowDialog();
+                }
 
-			if (!(o.FileName != "") || !File.Exists(o.FileName))
-			{
-				return;
-			}
+    			if (!(o.FileName != "") || !File.Exists(o.FileName))
+    			{
+    				return;
+    			}
 
-			ClearFile();
-			FileOpen = true;
-			FilePath = o.FileName;
+    			ClearFile();
+    			FileOpen = true;
+    			FilePath = o.FileName;
 
-			FileBytes = File.ReadAllBytes(FilePath);
-			EntryCount = FileBytes[304] + FileBytes[305] * 0x100 + FileBytes[306] * 0x10000 + FileBytes[307] * 0x1000000;
-			for (int x2 = 0; x2 < EntryCount; x2++)
-			{
-				long _ptr = 316 + 0x38 * x2;
-				byte[] PresetID = new byte[4]
-				{
-					FileBytes[_ptr],
-					FileBytes[_ptr + 1],
-					0,
-					0
-				};
-				byte[] CharacodeID = new byte[4]
-				{
-					FileBytes[_ptr + 4],
-					FileBytes[_ptr + 5],
-					0,
-					0
-				};
-				int OptA = FileBytes[_ptr + 8] + FileBytes[_ptr + 9] * 0x100 + FileBytes[_ptr + 10] * 0x10000 + FileBytes[_ptr + 11] * 0x1000000;
-				string CharacterID = "";
-				long _ptrCharacter3 = FileBytes[_ptr + 16] + FileBytes[_ptr + 17] * 0x100 + FileBytes[_ptr + 18] * 0x10000 + FileBytes[_ptr + 19] * 0x1000000;
-				for (int a3 = 0; a3 < 16; a3++)
-				{
-					if (FileBytes[_ptr + 16 + _ptrCharacter3 + a3] != 0)
-					{
-						string str = CharacterID;
-						char c = (char)FileBytes[_ptr + 16 + _ptrCharacter3 + a3];
-						CharacterID = str + c;
-					}
-					else
-					{
-						a3 = 16;
-					}
-				}
-				int OptB = FileBytes[_ptr + 24] + FileBytes[_ptr + 25] * 0x100 + FileBytes[_ptr + 26] * 0x10000 + FileBytes[_ptr + 27] * 0x1000000;
-				int OptC = FileBytes[_ptr + 28] + FileBytes[_ptr + 29] * 0x100 + FileBytes[_ptr + 30] * 0x10000 + FileBytes[_ptr + 31] * 0x1000000;
-				string c_cha_a = "";
-				_ptrCharacter3 = FileBytes[_ptr + 32] + FileBytes[_ptr + 33] * 0x100 + FileBytes[_ptr + 34] * 0x10000 + FileBytes[_ptr + 35] * 0x1000000;
-				for (int a2 = 0; a2 < 16; a2++)
-				{
-					if (FileBytes[_ptr + 32 + _ptrCharacter3 + a2] != 0)
-					{
-						string str2 = c_cha_a;
-						char c = (char)FileBytes[_ptr + 32 + _ptrCharacter3 + a2];
-						c_cha_a = str2 + c;
-					}
-					else
-					{
-						a2 = 16;
-					}
-				}
-				string c_cha_b = "";
-				_ptrCharacter3 = FileBytes[_ptr + 40] + FileBytes[_ptr + 41] * 0x100 + FileBytes[_ptr + 42] * 0x10000 + FileBytes[_ptr + 43] * 0x1000000;
-				for (int a = 0; a < 16; a++)
-				{
-					if (FileBytes[_ptr + 40 + _ptrCharacter3 + a] != 0)
-					{
-						string str3 = c_cha_b;
-						char c = (char)FileBytes[_ptr + 40 + _ptrCharacter3 + a];
-						c_cha_b = str3 + c;
-					}
-					else
-					{
-						a = 16;
-					}
-				}
-				int OptD = FileBytes[_ptr + 48] + FileBytes[_ptr + 49] * 0x100 + FileBytes[_ptr + 50] * 0x10000 + FileBytes[_ptr + 51] * 0x1000000;
-				int OptE = FileBytes[_ptr + 52] + FileBytes[_ptr + 53] * 0x100 + FileBytes[_ptr + 54] * 0x10000 + FileBytes[_ptr + 55] * 0x1000000;
-				int Unused = BitConverter.ToInt32(FileBytes, (int)_ptr + 12);
-				PresetList.Add(PresetID);
-				CharacodeList.Add(CharacodeID);
-				OptValueA.Add(OptA);
-				CharacterList.Add(CharacterID);
-				OptValueB.Add(OptB);
-				OptValueC.Add(OptC);
-				c_cha_a_List.Add(c_cha_a);
-				c_cha_b_List.Add(c_cha_b);
-				OptValueD.Add(OptD);
-				OptValueE.Add(OptE);
-				UnusedValue.Add(Unused);
-			}
-			for (int x = 0; x < EntryCount; x++)
-			{
-				ListBox1.Items.Add(BuildListEntryText(x));
-			}
+    			FileBytes = File.ReadAllBytes(FilePath);
+    			EntryCount = FileBytes[304] + FileBytes[305] * 0x100 + FileBytes[306] * 0x10000 + FileBytes[307] * 0x1000000;
+    			for (int x2 = 0; x2 < EntryCount; x2++)
+    			{
+    				long _ptr = 316 + 0x38 * x2;
+    				byte[] PresetID = new byte[4]
+    				{
+    					FileBytes[_ptr],
+    					FileBytes[_ptr + 1],
+    					0,
+    					0
+    				};
+    				byte[] CharacodeID = new byte[4]
+    				{
+    					FileBytes[_ptr + 4],
+    					FileBytes[_ptr + 5],
+    					0,
+    					0
+    				};
+    				int OptA = FileBytes[_ptr + 8] + FileBytes[_ptr + 9] * 0x100 + FileBytes[_ptr + 10] * 0x10000 + FileBytes[_ptr + 11] * 0x1000000;
+    				string CharacterID = "";
+    				long _ptrCharacter3 = FileBytes[_ptr + 16] + FileBytes[_ptr + 17] * 0x100 + FileBytes[_ptr + 18] * 0x10000 + FileBytes[_ptr + 19] * 0x1000000;
+    				for (int a3 = 0; a3 < 16; a3++)
+    				{
+    					if (FileBytes[_ptr + 16 + _ptrCharacter3 + a3] != 0)
+    					{
+    						string str = CharacterID;
+    						char c = (char)FileBytes[_ptr + 16 + _ptrCharacter3 + a3];
+    						CharacterID = str + c;
+    					}
+    					else
+    					{
+    						a3 = 16;
+    					}
+    				}
+    				int OptB = FileBytes[_ptr + 24] + FileBytes[_ptr + 25] * 0x100 + FileBytes[_ptr + 26] * 0x10000 + FileBytes[_ptr + 27] * 0x1000000;
+    				int OptC = FileBytes[_ptr + 28] + FileBytes[_ptr + 29] * 0x100 + FileBytes[_ptr + 30] * 0x10000 + FileBytes[_ptr + 31] * 0x1000000;
+    				string c_cha_a = "";
+    				_ptrCharacter3 = FileBytes[_ptr + 32] + FileBytes[_ptr + 33] * 0x100 + FileBytes[_ptr + 34] * 0x10000 + FileBytes[_ptr + 35] * 0x1000000;
+    				for (int a2 = 0; a2 < 16; a2++)
+    				{
+    					if (FileBytes[_ptr + 32 + _ptrCharacter3 + a2] != 0)
+    					{
+    						string str2 = c_cha_a;
+    						char c = (char)FileBytes[_ptr + 32 + _ptrCharacter3 + a2];
+    						c_cha_a = str2 + c;
+    					}
+    					else
+    					{
+    						a2 = 16;
+    					}
+    				}
+    				string c_cha_b = "";
+    				_ptrCharacter3 = FileBytes[_ptr + 40] + FileBytes[_ptr + 41] * 0x100 + FileBytes[_ptr + 42] * 0x10000 + FileBytes[_ptr + 43] * 0x1000000;
+    				for (int a = 0; a < 16; a++)
+    				{
+    					if (FileBytes[_ptr + 40 + _ptrCharacter3 + a] != 0)
+    					{
+    						string str3 = c_cha_b;
+    						char c = (char)FileBytes[_ptr + 40 + _ptrCharacter3 + a];
+    						c_cha_b = str3 + c;
+    					}
+    					else
+    					{
+    						a = 16;
+    					}
+    				}
+    				int OptD = FileBytes[_ptr + 48] + FileBytes[_ptr + 49] * 0x100 + FileBytes[_ptr + 50] * 0x10000 + FileBytes[_ptr + 51] * 0x1000000;
+    				int OptE = FileBytes[_ptr + 52] + FileBytes[_ptr + 53] * 0x100 + FileBytes[_ptr + 54] * 0x10000 + FileBytes[_ptr + 55] * 0x1000000;
+    				int Unused = BitConverter.ToInt32(FileBytes, (int)_ptr + 12);
+    				PresetList.Add(PresetID);
+    				CharacodeList.Add(CharacodeID);
+    				OptValueA.Add(OptA);
+    				CharacterList.Add(CharacterID);
+    				OptValueB.Add(OptB);
+    				OptValueC.Add(OptC);
+    				c_cha_a_List.Add(c_cha_a);
+    				c_cha_b_List.Add(c_cha_b);
+    				OptValueD.Add(OptD);
+    				OptValueE.Add(OptE);
+    				UnusedValue.Add(Unused);
+    			}
+    			for (int x = 0; x < EntryCount; x++)
+    			{
+    				ListBox1.Items.Add(BuildListEntryText(x));
+    			}
+		    }
+		    finally
+		    {
+		        ListBox1.EndUpdate();
+		    }
 		}
 
         public void AddID()
@@ -413,476 +421,6 @@ namespace NSUNS4_Character_Manager
             return actual;
         }
 
-		public byte[] __ConvertToFile()
-		{
-			List<byte> file = new List<byte>();
-
-			byte[] header = new byte[316]
-			{
-				78,
-				85,
-				67,
-				67,
-				0,
-				0,
-				0,
-				121,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				232,
-				0,
-				0,
-				0,
-				3,
-				0,
-				121,
-				0,
-				0,
-				0,
-				0,
-				0,
-				4,
-				0,
-				0,
-				0,
-				59,
-				0,
-				0,
-				0,
-				2,
-				0,
-				0,
-				0,
-				35,
-				0,
-				0,
-				0,
-				4,
-				0,
-				0,
-				0,
-				32,
-				0,
-				0,
-				0,
-				4,
-				0,
-				0,
-				0,
-				48,
-				0,
-				0,
-				0,
-				4,
-				0,
-				0,
-				0,
-				0,
-				110,
-				117,
-				99,
-				99,
-				67,
-				104,
-				117,
-				110,
-				107,
-				78,
-				117,
-				108,
-				108,
-				0,
-				110,
-				117,
-				99,
-				99,
-				67,
-				104,
-				117,
-				110,
-				107,
-				66,
-				105,
-				110,
-				97,
-				114,
-				121,
-				0,
-				110,
-				117,
-				99,
-				99,
-				67,
-				104,
-				117,
-				110,
-				107,
-				80,
-				97,
-				103,
-				101,
-				0,
-				110,
-				117,
-				99,
-				99,
-				67,
-				104,
-				117,
-				110,
-				107,
-				73,
-				110,
-				100,
-				101,
-				120,
-				0,
-				0,
-				98,
-				105,
-				110,
-				95,
-				108,
-				101,
-				47,
-				120,
-				54,
-				52,
-				47,
-				112,
-				108,
-				97,
-				121,
-				101,
-				114,
-				83,
-				101,
-				116,
-				116,
-				105,
-				110,
-				103,
-				80,
-				97,
-				114,
-				97,
-				109,
-				46,
-				98,
-				105,
-				110,
-				0,
-				0,
-				112,
-				108,
-				97,
-				121,
-				101,
-				114,
-				83,
-				101,
-				116,
-				116,
-				105,
-				110,
-				103,
-				80,
-				97,
-				114,
-				97,
-				109,
-				0,
-				80,
-				97,
-				103,
-				101,
-				48,
-				0,
-				105,
-				110,
-				100,
-				101,
-				120,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				1,
-				0,
-				0,
-				0,
-				1,
-				0,
-				0,
-				0,
-				1,
-				0,
-				0,
-				0,
-				2,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				2,
-				0,
-				0,
-				0,
-				3,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				3,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				1,
-				0,
-				0,
-				0,
-				2,
-				0,
-				0,
-				0,
-				3,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				121,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				121,
-				0,
-				0,
-				0,
-				0,
-				119,
-				244,
-				0,
-				0,
-				0,
-				1,
-				0,
-				121,
-				0,
-				0,
-				0,
-				0,
-				119,
-				240,
-				232,
-				3,
-				0,
-				0,
-				64,
-				1,
-				0,
-				0,
-				8,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0,
-				0
-			};
-			for (int x4 = 0; x4 < header.Length; x4++)
-			{
-				file.Add(header[x4]);
-			}
-
-			for (int x3 = 0; x3 < EntryCount * 56; x3++)
-			{
-				file.Add(0);
-			}
-			List<int> namePointer = new List<int>();
-			List<int> chaaPointer = new List<int>();
-			List<int> chabPointer = new List<int>();
-			for (int x2 = 0; x2 < EntryCount; x2++)
-			{
-				namePointer.Add(file.Count);
-				int nameLength3 = CharacterList[x2].Length;
-				for (int a17 = 0; a17 < nameLength3; a17++)
-				{
-					file.Add((byte)CharacterList[x2][a17]);
-				}
-				for (int a16 = nameLength3; a16 < 16; a16++)
-				{
-					file.Add(0);
-				}
-				chaaPointer.Add(file.Count);
-				nameLength3 = c_cha_a_List[x2].Length;
-				for (int a15 = 0; a15 < nameLength3; a15++)
-				{
-					file.Add((byte)c_cha_a_List[x2][a15]);
-				}
-				for (int a14 = nameLength3; a14 < 16; a14++)
-				{
-					file.Add(0);
-				}
-				chabPointer.Add(file.Count);
-				nameLength3 = c_cha_b_List[x2].Length;
-				for (int a13 = 0; a13 < nameLength3; a13++)
-				{
-					file.Add((byte)c_cha_b_List[x2][a13]);
-				}
-				for (int a12 = nameLength3; a12 < 16; a12++)
-				{
-					file.Add(0);
-				}
-				for (int a11 = 0; a11 < 4; a11++)
-				{
-					file.Add(0);
-				}
-				for (int a10 = 0; a10 < 4; a10++)
-				{
-					file[0x13C + 0x38 * x2 + a10] = PresetList[x2][a10];
-				}
-				for (int a9 = 0; a9 < 4; a9++)
-				{
-					file[0x13C + 0x38 * x2 + 4 + a9] = CharacodeList[x2][a9];
-				}
-				byte[] o_a = BitConverter.GetBytes(OptValueA[x2]);
-				for (int a8 = 0; a8 < 4; a8++)
-				{
-					file[0x13C + 0x38 * x2 + 8 + a8] = o_a[a8];
-				}
-				int newPointer3 = namePointer[x2] - 316 - 0x38 * x2 - 16;
-				byte[] ptrBytes3 = BitConverter.GetBytes(newPointer3);
-				for (int a7 = 0; a7 < 4; a7++)
-				{
-					file[0x13C + 0x38 * x2 + 16 + a7] = ptrBytes3[a7];
-				}
-				byte[] o_b = BitConverter.GetBytes(OptValueB[x2]);
-				for (int a6 = 0; a6 < 4; a6++)
-				{
-					file[0x13C + 0x38 * x2 + 24 + a6] = o_b[a6];
-				}
-				byte[] o_c = BitConverter.GetBytes(OptValueC[x2]);
-				for (int a5 = 0; a5 < 4; a5++)
-				{
-					file[0x13C + 0x38 * x2 + 28 + a5] = o_c[a5];
-				}
-				newPointer3 = chaaPointer[x2] - 316 - 0x38 * x2 - 32;
-				ptrBytes3 = BitConverter.GetBytes(newPointer3);
-				for (int a4 = 0; a4 < 4; a4++)
-				{
-					file[0x13C + 0x38 * x2 + 32 + a4] = ptrBytes3[a4];
-				}
-				newPointer3 = chabPointer[x2] - 316 - 0x38 * x2 - 40;
-				ptrBytes3 = BitConverter.GetBytes(newPointer3);
-				for (int a3 = 0; a3 < 4; a3++)
-				{
-					file[0x13C + 0x38 * x2 + 40 + a3] = ptrBytes3[a3];
-				}
-				byte[] o_d = BitConverter.GetBytes(OptValueD[x2]);
-				for (int a2 = 0; a2 < 4; a2++)
-				{
-					file[0x13C + 0x38 * x2 + 48 + a2] = o_d[a2];
-				}
-				byte[] o_e = BitConverter.GetBytes(OptValueE[x2]);
-				for (int a = 0; a < 4; a++)
-				{
-					file[0x13C + 0x38 * x2 + 52 + a] = o_e[a];
-				}
-			}
-			int FileSize3 = file.Count - 300;
-			byte[] sizeBytes3 = BitConverter.GetBytes(FileSize3);
-			int FileSize2 = file.Count - 288 + 4;
-			byte[] sizeBytes2 = BitConverter.GetBytes(FileSize2);
-			for (int a20 = 0; a20 < 4; a20++)
-			{
-				file[296 + a20] = sizeBytes3[3 - a20];
-			}
-			for (int a19 = 0; a19 < 4; a19++)
-			{
-				file[284 + a19] = sizeBytes3[3 - a19];
-			}
-			byte[] countBytes = BitConverter.GetBytes(EntryCount);
-			for (int a18 = 0; a18 < 4; a18++)
-			{
-				file[304 + a18] = countBytes[a18];
-			}
-			byte[] finalBytes = new byte[20]
-			{
-				0,
-				0,
-				0,
-				8,
-				0,
-				0,
-				0,
-				2,
-				0,
-				121,
-				24,
-				0,
-				0,
-				0,
-				0,
-				4,
-				0,
-				0,
-				0,
-				0
-			};
-			for (int x = 0; x < finalBytes.Length; x++)
-			{
-				file.Add(finalBytes[x]);
-			}
-			return file.ToArray();
-		}
-
 		public void SaveFile()
 		{
 			if (FilePath != "")
@@ -951,20 +489,28 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshListDisplay()
         {
-            int selectedIndex = ListBox1.SelectedIndex;
-            ListBox1.Items.Clear();
-            for (int i = 0; i < EntryCount; i++)
+            ListBox1.BeginUpdate();
+            try
             {
-                ListBox1.Items.Add(BuildListEntryText(i));
-            }
+                int selectedIndex = ListBox1.SelectedIndex;
+                ListBox1.Items.Clear();
+                for (int i = 0; i < EntryCount; i++)
+                {
+                    ListBox1.Items.Add(BuildListEntryText(i));
+                }
 
-            if (selectedIndex >= 0 && selectedIndex < ListBox1.Items.Count)
-            {
-                ListBox1.SelectedIndex = selectedIndex;
+                if (selectedIndex >= 0 && selectedIndex < ListBox1.Items.Count)
+                {
+                    ListBox1.SelectedIndex = selectedIndex;
+                }
+                else if (ListBox1.Items.Count > 0)
+                {
+                    ListBox1.SelectedIndex = 0;
+                }
             }
-            else if (ListBox1.Items.Count > 0)
+            finally
             {
-                ListBox1.SelectedIndex = 0;
+                ListBox1.EndUpdate();
             }
         }
 

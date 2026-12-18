@@ -324,6 +324,10 @@ namespace NSUNS4_Character_Manager
 
         private void InitializeDlcItems()
         {
+            dlcID.BeginUpdate();
+            try
+            {
+    
             dlcID.Items.Clear();
             foreach (KeyValuePair<byte, string> pair in dlcLookup)
             {
@@ -337,6 +341,12 @@ namespace NSUNS4_Character_Manager
             if (dlcID.Items.Count > 0)
             {
                 dlcID.SelectedIndex = 0;
+            }
+
+            }
+            finally
+            {
+                dlcID.EndUpdate();
             }
         }
 
@@ -723,10 +733,18 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshListDisplayOnly()
         {
-            ListBox1.Items.Clear();
-            for (int x = 0; x < EntryList.Count; x++)
+            ListBox1.BeginUpdate();
+            try
             {
-                ListBox1.Items.Add(UpdateListItem(x, EntryList[x]));
+                ListBox1.Items.Clear();
+                for (int x = 0; x < EntryList.Count; x++)
+                {
+                    ListBox1.Items.Add(UpdateListItem(x, EntryList[x]));
+                }
+            }
+            finally
+            {
+                ListBox1.EndUpdate();
             }
         }
 

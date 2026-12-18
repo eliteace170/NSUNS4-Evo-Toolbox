@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Reflection;
 using System.Windows.Forms;
@@ -51,12 +51,34 @@ namespace NSUNS4_Character_Manager
 
         public static string[] DMGCOND =
         {
-            "0x00 = None",
-            "0x01 = Unguardable",
-            "0x02 = Undodgeable",
-            "0x03 = Unreboundable",
-            "0x04 = Cause Chip damage on block",
-            "0x05 = Extended stagger(STAGGER_NORMAL)",
+            "None (0)",
+            "Unguardable (1)",
+            "Can't be dodged or substituted (2)",
+            "Opponent can't recover (3)",
+            "Jutsu damage (4)",
+            "Projectile (5)",
+            "None (unused) (6)",
+            "None (unused) (7)",
+            "Hits downed opponents (8)",
+            "Multi-hit attack (9)",
+            "No damage voice (10)",
+            "Not counted in combo (throws) (11)",
+            "Ultimate finishing blow (12)",
+            "Smash hit effect (13)",
+            "Can KO during cutscenes (14)",
+            "Hits through guard (15)",
+            "Long stagger (16)",
+            "Can't KO (17)",
+            "Opponent can't recover + long stagger (18)",
+            "No ground crash effect (19)",
+            "Attacker hit register (20)",
+            "Can KO during cutscenes + no ground crash (21)",
+            "Extra hit effect (22)",
+            "Doesn't hit the main opponent (23)",
+            "Can't be dodged + opponent can't recover (24)",
+            "Smash doesn't call support (25)",
+            "Can KO during cutscenes + smash doesn't call support (26)",
+            "Can't be dodged + can KO during cutscenes + no ground crash (27)",
         };
 
         public static string[] COND =
@@ -2704,13 +2726,6 @@ namespace NSUNS4_Character_Manager
             "ME_LIP_ANM_SET",
             "ME_ENEMY_LIP_ANM_SET"
         };
-        public static string[] Format_list =
-        {
-             "",
-            "28",
-            "64",
-            "96",
-        };
         public static string[] LANG =
         {
             "arae",
@@ -2735,11 +2750,6 @@ namespace NSUNS4_Character_Manager
             "gpurpose_lensFlare",
             "mlight_lensFlare",
             "sunset_lensFlare",
-        };
-        public static string[] YesNoList =
-        {
-            "Yes",
-            "No",
         };
         public static string[] TypeSectionList =
         {
@@ -2776,51 +2786,6 @@ namespace NSUNS4_Character_Manager
             "1E Unknown",
             "1F Unknown",
             "20 Unknown",
-        };
-        public static string[] TypeList =
-        {
-            "00 - Mesh",
-            "01 - Animation",
-        };
-        public static string[] StateList =
-        {
-            "00 - Normal state",
-            "01 - ???",
-            "02 - Awakening state",
-            "03 - ???",
-            "06 - ???",
-            "07 - ???",
-        };
-        public static string[] AppearingList =
-        {
-            "00 - ??? (Related to 03 State)",
-            "01 - While you getting hit",
-            "02 - All time",
-        };
-        public static string[] ACBList =
-        {
-            "FFFF = No ACB",
-            "01 = v_win.acb",
-            "02 = ???",
-            "03 = ???",
-            "04 = ???",
-            "05 = ???",
-            "06 = ???",
-            "07 = ???",
-            "08 = ???",
-            "09 = ???",
-            "0A = v_ougiFinish.acb",
-            "0B = v_matching.acb",
-            "0C = ???",
-            "0D = ???",
-            "0E = ???",
-            "0F = ???",
-            "10 = ???",
-            "11 = ???",
-            "12 = ???",
-            "13 = ???",
-            "14 = ???",
-            "15 = ???"
         };
     }
 }

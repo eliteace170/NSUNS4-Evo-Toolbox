@@ -33,6 +33,10 @@ namespace NSUNS4_Character_Manager
             public string ChunkPath = "";
             public uint Version;
             public byte[] ReservedBytes = new byte[8];
+            // String layout of the opened file: empty bytes between the entry table and the first
+            // string, and whether each string (except the last) is padded to 8 bytes.
+            public int StringGap;
+            public bool PadStrings;
             public readonly List<MusicParamEntry> Entries = new List<MusicParamEntry>();
         }
 
@@ -80,7 +84,7 @@ namespace NSUNS4_Character_Manager
             indexValue.Value = 0;
             costValue.Value = 0;
             unknown1Value.Value = 0;
-            unknown2Value.Value = 0;
+            SetShopMode(0);
             unknown3Value.Value = 0;
             unknown4Value.Value = 0;
             unknown5Value.Value = 0;
@@ -120,7 +124,9 @@ namespace NSUNS4_Character_Manager
                     uint version;
                     byte[] reservedBytes;
                     List<MusicParamEntry> entries;
-                    if (!TryParseMusicParamChunk(page.BinaryData, out version, out reservedBytes, out entries))
+                    int stringGap;
+                    bool padStrings;
+                    if (!TryParseMusicParamChunk(page.BinaryData, out version, out reservedBytes, out entries, out stringGap, out padStrings))
                         continue;
 
                     chunks.Add(new MusicParamChunkState
@@ -128,7 +134,9 @@ namespace NSUNS4_Character_Manager
                         ChunkName = page.ChunkName ?? "",
                         ChunkPath = page.ChunkPath ?? "",
                         Version = version,
-                        ReservedBytes = reservedBytes
+                        ReservedBytes = reservedBytes,
+                        StringGap = stringGap,
+                        PadStrings = padStrings
                     });
                     chunks[chunks.Count - 1].Entries.AddRange(entries);
                 }
@@ -156,23 +164,31 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshEntryList()
         {
-            MusicParamChunkState chunk = GetSelectedChunk();
-            entryListBox.Items.Clear();
-
-            if (chunk == null || chunk.Entries.Count == 0)
+            entryListBox.BeginUpdate();
+            try
             {
-                entryListBox.Items.Add("No entries found...");
-                entryListBox.SelectedIndex = -1;
-                ClearEditorFields();
-                SetEditorEnabled(false);
-                return;
+                MusicParamChunkState chunk = GetSelectedChunk();
+                entryListBox.Items.Clear();
+
+                if (chunk == null || chunk.Entries.Count == 0)
+                {
+                    entryListBox.Items.Add("No entries found...");
+                    entryListBox.SelectedIndex = -1;
+                    ClearEditorFields();
+                    SetEditorEnabled(false);
+                    return;
+                }
+
+                foreach (MusicParamEntry entry in chunk.Entries)
+                    entryListBox.Items.Add(BuildEntryLabel(entry));
+
+                entryListBox.SelectedIndex = 0;
+                SetEditorEnabled(true);
             }
-
-            foreach (MusicParamEntry entry in chunk.Entries)
-                entryListBox.Items.Add(BuildEntryLabel(entry));
-
-            entryListBox.SelectedIndex = 0;
-            SetEditorEnabled(true);
+            finally
+            {
+                entryListBox.EndUpdate();
+            }
         }
 
         private static string BuildEntryLabel(MusicParamEntry entry)
@@ -214,7 +230,7 @@ namespace NSUNS4_Character_Manager
             indexValue.Value = entry.Index;
             costValue.Value = entry.Cost;
             unknown1Value.Value = entry.Unknown1;
-            unknown2Value.Value = entry.Unknown2;
+            SetShopMode(entry.Unknown2);
             unknown3Value.Value = entry.Unknown3;
             unknown4Value.Value = entry.Unknown4;
             unknown5Value.Value = entry.Unknown5;
@@ -230,7 +246,7 @@ namespace NSUNS4_Character_Manager
                 Index = (uint)indexValue.Value,
                 Cost = (uint)costValue.Value,
                 Unknown1 = (uint)unknown1Value.Value,
-                Unknown2 = (uint)unknown2Value.Value,
+                Unknown2 = GetShopMode(),
                 Unknown3 = (uint)unknown3Value.Value,
                 Unknown4 = (uint)unknown4Value.Value,
                 Unknown5 = (uint)unknown5Value.Value,
@@ -372,8 +388,10 @@ namespace NSUNS4_Character_Manager
             fileState.FilePath = outputPath;
         }
 
-        private static bool TryParseMusicParamChunk(byte[] bytes, out uint version, out byte[] reservedBytes, out List<MusicParamEntry> entries)
+        private static bool TryParseMusicParamChunk(byte[] bytes, out uint version, out byte[] reservedBytes, out List<MusicParamEntry> entries, out int stringGap, out bool padStrings)
         {
+            stringGap = 0;
+            padStrings = false;
             version = 0;
             reservedBytes = new byte[8];
             entries = new List<MusicParamEntry>();
@@ -392,6 +410,8 @@ namespace NSUNS4_Character_Manager
             long tableEnd = HeaderSize + ((long)count * EntrySize);
             if (tableEnd > bytes.Length)
                 return false;
+            int firstString = int.MaxValue;
+            bool allAligned = count > 0;
 
             for (int i = 0; i < count; i++)
             {
@@ -408,6 +428,9 @@ namespace NSUNS4_Character_Manager
                 int musicIdOffset = (int)musicIdOffsetLong;
                 if (!IsValidStringOffset(bytes, musicStringOffset) || !IsValidStringOffset(bytes, musicIdOffset))
                     return false;
+                firstString = Math.Min(firstString, Math.Min(musicStringOffset, musicIdOffset));
+                if ((musicStringOffset - 4) % 8 != 0 || (musicIdOffset - 4) % 8 != 0)
+                    allAligned = false;
 
                 entries.Add(new MusicParamEntry
                 {
@@ -424,22 +447,27 @@ namespace NSUNS4_Character_Manager
                 });
             }
 
+            if (firstString != int.MaxValue && firstString > tableEnd && firstString - tableEnd <= 64)
+                stringGap = (int)(firstString - tableEnd);
+            padStrings = allAligned;
             return true;
         }
 
         private static byte[] BuildChunkData(MusicParamChunkState chunk)
         {
             List<byte[]> stringBytes = new List<byte[]>();
-            int stringDataOffset = HeaderSize + (chunk.Entries.Count * EntrySize);
+            int stringDataOffset = HeaderSize + (chunk.Entries.Count * EntrySize) + chunk.StringGap;
             int totalStringBytes = 0;
 
             foreach (MusicParamEntry entry in chunk.Entries)
             {
-                byte[] musicStringBytes = BuildNullTerminatedString(entry.MusicString);
-                byte[] musicIdBytes = BuildNullTerminatedString(entry.MusicID);
-                stringBytes.Add(musicStringBytes);
-                stringBytes.Add(musicIdBytes);
-                totalStringBytes += musicStringBytes.Length + musicIdBytes.Length;
+                stringBytes.Add(BuildNullTerminatedString(entry.MusicString));
+                stringBytes.Add(BuildNullTerminatedString(entry.MusicID));
+            }
+            // Match the game's own layout: every string but the last padded to 8 bytes.
+            for (int s = 0; s < stringBytes.Count; s++)
+            {
+                totalStringBytes += PaddedLength(stringBytes[s].Length, chunk.PadStrings && s < stringBytes.Count - 1);
             }
 
             byte[] output = new byte[stringDataOffset + totalStringBytes];
@@ -460,13 +488,14 @@ namespace NSUNS4_Character_Manager
                 byte[] musicStringBytes = stringBytes[i * 2];
                 byte[] musicIdBytes = stringBytes[(i * 2) + 1];
 
+                bool lastEntry = i == chunk.Entries.Count - 1;
                 WriteUInt64LE(output, entryOffset, (ulong)(nextStringOffset - entryOffset));
                 Array.Copy(musicStringBytes, 0, output, nextStringOffset, musicStringBytes.Length);
-                nextStringOffset += musicStringBytes.Length;
+                nextStringOffset += PaddedLength(musicStringBytes.Length, chunk.PadStrings);
 
                 WriteUInt64LE(output, entryOffset + 8, (ulong)(nextStringOffset - (entryOffset + 8)));
                 Array.Copy(musicIdBytes, 0, output, nextStringOffset, musicIdBytes.Length);
-                nextStringOffset += musicIdBytes.Length;
+                nextStringOffset += PaddedLength(musicIdBytes.Length, chunk.PadStrings && !lastEntry);
 
                 Array.Copy(BitConverter.GetBytes(entry.Index), 0, output, entryOffset + 16, 4);
                 Array.Copy(BitConverter.GetBytes(entry.Cost), 0, output, entryOffset + 20, 4);
@@ -479,6 +508,39 @@ namespace NSUNS4_Character_Manager
             }
 
             return output;
+        }
+
+        // Shop mode dropdown: items 0-2 are the named modes; any other value gets its own "Other value (N)" item.
+        private const int NamedShopModes = 3;
+
+        private void SetShopMode(uint value)
+        {
+            while (unknown2Value.Items.Count > NamedShopModes)
+                unknown2Value.Items.RemoveAt(NamedShopModes);
+            if (value < NamedShopModes)
+            {
+                unknown2Value.SelectedIndex = (int)value;
+                return;
+            }
+            unknown2Value.Items.Add("Other value (" + value + ")");
+            unknown2Value.SelectedIndex = NamedShopModes;
+        }
+
+        private uint GetShopMode()
+        {
+            int index = unknown2Value.SelectedIndex;
+            if (index < 0)
+                return 0;
+            if (index < NamedShopModes)
+                return (uint)index;
+            string text = unknown2Value.Items[index].ToString();
+            uint value;
+            return uint.TryParse(text.Substring(13, text.Length - 14), out value) ? value : 0;
+        }
+
+        private static int PaddedLength(int length, bool pad)
+        {
+            return pad ? (length + 7) & ~7 : length;
         }
 
         private static bool IsNamedMusicParamChunk(XfbinBinaryChunkPage page)

@@ -144,10 +144,13 @@ namespace NSUNS4_Character_Manager.Misc {
 
         public byte[] PlaySound_bytes = new byte[2] { 0xFF, 0xFF };
         public byte[] Randomizer_bytes = new byte[2] { 0x7F, 0x00 };
-        public byte[] EmptySound_bytes = new byte[2] { 0x01, 0x00 };
 
         public List<int> TONE_SectionType_List = new List<int>();
         public List<byte[]> TONE_SectionTypeValues_List = new List<byte[]>();
+        // First two bytes of each entry's settings mask. Sound entries do not all use FF FF (some banks turn optional settings off).
+        public List<byte[]> TONE_MaskBytes_List = new List<byte[]>();
+        // The entry exactly as loaded. Entries the editor cannot read (type 2) are saved back from these bytes.
+        public List<byte[]> TONE_Raw_List = new List<byte[]>();
         public List<string> TONE_SoundName_List = new List<string>();
 
         //PlaySound
@@ -173,6 +176,12 @@ namespace NSUNS4_Character_Manager.Misc {
         public List<float> TONE_RandomizerUnk6_List = new List<float>();
 
         public List<bool> TONE_OverlaySound_List = new List<bool>();
+        // Audio layout of the opened bank, kept when saving: 16 when every sound starts on a 16-byte
+        // boundary with zero padding between sounds, otherwise 1 (sounds stored back to back).
+        public int PackAlignment = 1;
+        // Random sound entries end with 3 zero bytes in banks written by older tools and with none in
+        // others; the opened bank's style is kept (the game ignores the bytes either way).
+        public bool RandomizerTrailingPad = true;
 
         public int IndexSelectedRow = 0;
 
@@ -230,6 +239,17 @@ namespace NSUNS4_Character_Manager.Misc {
                 return;
             }
 
+            try {
+                ReadNus3Bank();
+            }
+            catch (Exception ex) {
+                MessageBox.Show("This sound bank is damaged and could not be opened.\n\n" + ex.Message, "Open failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ClearFile();
+            }
+        }
+
+        // Reads the NUS3BANK sections and every TONE entry of fileBytes.
+        private void ReadNus3Bank() {
             PROP_Position = Main.b_FindBytes(fileBytes, new byte[4] { 0x50, 0x52, 0x4F, 0x50 }, NUS3_Position+0x50);
             BINF_Position = Main.b_FindBytes(fileBytes, new byte[4] { 0x42, 0x49, 0x4E, 0x46 }, NUS3_Position + 0x50);
             GRP_Position = Main.b_FindBytes(fileBytes, new byte[4] { 0x47, 0x52, 0x50, 0x20 }, NUS3_Position + 0x50);
@@ -247,6 +267,14 @@ namespace NSUNS4_Character_Manager.Misc {
             FileID = Main.b_ReadInt(BINF_fileBytes, BINF_fileBytes.Length - 0x04);
             FileID_v.Value = FileID;
             EntryCount = Main.b_ReadInt(fileBytes, TONE_Position + 0x08);
+            // Entries that point at the same audio share one array, so saving writes it only once.
+            Dictionary<long, byte[]> soundCache = new Dictionary<long, byte[]>();
+            bool packAllAligned = true;
+            bool packHasGaps = false;
+            int packEnd = 0;
+            bool randomizerStyleKnown = false;
+            int packSize = Main.b_ReadInt(fileBytes, PACK_Position + 0x04);
+            List<string> missingAudio = new List<string>();
 
             for (int x = 0; x<EntryCount; x++) {
                 long _ptr = TONE_Position + 0x0C + (0x08 * x);
@@ -257,13 +285,15 @@ namespace NSUNS4_Character_Manager.Misc {
                 byte[] SoundData = new byte[0];
                 SectionType = Main.b_ReadByteArray(fileBytes, newPtr + 0x04, 0x02);
                 SectionTypeValues = Main.b_ReadByteArray(fileBytes, newPtr + 0x06, 0x06);
-                if (BitConverter.ToString(SectionType) == BitConverter.ToString(PlaySound_bytes))
-                    TONE_SectionType_List.Add(0);
-                else if (BitConverter.ToString(SectionType) == BitConverter.ToString(Randomizer_bytes))
+                if (BitConverter.ToString(SectionType) == BitConverter.ToString(Randomizer_bytes))
                     TONE_SectionType_List.Add(1);
+                else if (IsPlaySoundEntry(fileBytes, newPtr, TONE_Size))
+                    TONE_SectionType_List.Add(0);
                 else
                     TONE_SectionType_List.Add(2);
                 TONE_SectionTypeValues_List.Add(SectionTypeValues);
+                TONE_MaskBytes_List.Add(SectionType);
+                TONE_Raw_List.Add(Main.b_ReadByteArray(fileBytes, newPtr, TONE_Size));
 
                 string SoundName = Main.b_ReadString2(fileBytes, TONE_Position + 0x08 + Main.b_ReadInt(fileBytes, (int)_ptr) + 0x0D);
                 if (SoundName == "")
@@ -307,7 +337,25 @@ namespace NSUNS4_Character_Manager.Misc {
                     int index = newPos + 0x10;
                     SectionSettings = Main.b_ReadByteArray(fileBytes, newPtr + 0x10, TONE_Size - index - 4);
                     OverlaySound = !Convert.ToBoolean(Main.b_ReadInt(fileBytes, newPtr + 0x10 + TONE_Size - index - 4));
-                    SoundData = Main.b_ReadByteArray(fileBytes, PACK_Position + 8 + SoundPos, SoundSize);
+                    long soundKey = ((long)(uint)SoundPos << 32) | (uint)SoundSize;
+                    if (SoundPos < 0 || SoundSize < 0 || (long)SoundPos + SoundSize > packSize || (long)PACK_Position + 8 + SoundPos + SoundSize > fileBytes.Length) {
+                        // Points outside the bank's audio (a damaged bank): load it without audio.
+                        missingAudio.Add(x + " - " + SoundName);
+                        SoundPos = 0;
+                        SoundSize = 0;
+                        SoundData = new byte[0];
+                    }
+                    else if (!soundCache.TryGetValue(soundKey, out SoundData)) {
+                        SoundData = Main.b_ReadByteArray(fileBytes, PACK_Position + 8 + SoundPos, SoundSize);
+                        soundCache[soundKey] = SoundData;
+                        if (SoundData.Length > 4) {
+                            if (SoundPos % 16 != 0)
+                                packAllAligned = false;
+                            if (SoundPos > packEnd)
+                                packHasGaps = true;
+                            packEnd = Math.Max(packEnd, SoundPos + SoundSize);
+                        }
+                    }
 
                 } else if (TONE_SectionType_List[x] == 1) {
                     int newPos = 0;
@@ -336,6 +384,10 @@ namespace NSUNS4_Character_Manager.Misc {
                     RandomizerUnk5 = Main.b_ReadFloat(fileBytes, newPtr + newPos + 0x10 + (0x10 * RandomizerSectionCount) + 0x0C);
                     RandomizerUnk6 = Main.b_ReadFloat(fileBytes, newPtr + newPos + 0x10 + (0x10 * RandomizerSectionCount) + 0x10);
                     OverlaySound = !Convert.ToBoolean(Main.b_ReadInt(fileBytes, newPtr + newPos + 0x10 + (0x10 * RandomizerSectionCount) + 0x14));
+                    if (!randomizerStyleKnown) {
+                        RandomizerTrailingPad = TONE_Size > newPos + 0x10 + (0x10 * RandomizerSectionCount) + 0x18;
+                        randomizerStyleKnown = true;
+                    }
 
                 }
                 TONE_SoundPos_List.Add(SoundPos);
@@ -361,8 +413,11 @@ namespace NSUNS4_Character_Manager.Misc {
                 dataGridView1.Rows.Add(x, SoundName);
                 FileOpen = true;
             }
+            PackAlignment = packAllAligned && packHasGaps ? 16 : 1;
             ApplySoundNameColors();
             UpdateContainerModeUi();
+            if (missingAudio.Count > 0)
+                MessageBox.Show(missingAudio.Count + " sound entr" + (missingAudio.Count == 1 ? "y points" : "ies point") + " past the end of this bank's audio, so " + (missingAudio.Count == 1 ? "it was" : "they were") + " loaded without audio. Saving keeps the entries but clears their audio reference:\n\n" + string.Join("\n", missingAudio.Take(15)) + (missingAudio.Count > 15 ? "\n..." : ""), "Damaged sound entries", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private bool OpenNubXfbin(string path) {
@@ -398,6 +453,8 @@ namespace NSUNS4_Character_Manager.Misc {
                     NubSoundEntry entry = nubSoundEntries[x];
                     TONE_SectionType_List.Add(0);
                     TONE_SectionTypeValues_List.Add(new byte[6]);
+                    TONE_MaskBytes_List.Add(PlaySound_bytes);
+                    TONE_Raw_List.Add(null);
                     TONE_SoundName_List.Add(BuildNubSoundName(entry, x));
                     TONE_SoundPos_List.Add(entry.DataPointer);
                     TONE_SoundSize_List.Add(entry.DataSize);
@@ -466,6 +523,8 @@ namespace NSUNS4_Character_Manager.Misc {
                 NubSoundEntry entry = nubSoundEntries[x];
                 TONE_SectionType_List.Add(0);
                 TONE_SectionTypeValues_List.Add(new byte[6]);
+                TONE_MaskBytes_List.Add(PlaySound_bytes);
+                TONE_Raw_List.Add(null);
                 TONE_SoundName_List.Add(BuildNubSoundName(entry, x));
                 TONE_SoundPos_List.Add(entry.DataPointer);
                 TONE_SoundSize_List.Add(entry.DataSize);
@@ -733,6 +792,8 @@ namespace NSUNS4_Character_Manager.Misc {
             DTON_fileBytes = new byte[0];
             JUNK_fileBytes = new byte[0];
             TONE_SectionType_List = new List<int>();
+            TONE_MaskBytes_List = new List<byte[]>();
+            TONE_Raw_List = new List<byte[]>();
             TONE_SectionTypeValues_List = new List<byte[]>();
             TONE_SoundName_List = new List<string>();
             TONE_SoundPos_List = new List<int>();
@@ -754,6 +815,8 @@ namespace NSUNS4_Character_Manager.Misc {
             TONE_RandomizerUnk5_List = new List<float>();
             TONE_RandomizerUnk6_List = new List<float>();
             TONE_OverlaySound_List = new List<bool>();
+            PackAlignment = 1;
+            RandomizerTrailingPad = true;
             IndexSelectedRow = 0;
             EntryCount = 0;
             FileID = 0;
@@ -802,6 +865,12 @@ namespace NSUNS4_Character_Manager.Misc {
             }
             int currentRow = GetCurrentRowIndex();
             if (currentRow != -1) {
+                if (TONE_SectionType_List[currentRow] != comboBox1.SelectedIndex) {
+                    TONE_MaskBytes_List[currentRow] = comboBox1.SelectedIndex == 1 ? Randomizer_bytes : PlaySound_bytes;
+                    TONE_Raw_List[currentRow] = null;
+                    if (comboBox1.SelectedIndex == 1)
+                        TONE_OverlaySound_List[currentRow] = true; // new random entries keep writing 0 for their last setting, as before
+                }
                 TONE_SectionType_List[currentRow] = comboBox1.SelectedIndex;
                 ApplySoundNameColor(currentRow);
                 UpdateSoundFormatDisplay(currentRow);
@@ -817,17 +886,13 @@ namespace NSUNS4_Character_Manager.Misc {
 
         }
 
-        private void listBox3_SelectedIndexChanged(object sender, EventArgs e) {
-
-        }
-
         private void listBox2_SelectedIndexChanged(object sender, EventArgs e) {
             int x = GetCurrentRowIndex();
             int c = listBox2.SelectedIndex;
             if (x != -1 && c != -1) {
                 SoundID_v.Value = TONE_RandomizerOneSection_SoundID_List[x][c];
                 PlayChance_v.Value = (decimal)TONE_RandomizerOneSection_PlayChance_List[x][c];
-                unk1_r_v.Value = TONE_RandomizerOneSection_unk_List[x][c];
+                SelectPlayRule(TONE_RandomizerOneSection_unk_List[x][c]);
             }
         }
 
@@ -1156,6 +1221,7 @@ namespace NSUNS4_Character_Manager.Misc {
             SetNubModeButtonState(button10, NubImportSoundTooltip);
 
             equalizeRandomizerChancesToolStripMenuItem.Enabled = FileOpen && !NubMode;
+            removeAllSoundDataToolStripMenuItem.Enabled = FileOpen && !NubMode;
 
             if (!NubMode)
                 HideNubDeleteSlotTooltip();
@@ -1383,6 +1449,7 @@ namespace NSUNS4_Character_Manager.Misc {
                 TONE_SoundSize_List[x] = 0;
                 TONE_SoundPos_List[x] = 0;
                 TONE_SectionTypeValues_List[x] = new byte[6] { 0x27, 0x84, 0x80, 0x18, 0x00, 0x00 };
+                TONE_MaskBytes_List[x] = PlaySound_bytes;
                 ApplySoundNameColor(x);
                 UpdateSoundFormatDisplay(x);
                 UpdateBnsfLoopControls(x);
@@ -1414,6 +1481,7 @@ namespace NSUNS4_Character_Manager.Misc {
                 TONE_SoundSettings_List[x] = new byte[136] { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3F, 0x00, 0x00, 0x80, 0x3F, 0x00, 0x00, 0xB4, 0xC2, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3F, 0x00, 0x00, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x11, 0x00, 0x00, 0x00, 0x09, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0xB4, 0xC2, 0x09, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0x3F, 0x00, 0x00, 0x80, 0x3F, 0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0x80, 0xBB, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0xBA, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
                 TONE_SoundData_List[x] = File.ReadAllBytes(o.FileName);
                 TONE_SectionTypeValues_List[x] = new byte[6] { 0x27, 0x84, 0x9F, 0x38, 0x00, 0x00 };
+                TONE_MaskBytes_List[x] = PlaySound_bytes;
                 RefreshBnsfLoopMetadata(x);
                 ApplySoundNameColor(x);
                 UpdateSoundFormatDisplay(x);
@@ -1505,12 +1573,13 @@ namespace NSUNS4_Character_Manager.Misc {
             BinaryWriter writer = new BinaryWriter(stream);
 
             writer.Write(SoundClipboardMagic);
-            writer.Write(1);
+            writer.Write(2);
             writer.Write(TONE_MainVolume_List[rowIndex]);
             writer.Write(TONE_OverlaySound_List[rowIndex]);
             WriteClipboardByteArray(writer, TONE_SectionTypeValues_List[rowIndex]);
             WriteClipboardByteArray(writer, TONE_SoundSettings_List[rowIndex]);
             WriteClipboardByteArray(writer, TONE_SoundData_List[rowIndex]);
+            WriteClipboardByteArray(writer, TONE_MaskBytes_List[rowIndex]);
             writer.Flush();
 
             return stream.ToArray();
@@ -1523,7 +1592,7 @@ namespace NSUNS4_Character_Manager.Misc {
 
                 string magic = reader.ReadString();
                 int version = reader.ReadInt32();
-                if (magic != SoundClipboardMagic || version != 1)
+                if (magic != SoundClipboardMagic || (version != 1 && version != 2))
                     return false;
 
                 float volume = reader.ReadSingle();
@@ -1531,13 +1600,16 @@ namespace NSUNS4_Character_Manager.Misc {
                 byte[] sectionTypeValues = ReadClipboardByteArray(reader);
                 byte[] soundSettings = ReadClipboardByteArray(reader);
                 byte[] soundData = ReadClipboardByteArray(reader);
-                if (soundData.Length <= 4)
+                byte[] maskBytes = version >= 2 ? ReadClipboardByteArray(reader) : PlaySound_bytes;
+                if (soundData.Length <= 4 || maskBytes.Length != 2)
                     return false;
 
                 TONE_SectionType_List[rowIndex] = 0;
                 TONE_MainVolume_List[rowIndex] = volume;
                 TONE_OverlaySound_List[rowIndex] = overlaySound;
                 TONE_SectionTypeValues_List[rowIndex] = sectionTypeValues;
+                TONE_MaskBytes_List[rowIndex] = maskBytes;
+                TONE_Raw_List[rowIndex] = null;
                 TONE_SoundSettings_List[rowIndex] = soundSettings;
                 TONE_SoundData_List[rowIndex] = soundData;
                 TONE_SoundSize_List[rowIndex] = soundData.Length;
@@ -1650,6 +1722,7 @@ namespace NSUNS4_Character_Manager.Misc {
             TONE_SoundSize_List[rowIndex] = soundData.Length;
             TONE_SoundPos_List[rowIndex] = 0;
             TONE_SectionTypeValues_List[rowIndex] = GetDefaultImportedSectionTypeValues();
+            TONE_MaskBytes_List[rowIndex] = PlaySound_bytes;
             RefreshBnsfLoopMetadata(rowIndex);
             ApplySoundNameColor(rowIndex);
         }
@@ -1700,6 +1773,8 @@ namespace NSUNS4_Character_Manager.Misc {
             if (!cleaning) {
                 TONE_SectionType_List.RemoveAt(IndexSelectedRow);
                 TONE_SectionTypeValues_List.RemoveAt(IndexSelectedRow);
+                TONE_MaskBytes_List.RemoveAt(IndexSelectedRow);
+                TONE_Raw_List.RemoveAt(IndexSelectedRow);
                 TONE_SoundName_List.RemoveAt(IndexSelectedRow);
                 TONE_SoundPos_List.RemoveAt(IndexSelectedRow);
                 TONE_SoundSize_List.RemoveAt(IndexSelectedRow);
@@ -1770,6 +1845,8 @@ namespace NSUNS4_Character_Manager.Misc {
                 if (TONE_SectionType_List[x] != 2) {
                     TONE_SectionType_List.Add(TONE_SectionType_List[x]);
                     TONE_SectionTypeValues_List.Add(TONE_SectionTypeValues_List[x]);
+                    TONE_MaskBytes_List.Add(TONE_MaskBytes_List[x]);
+                    TONE_Raw_List.Add(null);
                     TONE_SoundName_List.Add(TONE_SoundName_List[x] + "_copy");
                     TONE_SoundPos_List.Add(TONE_SoundPos_List[x]);
                     TONE_SoundSize_List.Add(TONE_SoundSize_List[x]);
@@ -1819,6 +1896,8 @@ namespace NSUNS4_Character_Manager.Misc {
                     bool OverlaySound = false;
                     TONE_SectionType_List.Add(TONE_SectionType_List[x]);
                     TONE_SectionTypeValues_List.Add(TONE_SectionTypeValues_List[x]);
+                    TONE_MaskBytes_List.Add(TONE_MaskBytes_List[x]);
+                    TONE_Raw_List.Add(null);
                     TONE_SoundName_List.Add(SoundName);
                     TONE_SoundPos_List.Add(SoundPos);
                     TONE_SoundSize_List.Add(SoundSize);
@@ -2232,6 +2311,40 @@ namespace NSUNS4_Character_Manager.Misc {
             return updatedCount;
         }
 
+        // Empties the audio of every sound entry. Names, settings, randomizers and empty slots stay as they are,
+        // so sound IDs and names used by the game keep pointing at the same entries.
+        private void removeAllSoundDataToolStripMenuItem_Click(object sender, EventArgs e) {
+            if (!FileOpen || NubMode)
+                return;
+            int count = 0;
+            for (int x = 0; x < TONE_SoundName_List.Count; x++)
+                if (TONE_SectionType_List[x] == 0 && TONE_SoundData_List[x].Length > 0)
+                    count++;
+            if (count == 0) {
+                MessageBox.Show("No sound in this bank has audio data.");
+                return;
+            }
+            if (MessageBox.Show("Remove the audio from " + count + " sounds?\n\nEvery entry keeps its name and settings. Randomizers and empty slots are not changed. Nothing changes on disk until you save.",
+                    "Remove all sound data", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
+                return;
+
+            StopCurrentPlayback();
+            for (int x = 0; x < TONE_SoundName_List.Count; x++) {
+                if (TONE_SectionType_List[x] != 0)
+                    continue;
+                TONE_SoundData_List[x] = new byte[0];
+                TONE_SoundSize_List[x] = 0;
+                TONE_SoundPos_List[x] = 0;
+                ApplySoundNameColor(x);
+            }
+            int row = GetCurrentRowIndex();
+            if (row != -1) {
+                UpdateSoundFormatDisplay(row);
+                UpdateBnsfLoopControls(row);
+            }
+            MessageBox.Show("Removed the audio from " + count + " sounds. Save the file to keep the change.");
+        }
+
         private void equalizeRandomizerChancesToolStripMenuItem_Click(object sender, EventArgs e) {
             if (!FileOpen || NubMode)
                 return;
@@ -2321,7 +2434,7 @@ namespace NSUNS4_Character_Manager.Misc {
                 if (x2 != -1) {
                     TONE_RandomizerOneSection_PlayChance_List[x][x2] = (float)PlayChance_v.Value;
                     TONE_RandomizerOneSection_SoundID_List[x][x2] = (int)SoundID_v.Value;
-                    TONE_RandomizerOneSection_unk_List[x][x2] = (int)unk1_r_v.Value;
+                    TONE_RandomizerOneSection_unk_List[x][x2] = GetSelectedPlayRule(TONE_RandomizerOneSection_unk_List[x][x2]);
 
                 } else {
                     MessageBox.Show("Select randomize section");
@@ -2330,6 +2443,60 @@ namespace NSUNS4_Character_Manager.Misc {
             } else {
                 MessageBox.Show("Select sound section");
             }
+        }
+
+        // Play rule values read by the game's sound list player (Storm 4 1.07, sub_140E53950).
+        private void SelectPlayRule(int value) {
+            for (int i = playRuleComboBox.Items.Count - 1; i >= 4; i--)
+                playRuleComboBox.Items.RemoveAt(i);
+            if (value >= 0 && value <= 3) {
+                playRuleComboBox.SelectedIndex = value;
+                return;
+            }
+            playRuleComboBox.Items.Add("Other value (" + value + ")");
+            playRuleComboBox.SelectedIndex = 4;
+        }
+
+        private int GetSelectedPlayRule(int currentValue) {
+            int index = playRuleComboBox.SelectedIndex;
+            return index >= 0 && index <= 3 ? index : currentValue;
+        }
+
+        private void buttonAdvancedSettings_Click(object sender, EventArgs e) {
+            int x = GetCurrentRowIndex();
+            if (x == -1 || TONE_SectionType_List[x] != 0) {
+                MessageBox.Show("Select a sound entry first.");
+                return;
+            }
+
+            byte[] record = BuildToneSection(x, new PackBuilder(1));
+            List<Nus3ToneField> fields;
+            try {
+                fields = Nus3ToneRecord.Parse(record);
+            }
+            catch (InvalidOperationException ex) {
+                MessageBox.Show("This sound entry cannot be shown in advanced mode: " + ex.Message);
+                return;
+            }
+            if (fields.Count == 0 || fields[0].Offset + 4 > record.Length - 4) {
+                MessageBox.Show("This sound entry has no editable values.");
+                return;
+            }
+
+            int volumeOffset = fields[0].Offset;
+            using (Tool_nus3bankAdvancedSettings dialog = new Tool_nus3bankAdvancedSettings(TONE_SoundName_List[x], record, record.Length - 4,
+                "Set with the Overlay sound checkbox on the Sound tab.")) {
+                if (dialog.ShowDialog(this) != DialogResult.OK)
+                    return;
+
+                byte[] edited = dialog.Record;
+                TONE_MainVolume_List[x] = BitConverter.ToSingle(edited, volumeOffset);
+                int settingsStart = volumeOffset + 4;
+                byte[] settings = new byte[edited.Length - 4 - settingsStart];
+                Array.Copy(edited, settingsStart, settings, 0, settings.Length);
+                TONE_SoundSettings_List[x] = settings;
+            }
+            UpdateDataGrid();
         }
 
         private void button14_Click(object sender, EventArgs e) {
@@ -2425,6 +2592,8 @@ namespace NSUNS4_Character_Manager.Misc {
                     TONE_SoundName_List.Add(Path.GetFileNameWithoutExtension(o.FileNames[x]));
                     TONE_SectionType_List.Add(0);
                     TONE_SectionTypeValues_List.Add(new byte[6] { 0x27, 0x84, 0x9F, 0x38, 0x00, 0x00 });
+                    TONE_MaskBytes_List.Add(PlaySound_bytes);
+                    TONE_Raw_List.Add(null);
                     TONE_SoundData_List.Add(File.ReadAllBytes(o.FileNames[x]));
                     TONE_MainVolume_List.Add(0);
                     TONE_OverlaySound_List.Add(true);
@@ -2491,8 +2660,7 @@ namespace NSUNS4_Character_Manager.Misc {
                     return;
                 }
                 string extension = Path.GetExtension(FilePath);
-                File.WriteAllBytes(FilePath, ConvertToFile(extension));
-                if (this.Visible) MessageBox.Show("File saved to " + FilePath + ".");
+                if (WriteBankFile(FilePath, extension) && this.Visible) MessageBox.Show("File saved to " + FilePath + ".");
             } else {
                 SaveFileAs();
             }
@@ -2537,8 +2705,7 @@ namespace NSUNS4_Character_Manager.Misc {
                 return;
             }
             string extension = Path.GetExtension(s.FileName);
-            File.WriteAllBytes(FilePath, ConvertToFile(extension));
-            if (basepath == "")
+            if (WriteBankFile(FilePath, extension) && basepath == "")
                 MessageBox.Show("File saved to " + FilePath + ".");
         }
 
@@ -2624,6 +2791,129 @@ namespace NSUNS4_Character_Manager.Misc {
             return output;
         }
 
+        // Collects the PACK section while saving. Each sound array is written once: sounds that shared
+        // audio in the opened bank (or were duplicated) keep pointing at one copy. New audio starts on the
+        // bank's alignment, with zero padding in between.
+        private class PackBuilder {
+            private readonly MemoryStream data = new MemoryStream();
+            private readonly Dictionary<byte[], int> offsets = new Dictionary<byte[], int>();
+            private readonly int alignment;
+
+            public PackBuilder(int alignment) {
+                this.alignment = Math.Max(1, alignment);
+            }
+
+            public int Add(byte[] sound) {
+                int offset;
+                if (offsets.TryGetValue(sound, out offset))
+                    return offset;
+                while (data.Length % alignment != 0)
+                    data.WriteByte(0);
+                offset = (int)data.Length;
+                data.Write(sound, 0, sound.Length);
+                offsets[sound] = offset;
+                return offset;
+            }
+
+            public byte[] ToArray() {
+                return data.ToArray();
+            }
+        }
+
+        // A sound entry the editor can read: two mask words, with the name, the audio reference
+        // (type 0, size 8) and the volume present. The rest of the settings are kept as one block.
+        private static bool IsPlaySoundEntry(byte[] bytes, int entry, int size) {
+            if (size < 0x20 || entry + size > bytes.Length)
+                return false;
+            uint mask0 = BitConverter.ToUInt32(bytes, entry + 4);
+            uint mask1 = BitConverter.ToUInt32(bytes, entry + 8);
+            if ((mask0 & 0x80000007) != 0x80000007 || (mask1 & 0x80000000) != 0)
+                return false;
+            int nameLength = bytes[entry + 0x0C];
+            if (nameLength == 0xFF)
+                return false;
+            int reference = entry + 0x0C + ((nameLength + 4) & ~3);
+            if (reference + 0x14 > entry + size)
+                return false;
+            return BitConverter.ToInt32(bytes, reference) == 0 && BitConverter.ToInt32(bytes, reference + 4) == 8;
+        }
+
+        // Builds one TONE entry exactly as it is saved. Sound data goes into pack.
+        private byte[] BuildToneSection(int x, PackBuilder pack) {
+            byte[] TONE_Section = new byte[0];
+            TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4]);
+            if (TONE_SectionType_List[x] == 2 && TONE_Raw_List[x] != null)
+                return (byte[])TONE_Raw_List[x].Clone();
+            if (TONE_SectionType_List[x] == 0) {
+                TONE_Section = Main.b_AddBytes(TONE_Section, TONE_MaskBytes_List[x]);
+                TONE_Section = Main.b_AddBytes(TONE_Section, TONE_SectionTypeValues_List[x]);
+                TONE_Section = Main.b_AddBytes(TONE_Section, new byte[1] { (byte)(TONE_SoundName_List[x].Length+1)});
+                TONE_Section = Main.b_AddBytes(TONE_Section, Encoding.ASCII.GetBytes(TONE_SoundName_List[x]));
+                if (TONE_Section.Length % 4 != 0) {
+                    do {
+                        if (TONE_Section.Length % 4 != 0)
+                            TONE_Section = Main.b_AddBytes(TONE_Section, new byte[1]);
+                    }
+                    while (TONE_Section.Length % 4 != 0);
+                }
+                else {
+                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4]);
+                }
+                TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4]);
+                TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4] { 8, 0, 0, 0 });
+                if (TONE_SoundData_List[x].Length > 4) {
+                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(pack.Add(TONE_SoundData_List[x])));
+                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_SoundData_List[x].Length));
+                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_MainVolume_List[x]));
+                }
+                else {
+                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[8]);
+                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_MainVolume_List[x]));
+                }
+                TONE_Section = Main.b_AddBytes(TONE_Section, TONE_SoundSettings_List[x]);
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(!TONE_OverlaySound_List[x]));
+                TONE_Section = Main.b_AddBytes(TONE_Section, new byte[3]);
+            }
+            else if (TONE_SectionType_List[x] == 1) {
+                TONE_Section = Main.b_AddBytes(TONE_Section, Randomizer_bytes);
+                TONE_Section = Main.b_AddBytes(TONE_Section, TONE_SectionTypeValues_List[x]);
+                TONE_Section = Main.b_AddBytes(TONE_Section, new byte[1] { (byte)(TONE_SoundName_List[x].Length + 1) });
+                TONE_Section = Main.b_AddBytes(TONE_Section, Encoding.ASCII.GetBytes(TONE_SoundName_List[x]));
+                do {
+                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[1]);
+                }
+                while (TONE_Section.Length % 4 != 0);
+                TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4] { 1, 0, 0, 0 });
+                int Randomizer_Length = (TONE_RandomizerSectionCount_List[x] * 0x10) + 0x08;
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(Randomizer_Length));
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk1_List[x]));
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerSectionCount_List[x]));
+                for (int c = 0; c< TONE_RandomizerSectionCount_List[x]; c++) {
+                    if (c != TONE_RandomizerSectionCount_List[x]-1)
+                        TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(c+1));
+                    else
+                        TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4] { 0, 0, 0, 0 });
+                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerOneSection_unk_List[x][c]));
+                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerOneSection_PlayChance_List[x][c]));
+                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerOneSection_SoundID_List[x][c]));
+                }
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk2_List[x]));
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk3_List[x]));
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk4_List[x]));
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk5_List[x]));
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk6_List[x]));
+                // Same last setting as sound entries (read into OverlaySound on open); stock looping random sounds store 1 here.
+                TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_OverlaySound_List[x] ? 0 : 1));
+                if (RandomizerTrailingPad)
+                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[3]);
+
+            }
+            else if (TONE_SectionType_List[x] == 2) {
+                TONE_Section = Main.b_AddBytes(TONE_Section, new byte[8] { 0x01, 0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00 });
+            }
+            return TONE_Section;
+        }
+
         public byte[] ConvertToFile(string extension) {
             byte[] ConvertedFile = new byte[0];
             if (XfbinHeader && extension.Contains("xfbin"))
@@ -2654,75 +2944,11 @@ namespace NSUNS4_Character_Manager.Misc {
                 TONE_ptr.Add(ConvertedFile.Length);
                 ConvertedFile = Main.b_AddBytes(ConvertedFile, new byte[8]);
             }
-            byte[] PACK_SECTION = new byte[0];
+            PackBuilder pack = new PackBuilder(PackAlignment);
+            List<byte[]> builtEntries = new List<byte[]>();
             for (int x = 0; x < TONE_SoundName_List.Count; x++) {
-                byte[] TONE_Section = new byte[0];
-                TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4]);
-                if (TONE_SectionType_List[x] == 0) {
-                    TONE_Section = Main.b_AddBytes(TONE_Section, PlaySound_bytes);
-                    TONE_Section = Main.b_AddBytes(TONE_Section, TONE_SectionTypeValues_List[x]);
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[1] { (byte)(TONE_SoundName_List[x].Length+1)});
-                    TONE_Section = Main.b_AddBytes(TONE_Section, Encoding.ASCII.GetBytes(TONE_SoundName_List[x]));
-                    if (TONE_Section.Length % 4 != 0) {
-                        do {
-                            if (TONE_Section.Length % 4 != 0)
-                                TONE_Section = Main.b_AddBytes(TONE_Section, new byte[1]);
-                        }
-                        while (TONE_Section.Length % 4 != 0);
-                    }
-                    else {
-                        TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4]);
-                    }
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4]);
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4] { 8, 0, 0, 0 });
-                    if (TONE_SoundData_List[x].Length > 4) {
-                        TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(PACK_SECTION.Length));
-                        TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_SoundData_List[x].Length));
-                        TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_MainVolume_List[x]));
-                        PACK_SECTION = Main.b_AddBytes(PACK_SECTION, TONE_SoundData_List[x]);
-                    }
-                    else {
-                        TONE_Section = Main.b_AddBytes(TONE_Section, new byte[12]);
-                    }
-                    TONE_Section = Main.b_AddBytes(TONE_Section, TONE_SoundSettings_List[x]);
-                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(!TONE_OverlaySound_List[x]));
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[3]);
-                }
-                else if (TONE_SectionType_List[x] == 1) {
-                    TONE_Section = Main.b_AddBytes(TONE_Section, Randomizer_bytes);
-                    TONE_Section = Main.b_AddBytes(TONE_Section, TONE_SectionTypeValues_List[x]);
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[1] { (byte)(TONE_SoundName_List[x].Length + 1) });
-                    TONE_Section = Main.b_AddBytes(TONE_Section, Encoding.ASCII.GetBytes(TONE_SoundName_List[x]));
-                    do {
-                        TONE_Section = Main.b_AddBytes(TONE_Section, new byte[1]);
-                    }
-                    while (TONE_Section.Length % 4 != 0);
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4] { 1, 0, 0, 0 });
-                    int Randomizer_Length = (TONE_RandomizerSectionCount_List[x] * 0x10) + 0x08;
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4] { (byte)Randomizer_Length, 0, 0, 0 });
-                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk1_List[x]));
-                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerSectionCount_List[x]));
-                    for (int c = 0; c< TONE_RandomizerSectionCount_List[x]; c++) {
-                        if (c != TONE_RandomizerSectionCount_List[x]-1)
-                            TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(c+1));
-                        else
-                            TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4] { 0, 0, 0, 0 });
-                        TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerOneSection_unk_List[x][c]));
-                        TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerOneSection_PlayChance_List[x][c]));
-                        TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerOneSection_SoundID_List[x][c]));
-                    }
-                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk2_List[x]));
-                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk3_List[x]));
-                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk4_List[x]));
-                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk5_List[x]));
-                    TONE_Section = Main.b_AddBytes(TONE_Section, BitConverter.GetBytes(TONE_RandomizerUnk6_List[x]));
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[4] { 0, 0, 0, 0 });
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[3]);
-
-                }
-                else if (TONE_SectionType_List[x] == 2) {
-                    TONE_Section = Main.b_AddBytes(TONE_Section, new byte[8] { 0x01, 0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00 });
-                }
+                byte[] TONE_Section = BuildToneSection(x, pack);
+                builtEntries.Add(TONE_Section);
                 ConvertedFile = Main.b_AddBytes(ConvertedFile, TONE_Section);
                 TONE_length.Add(ConvertedFile.Length - TONE_Length_ptr - 0x08 - TONE_Section.Length);
                 TONE_size.Add(TONE_Section.Length);
@@ -2731,6 +2957,7 @@ namespace NSUNS4_Character_Manager.Misc {
             }
             ConvertedFile = Main.b_ReplaceBytes(ConvertedFile, BitConverter.GetBytes(ConvertedFile.Length- TONE_Length_ptr-0x08), TONE_Length_ptr + 4);
             int Tone_len = ConvertedFile.Length - TONE_Length_ptr - 0x08;
+            byte[] PACK_SECTION = pack.ToArray();
             ConvertedFile = Main.b_AddBytes(ConvertedFile, JUNK_fileBytes);
             ConvertedFile = Main.b_AddBytes(ConvertedFile, Encoding.ASCII.GetBytes("PACK"));
             ConvertedFile = Main.b_AddBytes(ConvertedFile, BitConverter.GetBytes(PACK_SECTION.Length));
@@ -2747,7 +2974,88 @@ namespace NSUNS4_Character_Manager.Misc {
                 ConvertedFile = Main.b_ReplaceBytes(ConvertedFile, BitConverter.GetBytes(ConvertedFile.Length - NUS3_Length_ptr+4), NUS3_Length_ptr - 0x10,1);
                 ConvertedFile = Main.b_AddBytes(ConvertedFile, new byte[0x14] { 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x02, 0x00, 0x79, 0x18, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x00, 0x00 });
             }
+            VerifyBank(ConvertedFile, NUS3_Length_ptr, XfbinHeader && extension.Contains("xfbin"), builtEntries, PACK_SECTION);
             return ConvertedFile;
+        }
+
+        // Reads the built bank back the way the game does and checks it before anything is written:
+        // section table and sizes, every TONE entry, every sound's audio in PACK, and the xfbin chunk sizes.
+        private void VerifyBank(byte[] file, int nus3, bool xfbin, List<byte[]> entries, byte[] pack) {
+            Func<int, int> le = o => BitConverter.ToInt32(file, o);
+            Func<int, int> be = o => (file[o] << 24) | (file[o + 1] << 16) | (file[o + 2] << 8) | file[o + 3];
+            int footer = xfbin ? 0x14 : 0;
+            if (Encoding.ASCII.GetString(file, nus3, 4) != "NUS3")
+                throw new InvalidDataException("The NUS3 header is missing.");
+            int nus3End = nus3 + 8 + le(nus3 + 4);
+            if (nus3End != file.Length - footer)
+                throw new InvalidDataException("The NUS3 size does not match the bank.");
+            if (xfbin && (be(nus3 - 4) != nus3End - nus3 || be(nus3 - 0x10) != nus3End - nus3 + 4))
+                throw new InvalidDataException("The xfbin chunk sizes do not match the bank.");
+
+            int count = le(nus3 + 0x14);
+            int pos = nus3 + 0x18 + 8 * count;
+            int toneStart = -1, toneSize = 0, packStart = -1, packSize = 0;
+            for (int i = 0; i < count; i++) {
+                string tag = Encoding.ASCII.GetString(file, nus3 + 0x18 + 8 * i, 4);
+                int size = le(nus3 + 0x1C + 8 * i);
+                if (pos + 8 + size > nus3End || Encoding.ASCII.GetString(file, pos, 4) != tag || le(pos + 4) != size)
+                    throw new InvalidDataException("Section " + tag.Trim() + " does not match the section table.");
+                if (tag == "TONE") { toneStart = pos + 8; toneSize = size; }
+                if (tag == "PACK") { packStart = pos + 8; packSize = size; }
+                pos += 8 + size;
+            }
+            if (pos != nus3End || toneStart < 0 || packStart < 0)
+                throw new InvalidDataException("The bank's sections do not add up.");
+            if (packSize != pack.Length || !SameBytes(file, packStart, pack, 0, packSize))
+                throw new InvalidDataException("The PACK section was not written correctly.");
+
+            if (le(toneStart) != entries.Count)
+                throw new InvalidDataException("The TONE entry count is wrong.");
+            for (int x = 0; x < entries.Count; x++) {
+                int offset = le(toneStart + 4 + 8 * x);
+                int size = le(toneStart + 8 + 8 * x);
+                if (size != entries[x].Length || offset < 0 || offset + size > toneSize
+                    || !SameBytes(file, toneStart + offset, entries[x], 0, size))
+                    throw new InvalidDataException("Sound entry " + x + " (" + TONE_SoundName_List[x] + ") was not written correctly.");
+                if (TONE_SectionType_List[x] != 0 || TONE_SoundData_List[x].Length <= 4)
+                    continue;
+                byte[] record = entries[x];
+                int field = 12 + ((record[12] + 4) & ~3);
+                int soundOffset = BitConverter.ToInt32(record, field + 8);
+                int soundSize = BitConverter.ToInt32(record, field + 12);
+                byte[] sound = TONE_SoundData_List[x];
+                if (BitConverter.ToInt32(record, field) != 0 || BitConverter.ToInt32(record, field + 4) != 8 || soundSize != sound.Length
+                    || soundOffset < 0 || soundOffset + soundSize > pack.Length || !SameBytes(pack, soundOffset, sound, 0, soundSize))
+                    throw new InvalidDataException("The audio of sound entry " + x + " (" + TONE_SoundName_List[x] + ") does not match.");
+            }
+        }
+
+        private static bool SameBytes(byte[] a, int aOffset, byte[] b, int bOffset, int length) {
+            if (aOffset < 0 || bOffset < 0 || aOffset + length > a.Length || bOffset + length > b.Length)
+                return false;
+            for (int i = 0; i < length; i++)
+                if (a[aOffset + i] != b[bOffset + i])
+                    return false;
+            return true;
+        }
+
+        // Builds and checks the bank, writes it, then reads the file back to make sure it is what was built.
+        private bool WriteBankFile(string path, string extension) {
+            byte[] bytes;
+            try {
+                bytes = ConvertToFile(extension);
+            }
+            catch (Exception ex) {
+                MessageBox.Show("The file was not saved because the rebuilt bank failed its integrity check:\n\n" + ex.Message, "Save failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            File.WriteAllBytes(path, bytes);
+            byte[] written = File.ReadAllBytes(path);
+            if (written.Length != bytes.Length || !SameBytes(written, 0, bytes, 0, bytes.Length)) {
+                MessageBox.Show("The file on disk does not match the saved bank. Restore it from " + Path.GetFileName(path) + ".backup if one was made.", "Save failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+            return true;
         }
 
         private void tabPage2_Click(object sender, EventArgs e) {

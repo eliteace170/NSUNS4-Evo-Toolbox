@@ -1,4 +1,4 @@
-
+﻿
 namespace NSUNS4_Character_Manager.Misc {
     partial class Tool_nus3bankEditor_v2 {
         /// <summary>
@@ -64,7 +64,9 @@ namespace NSUNS4_Character_Manager.Misc {
             this.label43 = new System.Windows.Forms.Label();
             this.unk1_v = new System.Windows.Forms.NumericUpDown();
             this.button14 = new System.Windows.Forms.Button();
-            this.unk1_r_v = new System.Windows.Forms.NumericUpDown();
+            this.playRuleComboBox = new System.Windows.Forms.ComboBox();
+            this.playRuleHintLabel = new System.Windows.Forms.Label();
+            this.buttonAdvancedSettings = new System.Windows.Forms.Button();
             this.label42 = new System.Windows.Forms.Label();
             this.label41 = new System.Windows.Forms.Label();
             this.unk2_v = new System.Windows.Forms.NumericUpDown();
@@ -97,6 +99,8 @@ namespace NSUNS4_Character_Manager.Misc {
             this.batchImportMatchedRawToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.batchImportMatchedConvertWavToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.randomizersToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.removeAllSoundDataToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.equalizeRandomizerChancesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.infoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.supportedFormatsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -120,7 +124,6 @@ namespace NSUNS4_Character_Manager.Misc {
             ((System.ComponentModel.ISupportInitialize)(this.unk4_v)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unk3_v)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unk1_v)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.unk1_r_v)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.unk2_v)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.PlayChance_v)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.SoundID_v)).BeginInit();
@@ -170,6 +173,17 @@ namespace NSUNS4_Character_Manager.Misc {
             this.button4.Text = "Search";
             this.button4.UseVisualStyleBackColor = true;
             this.button4.Click += new System.EventHandler(this.button4_Click);
+            // 
+            // buttonAdvancedSettings
+            // 
+            this.buttonAdvancedSettings.Location = new System.Drawing.Point(2, 155);
+            this.buttonAdvancedSettings.Name = "buttonAdvancedSettings";
+            this.buttonAdvancedSettings.Size = new System.Drawing.Size(403, 44);
+            this.buttonAdvancedSettings.TabIndex = 30;
+            this.buttonAdvancedSettings.Text = "Advanced settings (pitch, filters, fades, effect sends...)";
+            this.buttonAdvancedSettings.UseVisualStyleBackColor = true;
+            this.toolTip1.SetToolTip(this.buttonAdvancedSettings, "Shows every value stored for this sound, with what each one does.");
+            this.buttonAdvancedSettings.Click += new System.EventHandler(this.buttonAdvancedSettings_Click);
             // 
             // button5
             // 
@@ -262,6 +276,7 @@ namespace NSUNS4_Character_Manager.Misc {
             this.tabPage1.Controls.Add(this.button9);
             this.tabPage1.Controls.Add(this.label4);
             this.tabPage1.Controls.Add(this.Volume_v);
+            this.tabPage1.Controls.Add(this.buttonAdvancedSettings);
             this.tabPage1.Controls.Add(this.button5);
             this.tabPage1.Location = new System.Drawing.Point(4, 22);
             this.tabPage1.Name = "tabPage1";
@@ -444,6 +459,7 @@ namespace NSUNS4_Character_Manager.Misc {
             this.label4.Size = new System.Drawing.Size(42, 13);
             this.label4.TabIndex = 11;
             this.label4.Text = "Volume";
+            this.toolTip1.SetToolTip(this.label4, "Volume in decibels. 0 plays the sound as recorded; -6 is about half as loud.");
             // 
             // Volume_v
             // 
@@ -474,7 +490,8 @@ namespace NSUNS4_Character_Manager.Misc {
             this.tabPage2.Controls.Add(this.label43);
             this.tabPage2.Controls.Add(this.unk1_v);
             this.tabPage2.Controls.Add(this.button14);
-            this.tabPage2.Controls.Add(this.unk1_r_v);
+            this.tabPage2.Controls.Add(this.playRuleComboBox);
+            this.tabPage2.Controls.Add(this.playRuleHintLabel);
             this.tabPage2.Controls.Add(this.label42);
             this.tabPage2.Controls.Add(this.label41);
             this.tabPage2.Controls.Add(this.unk2_v);
@@ -502,12 +519,13 @@ namespace NSUNS4_Character_Manager.Misc {
             this.label46.Name = "label46";
             this.label46.Size = new System.Drawing.Size(33, 13);
             this.label46.TabIndex = 92;
-            this.label46.Text = "Unk5";
+            this.label46.Text = "High-pass (0-1)";
+            this.toolTip1.SetToolTip(this.label46, "1 = off. Lower values cut low frequencies.");
             // 
             // unk5_v
             // 
             this.unk5_v.DecimalPlaces = 3;
-            this.unk5_v.Location = new System.Drawing.Point(44, 277);
+            this.unk5_v.Location = new System.Drawing.Point(110, 277);
             this.unk5_v.Maximum = new decimal(new int[] {
             500000,
             0,
@@ -529,12 +547,13 @@ namespace NSUNS4_Character_Manager.Misc {
             this.label45.Name = "label45";
             this.label45.Size = new System.Drawing.Size(33, 13);
             this.label45.TabIndex = 90;
-            this.label45.Text = "Unk4";
+            this.label45.Text = "Low-pass (0-1)";
+            this.toolTip1.SetToolTip(this.label45, "1 = off. Lower values cut high frequencies.");
             // 
             // unk4_v
             // 
             this.unk4_v.DecimalPlaces = 3;
-            this.unk4_v.Location = new System.Drawing.Point(44, 258);
+            this.unk4_v.Location = new System.Drawing.Point(110, 258);
             this.unk4_v.Maximum = new decimal(new int[] {
             500000,
             0,
@@ -556,12 +575,13 @@ namespace NSUNS4_Character_Manager.Misc {
             this.label44.Name = "label44";
             this.label44.Size = new System.Drawing.Size(33, 13);
             this.label44.TabIndex = 88;
-            this.label44.Text = "Unk3";
+            this.label44.Text = "Pitch (cents)";
+            this.toolTip1.SetToolTip(this.label44, "100 cents = 1 semitone. 0 = unchanged.");
             // 
             // unk3_v
             // 
             this.unk3_v.DecimalPlaces = 3;
-            this.unk3_v.Location = new System.Drawing.Point(44, 238);
+            this.unk3_v.Location = new System.Drawing.Point(110, 238);
             this.unk3_v.Maximum = new decimal(new int[] {
             500000,
             0,
@@ -583,12 +603,13 @@ namespace NSUNS4_Character_Manager.Misc {
             this.label43.Name = "label43";
             this.label43.Size = new System.Drawing.Size(33, 13);
             this.label43.TabIndex = 86;
-            this.label43.Text = "Unk1";
+            this.label43.Text = "Volume (dB)";
+            this.toolTip1.SetToolTip(this.label43, "Volume of the whole list in decibels. 0 = unchanged.");
             // 
             // unk1_v
             // 
             this.unk1_v.DecimalPlaces = 3;
-            this.unk1_v.Location = new System.Drawing.Point(44, 197);
+            this.unk1_v.Location = new System.Drawing.Point(110, 197);
             this.unk1_v.Maximum = new decimal(new int[] {
             500000,
             0,
@@ -613,17 +634,30 @@ namespace NSUNS4_Character_Manager.Misc {
             this.button14.UseVisualStyleBackColor = true;
             this.button14.Click += new System.EventHandler(this.button14_Click);
             // 
-            // unk1_r_v
+            // playRuleComboBox
             // 
-            this.unk1_r_v.Location = new System.Drawing.Point(307, 48);
-            this.unk1_r_v.Maximum = new decimal(new int[] {
-            65535,
-            0,
-            0,
-            0});
-            this.unk1_r_v.Name = "unk1_r_v";
-            this.unk1_r_v.Size = new System.Drawing.Size(96, 20);
-            this.unk1_r_v.TabIndex = 83;
+            this.playRuleComboBox.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.playRuleComboBox.DropDownWidth = 340;
+            this.playRuleComboBox.FormattingEnabled = true;
+            this.playRuleComboBox.Items.AddRange(new object[] {
+            "0 - Always (roll Play chance)",
+            "1 - Unless the previous sound played (then stop the list)",
+            "2 - Stop the list here",
+            "3 - Unless the previous sound played (then skip this one)"});
+            this.playRuleComboBox.Location = new System.Drawing.Point(307, 48);
+            this.playRuleComboBox.Name = "playRuleComboBox";
+            this.playRuleComboBox.Size = new System.Drawing.Size(96, 21);
+            this.playRuleComboBox.TabIndex = 83;
+            this.toolTip1.SetToolTip(this.playRuleComboBox, "Decides whether this sound in the list plays. The game checks the list in order:\r\n0 = roll Play chance and play.\r\n1 = if the previous sound played, stop the list; otherwise roll and play.\r\n2 = stop the list here.\r\n3 = if the previous sound played, skip this one; otherwise roll and play.");
+            // 
+            // playRuleHintLabel
+            // 
+            this.playRuleHintLabel.ForeColor = System.Drawing.Color.DimGray;
+            this.playRuleHintLabel.Location = new System.Drawing.Point(239, 76);
+            this.playRuleHintLabel.Name = "playRuleHintLabel";
+            this.playRuleHintLabel.Size = new System.Drawing.Size(164, 88);
+            this.playRuleHintLabel.TabIndex = 91;
+            this.playRuleHintLabel.Text = "Sound ID: another entry in this bank. Play chance: 1 = always, 0.5 = half the time. Play rule: hover it for details. The values below apply to the whole list.";
             // 
             // label42
             // 
@@ -632,7 +666,7 @@ namespace NSUNS4_Character_Manager.Misc {
             this.label42.Name = "label42";
             this.label42.Size = new System.Drawing.Size(27, 13);
             this.label42.TabIndex = 82;
-            this.label42.Text = "Unk";
+            this.label42.Text = "Play rule";
             // 
             // label41
             // 
@@ -641,12 +675,13 @@ namespace NSUNS4_Character_Manager.Misc {
             this.label41.Name = "label41";
             this.label41.Size = new System.Drawing.Size(33, 13);
             this.label41.TabIndex = 80;
-            this.label41.Text = "Unk2";
+            this.label41.Text = "Unused";
+            this.toolTip1.SetToolTip(this.label41, "The game only reports this value; it never changes playback.");
             // 
             // unk2_v
             // 
             this.unk2_v.DecimalPlaces = 3;
-            this.unk2_v.Location = new System.Drawing.Point(44, 218);
+            this.unk2_v.Location = new System.Drawing.Point(110, 218);
             this.unk2_v.Maximum = new decimal(new int[] {
             500000,
             0,
@@ -800,6 +835,7 @@ namespace NSUNS4_Character_Manager.Misc {
             this.exportToolStripMenuItem,
             this.importToolStripMenuItem,
             this.randomizersToolStripMenuItem,
+            this.toolsToolStripMenuItem,
             this.infoToolStripMenuItem,
             this.batchImportProgressBar});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
@@ -944,6 +980,23 @@ namespace NSUNS4_Character_Manager.Misc {
             this.equalizeRandomizerChancesToolStripMenuItem.Text = "Equalize all cue chances";
             this.equalizeRandomizerChancesToolStripMenuItem.Click += new System.EventHandler(this.equalizeRandomizerChancesToolStripMenuItem_Click);
             // 
+            // toolsToolStripMenuItem
+            // 
+            this.toolsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.removeAllSoundDataToolStripMenuItem});
+            this.toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
+            this.toolsToolStripMenuItem.Size = new System.Drawing.Size(46, 20);
+            this.toolsToolStripMenuItem.Text = "Tools";
+            // 
+            // removeAllSoundDataToolStripMenuItem
+            // 
+            this.removeAllSoundDataToolStripMenuItem.Enabled = false;
+            this.removeAllSoundDataToolStripMenuItem.Name = "removeAllSoundDataToolStripMenuItem";
+            this.removeAllSoundDataToolStripMenuItem.Size = new System.Drawing.Size(250, 22);
+            this.removeAllSoundDataToolStripMenuItem.Text = "Remove all sound data (keep names)";
+            this.removeAllSoundDataToolStripMenuItem.ToolTipText = "Empties the audio of every sound but keeps each entry, its name and its settings, so the bank is ready for new sounds. Nothing changes on disk until you save.";
+            this.removeAllSoundDataToolStripMenuItem.Click += new System.EventHandler(this.removeAllSoundDataToolStripMenuItem_Click);
+            // 
             // infoToolStripMenuItem
             // 
             this.infoToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -1086,7 +1139,6 @@ namespace NSUNS4_Character_Manager.Misc {
             ((System.ComponentModel.ISupportInitialize)(this.unk4_v)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unk3_v)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unk1_v)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.unk1_r_v)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.unk2_v)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.PlayChance_v)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.SoundID_v)).EndInit();
@@ -1136,6 +1188,8 @@ namespace NSUNS4_Character_Manager.Misc {
         private System.Windows.Forms.ToolStripMenuItem exportAllSoundsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem importToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem randomizersToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem toolsToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem removeAllSoundDataToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem equalizeRandomizerChancesToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem batchImportingToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem batchImportMatchedRawToolStripMenuItem;
@@ -1155,7 +1209,9 @@ namespace NSUNS4_Character_Manager.Misc {
         private System.Windows.Forms.Label label43;
         private System.Windows.Forms.NumericUpDown unk1_v;
         private System.Windows.Forms.Button button14;
-        private System.Windows.Forms.NumericUpDown unk1_r_v;
+        private System.Windows.Forms.ComboBox playRuleComboBox;
+        private System.Windows.Forms.Label playRuleHintLabel;
+        private System.Windows.Forms.Button buttonAdvancedSettings;
         private System.Windows.Forms.Label label42;
         private System.Windows.Forms.Label label41;
         private System.Windows.Forms.NumericUpDown unk2_v;

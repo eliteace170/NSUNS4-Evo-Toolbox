@@ -88,100 +88,108 @@ namespace NSUNS4_Character_Manager.Tools {
             OpenFile();
         }
         public void OpenFile(string basepath = "") {
-            OpenFileDialog o = new OpenFileDialog();
+            listBox1.BeginUpdate();
+            try
             {
-                o.DefaultExt = ".xfbin";
-                o.Filter = "*.xfbin|*.xfbin";
+                OpenFileDialog o = new OpenFileDialog();
+                {
+                    o.DefaultExt = ".xfbin";
+                    o.Filter = "*.xfbin|*.xfbin";
+                }
+                if (basepath != "") {
+                    o.FileName = basepath;
+                } else {
+                    o.ShowDialog();
+                }
+                if (!(o.FileName != "") || !File.Exists(o.FileName)) {
+                    return;
+                }
+                ClearFile();
+                FileOpen = true;
+                FilePath = o.FileName;
+                byte[] FileBytes = File.ReadAllBytes(FilePath);
+                EntryCount = Main.b_ReadInt(FileBytes, 0x12C);
+                for (int x2 = 0; x2 < EntryCount; x2++) {
+                    long _ptr = 0x130 + 0xB0 * x2;
+
+                    string ConditionName = Main.b_ReadString(FileBytes, (int)_ptr);
+                    int ConditionDuration = Main.b_ReadInt(FileBytes, (int)_ptr + 0x40);
+                    float ConditionATK = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x44);
+                    float ConditionDEF = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x48);
+                    float ConditionSPD = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x4C);
+                    float ConditionSPT_ATK = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x50);
+                    float ConditionHP_Recover = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x54);
+                    float ConditionPoison = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x58);
+                    float ConditionChakra_Recover = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x5C);
+                    float ConditionChakra_Shave = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x60);
+                    float ConditionChakra_Revival = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x64);
+                    float ConditionChakra_Drain = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x6C);
+                    float ConditionUnused68 = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x68);
+                    float ConditionChakra = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x70);
+                    float ConditionChakra_Usage = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x74);
+                    float ConditionSupport = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x78);
+                    float ConditionTeam = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x7C);
+                    float ConditionGuardBreak = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x80);
+                    float ConditionDodge = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x84);
+                    bool ConditionProjectile = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x88));
+                    bool ConditionAutoDodge = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x8A));
+                    bool ConditionSeal = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x8C));
+                    bool ConditionSleep = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x8E));
+                    bool ConditionStun = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x90));
+
+                    int ConditionFlashingType = Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x92);
+                    float ConditionFlashing_R_channel = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x94);
+                    float ConditionFlashing_G_channel = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x98);
+                    float ConditionFlashing_B_channel = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x9C);
+                    float ConditionFlashing_unknown1 = Main.b_ReadFloat(FileBytes, (int)_ptr + 0xA0);
+                    float ConditionFlashing_Interval = Main.b_ReadFloat(FileBytes, (int)_ptr + 0xA4);
+                    float ConditionFlashing_unknown2 = Main.b_ReadFloat(FileBytes, (int)_ptr + 0xA8);
+                    float ConditionFlashing_Opacity = Main.b_ReadFloat(FileBytes, (int)_ptr + 0xAC);
+
+
+                    ConditionName_List.Add(ConditionName);
+                    ConditionDuration_List.Add(ConditionDuration);
+                    ConditionATK_List.Add(ConditionATK);
+                    ConditionDEF_List.Add(ConditionDEF);
+                    ConditionSPD_List.Add(ConditionSPD);
+                    ConditionSPT_ATK_List.Add(ConditionSPT_ATK);
+                    ConditionHP_Recover_List.Add(ConditionHP_Recover);
+                    ConditionPoison_List.Add(ConditionPoison);
+                    ConditionChakra_Recover_List.Add(ConditionChakra_Recover);
+                    ConditionChakra_Shave_List.Add(ConditionChakra_Shave);
+                    ConditionChakra_Revival_List.Add(ConditionChakra_Revival);
+                    ConditionChakra_Drain_List.Add(ConditionChakra_Drain);
+                    ConditionUnused68_List.Add(ConditionUnused68);
+                    ConditionChakra_List.Add(ConditionChakra);
+                    ConditionChakra_Usage_List.Add(ConditionChakra_Usage);
+                    ConditionSupport_List.Add(ConditionSupport);
+                    ConditionTeam_List.Add(ConditionTeam);
+                    ConditionGuardBreak_List.Add(ConditionGuardBreak);
+                    ConditionDodge_List.Add(ConditionDodge);
+                    ConditionProjectile_List.Add(ConditionProjectile);
+                    ConditionAutoDodge_List.Add(ConditionAutoDodge);
+                    ConditionSeal_List.Add(ConditionSeal);
+                    ConditionSleep_List.Add(ConditionSleep);
+                    ConditionStun_List.Add(ConditionStun);
+                    ConditionFlashingType_List.Add(ConditionFlashingType);
+                    ConditionR_channel_List.Add(ConditionFlashing_R_channel);
+                    ConditionG_channel_List.Add(ConditionFlashing_G_channel);
+                    ConditionB_channel_List.Add(ConditionFlashing_B_channel);
+                    ConditionUnknown1_List.Add(ConditionFlashing_unknown1);
+                    ConditionFlashingInterval_List.Add(ConditionFlashing_Interval);
+                    ConditionUnknown2_List.Add(ConditionFlashing_unknown2);
+                    ConditionOpacity_List.Add(ConditionFlashing_Opacity);
+
+                }
+
+                for (int x = 0; x < EntryCount; x++) {
+                    string NewItem = ConditionName_List[x];
+                    listBox1.Items.Add(NewItem);
+                }
             }
-            if (basepath != "") {
-                o.FileName = basepath;
-            } else {
-                o.ShowDialog();
-            }
-            if (!(o.FileName != "") || !File.Exists(o.FileName)) {
-                return;
-            }
-            ClearFile();
-            FileOpen = true;
-            FilePath = o.FileName;
-            byte[] FileBytes = File.ReadAllBytes(FilePath);
-            EntryCount = Main.b_ReadInt(FileBytes, 0x12C);
-            for (int x2 = 0; x2 < EntryCount; x2++) {
-                long _ptr = 0x130 + 0xB0 * x2;
-
-                string ConditionName = Main.b_ReadString(FileBytes, (int)_ptr);
-                int ConditionDuration = Main.b_ReadInt(FileBytes, (int)_ptr + 0x40);
-                float ConditionATK = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x44);
-                float ConditionDEF = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x48);
-                float ConditionSPD = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x4C);
-                float ConditionSPT_ATK = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x50);
-                float ConditionHP_Recover = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x54);
-                float ConditionPoison = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x58);
-                float ConditionChakra_Recover = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x5C);
-                float ConditionChakra_Shave = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x60);
-                float ConditionChakra_Revival = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x64);
-                float ConditionChakra_Drain = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x6C);
-                float ConditionUnused68 = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x68);
-                float ConditionChakra = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x70);
-                float ConditionChakra_Usage = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x74);
-                float ConditionSupport = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x78);
-                float ConditionTeam = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x7C);
-                float ConditionGuardBreak = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x80);
-                float ConditionDodge = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x84);
-                bool ConditionProjectile = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x88));
-                bool ConditionAutoDodge = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x8A));
-                bool ConditionSeal = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x8C));
-                bool ConditionSleep = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x8E));
-                bool ConditionStun = Convert.ToBoolean(Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x90));
-
-                int ConditionFlashingType = Main.b_ReadIntFromTwoBytes(FileBytes, (int)_ptr + 0x92);
-                float ConditionFlashing_R_channel = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x94);
-                float ConditionFlashing_G_channel = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x98);
-                float ConditionFlashing_B_channel = Main.b_ReadFloat(FileBytes, (int)_ptr + 0x9C);
-                float ConditionFlashing_unknown1 = Main.b_ReadFloat(FileBytes, (int)_ptr + 0xA0);
-                float ConditionFlashing_Interval = Main.b_ReadFloat(FileBytes, (int)_ptr + 0xA4);
-                float ConditionFlashing_unknown2 = Main.b_ReadFloat(FileBytes, (int)_ptr + 0xA8);
-                float ConditionFlashing_Opacity = Main.b_ReadFloat(FileBytes, (int)_ptr + 0xAC);
-
-
-                ConditionName_List.Add(ConditionName);
-                ConditionDuration_List.Add(ConditionDuration);
-                ConditionATK_List.Add(ConditionATK);
-                ConditionDEF_List.Add(ConditionDEF);
-                ConditionSPD_List.Add(ConditionSPD);
-                ConditionSPT_ATK_List.Add(ConditionSPT_ATK);
-                ConditionHP_Recover_List.Add(ConditionHP_Recover);
-                ConditionPoison_List.Add(ConditionPoison);
-                ConditionChakra_Recover_List.Add(ConditionChakra_Recover);
-                ConditionChakra_Shave_List.Add(ConditionChakra_Shave);
-                ConditionChakra_Revival_List.Add(ConditionChakra_Revival);
-                ConditionChakra_Drain_List.Add(ConditionChakra_Drain);
-                ConditionUnused68_List.Add(ConditionUnused68);
-                ConditionChakra_List.Add(ConditionChakra);
-                ConditionChakra_Usage_List.Add(ConditionChakra_Usage);
-                ConditionSupport_List.Add(ConditionSupport);
-                ConditionTeam_List.Add(ConditionTeam);
-                ConditionGuardBreak_List.Add(ConditionGuardBreak);
-                ConditionDodge_List.Add(ConditionDodge);
-                ConditionProjectile_List.Add(ConditionProjectile);
-                ConditionAutoDodge_List.Add(ConditionAutoDodge);
-                ConditionSeal_List.Add(ConditionSeal);
-                ConditionSleep_List.Add(ConditionSleep);
-                ConditionStun_List.Add(ConditionStun);
-                ConditionFlashingType_List.Add(ConditionFlashingType);
-                ConditionR_channel_List.Add(ConditionFlashing_R_channel);
-                ConditionG_channel_List.Add(ConditionFlashing_G_channel);
-                ConditionB_channel_List.Add(ConditionFlashing_B_channel);
-                ConditionUnknown1_List.Add(ConditionFlashing_unknown1);
-                ConditionFlashingInterval_List.Add(ConditionFlashing_Interval);
-                ConditionUnknown2_List.Add(ConditionFlashing_unknown2);
-                ConditionOpacity_List.Add(ConditionFlashing_Opacity);
-
-            }
-
-            for (int x = 0; x < EntryCount; x++) {
-                string NewItem = ConditionName_List[x];
-                listBox1.Items.Add(NewItem);
+            finally
+            {
+                listBox1.EndUpdate();
             }
         }
 

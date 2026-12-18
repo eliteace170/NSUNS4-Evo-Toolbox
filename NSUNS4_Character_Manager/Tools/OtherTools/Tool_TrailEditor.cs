@@ -877,54 +877,6 @@ namespace NSUNS4_Character_Manager
             return header;
         }
 
-        private XfbinParserPageDefinition BuildPageDefinition(TrailChunkState chunk)
-        {
-            XfbinParserPageDefinition definition = chunk.OriginalDefinition == null ? new XfbinParserPageDefinition() : chunk.OriginalDefinition.Clone();
-            definition.ChunkReferences = definition.ChunkReferences ?? new List<object>();
-            definition.ChunkMaps = chunk.MapEntries.Select(x => new XfbinParserChunkMap
-            {
-                Name = x.Name ?? string.Empty,
-                Type = x.Type ?? string.Empty,
-                Path = x.Path ?? string.Empty
-            }).ToList();
-
-            XfbinParserChunkMap trailMap = definition.ChunkMaps.FirstOrDefault(x => string.Equals(x.Type, TrailChunkType, StringComparison.OrdinalIgnoreCase));
-            if (trailMap == null)
-            {
-                trailMap = new XfbinParserChunkMap();
-                definition.ChunkMaps.Add(trailMap);
-            }
-            trailMap.Name = chunk.ChunkName;
-            trailMap.Type = TrailChunkType;
-            trailMap.Path = chunk.ChunkPath;
-
-            List<XfbinParserChunkEntry> preservedChunks = new List<XfbinParserChunkEntry>();
-            if (definition.Chunks != null)
-            {
-                preservedChunks.AddRange(definition.Chunks.Where(x =>
-                    x != null &&
-                    x.Chunk != null &&
-                    !string.Equals(x.Chunk.Type, TrailChunkType, StringComparison.OrdinalIgnoreCase))
-                    .Select(CloneChunkEntry));
-            }
-
-            preservedChunks.Add(new XfbinParserChunkEntry
-            {
-                FileName = chunk.ChunkName + ".trail",
-                Version = 99,
-                VersionAttribute = 37494,
-                Chunk = new XfbinParserChunkMap
-                {
-                    Name = chunk.ChunkName,
-                    Type = TrailChunkType,
-                    Path = chunk.ChunkPath
-                }
-            });
-
-            definition.Chunks = preservedChunks;
-            return definition;
-        }
-
         private static List<XfbinParserChunkMap> BuildReferenceChunkMaps(TrailChunkState chunk)
         {
             if (chunk == null)
@@ -1674,12 +1626,6 @@ namespace NSUNS4_Character_Manager
             if (header.Offset < HeaderCount * HeaderSize || header.Offset >= data.Length)
                 return false;
             return true;
-        }
-
-        private static ushort FloatToUInt16(float value)
-        {
-            value = Math.Max(0f, Math.Min(1f, value));
-            return (ushort)Math.Round(value * 65535f);
         }
 
         private static uint ReadUInt32BE(byte[] data, int offset)

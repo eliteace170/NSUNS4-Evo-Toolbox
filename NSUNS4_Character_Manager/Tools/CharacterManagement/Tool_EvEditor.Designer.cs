@@ -89,10 +89,12 @@ namespace NSUNS4_Character_Manager
         private NumericUpDown ultimateIndexValue;
         private NumericUpDown ultimateSoundCutframeValue;
         private NumericUpDown ultimateUnknownValue;
-        private NumericUpDown ultimateFadeParamValue;
+        private ComboBox ultimateFadeParamValue;
+        private ToolTip fieldTips;
 
         private void InitializeComponent()
         {
+            this.components = new System.ComponentModel.Container();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.fileToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.openToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -193,7 +195,8 @@ namespace NSUNS4_Character_Manager
             this.ultimateIndexValue = new System.Windows.Forms.NumericUpDown();
             this.ultimateSoundCutframeValue = new System.Windows.Forms.NumericUpDown();
             this.ultimateUnknownValue = new System.Windows.Forms.NumericUpDown();
-            this.ultimateFadeParamValue = new System.Windows.Forms.NumericUpDown();
+            this.ultimateFadeParamValue = new System.Windows.Forms.ComboBox();
+            this.fieldTips = new System.Windows.Forms.ToolTip(this.components);
             this.menuStrip1.SuspendLayout();
             this.mainTabControl.SuspendLayout();
             this.battleTabPage.SuspendLayout();
@@ -221,7 +224,6 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.ultimateIndexValue)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ultimateSoundCutframeValue)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.ultimateUnknownValue)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.ultimateFadeParamValue)).BeginInit();
             this.SuspendLayout();
             // 
             // menuStrip1
@@ -519,7 +521,7 @@ namespace NSUNS4_Character_Manager
             this.battleLabelUnknown.Name = "battleLabelUnknown";
             this.battleLabelUnknown.Size = new System.Drawing.Size(58, 15);
             this.battleLabelUnknown.TabIndex = 30;
-            this.battleLabelUnknown.Text = "Unknown";
+            this.battleLabelUnknown.Text = "Unused 2";
             // 
             // battleLocZValue
             // 
@@ -546,7 +548,7 @@ namespace NSUNS4_Character_Manager
             this.battleLabelSoundDelayReset.Name = "battleLabelSoundDelayReset";
             this.battleLabelSoundDelayReset.Size = new System.Drawing.Size(103, 15);
             this.battleLabelSoundDelayReset.TabIndex = 28;
-            this.battleLabelSoundDelayReset.Text = "Delay Reset Frame";
+            this.battleLabelSoundDelayReset.Text = "Unused 1";
             // 
             // battleLabelPitch
             // 
@@ -1184,7 +1186,7 @@ namespace NSUNS4_Character_Manager
             this.ultimateLabelUnknown.Name = "ultimateLabelUnknown";
             this.ultimateLabelUnknown.Size = new System.Drawing.Size(58, 15);
             this.ultimateLabelUnknown.TabIndex = 20;
-            this.ultimateLabelUnknown.Text = "Unknown";
+            this.ultimateLabelUnknown.Text = "Fade-out frames";
             // 
             // ultimateLabelFadeParam
             // 
@@ -1193,8 +1195,7 @@ namespace NSUNS4_Character_Manager
             this.ultimateLabelFadeParam.Name = "ultimateLabelFadeParam";
             this.ultimateLabelFadeParam.Size = new System.Drawing.Size(67, 15);
             this.ultimateLabelFadeParam.TabIndex = 22;
-            this.ultimateLabelFadeParam.Text = "Unknown 2";
-            this.ultimateLabelFadeParam.Click += new System.EventHandler(this.ultimateLabelFadeParam_Click);
+            this.ultimateLabelFadeParam.Text = "Stop mode";
             // 
             // ultimateSoundPlText
             // 
@@ -1369,20 +1370,18 @@ namespace NSUNS4_Character_Manager
             // 
             // ultimateFadeParamValue
             // 
-            this.ultimateFadeParamValue.DecimalPlaces = 3;
+            this.ultimateFadeParamValue.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.ultimateFadeParamValue.FormattingEnabled = true;
+            this.ultimateFadeParamValue.Items.AddRange(new object[] {
+            "Fade BGM at cut frame (0)",
+            "Stop sound at cut frame (1)",
+            "Fade BGM at this event's frame (5)",
+            "Fade this sound out instead of playing it (6)",
+            "Never stop (8)",
+            "Fade BGM when the ultimate ends (10)"});
             this.ultimateFadeParamValue.Location = new System.Drawing.Point(177, 365);
-            this.ultimateFadeParamValue.Maximum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            0});
-            this.ultimateFadeParamValue.Minimum = new decimal(new int[] {
-            100000,
-            0,
-            0,
-            -2147483648});
             this.ultimateFadeParamValue.Name = "ultimateFadeParamValue";
-            this.ultimateFadeParamValue.Size = new System.Drawing.Size(130, 23);
+            this.ultimateFadeParamValue.Size = new System.Drawing.Size(260, 21);
             this.ultimateFadeParamValue.TabIndex = 23;
             // 
             // Tool_EvEditor
@@ -1391,6 +1390,20 @@ namespace NSUNS4_Character_Manager
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.AutoSize = true;
             this.AutoValidate = System.Windows.Forms.AutoValidate.EnableAllowFocusChange;
+            // 
+            // fieldTips
+            // 
+            this.fieldTips.AutoPopDelay = 15000;
+            this.fieldTips.InitialDelay = 400;
+            this.fieldTips.ReshowDelay = 100;
+            this.fieldTips.SetToolTip(this.battleLabelSoundDelayReset, "The game reads this and Unused 2 as one 4-byte value and never uses it. Kept unchanged when saving.");
+            this.fieldTips.SetToolTip(this.battleSoundDelayResetValue, "The game reads this and Unused 2 as one 4-byte value and never uses it. Kept unchanged when saving.");
+            this.fieldTips.SetToolTip(this.battleLabelUnknown, "The game reads this and Unused 1 as one 4-byte value and never uses it. Kept unchanged when saving.");
+            this.fieldTips.SetToolTip(this.battleUnknownValue, "The game reads this and Unused 1 as one 4-byte value and never uses it. Kept unchanged when saving.");
+            this.fieldTips.SetToolTip(this.ultimateLabelUnknown, "How many frames the sound or BGM takes to fade out when Stop mode stops it. 0 stops it at once.");
+            this.fieldTips.SetToolTip(this.ultimateUnknownValue, "How many frames the sound or BGM takes to fade out when Stop mode stops it. 0 stops it at once.");
+            this.fieldTips.SetToolTip(this.ultimateLabelFadeParam, "What the game stops for this entry, and when. Stock files use Stop sound at cut frame for sound effects and Never stop for BGM and voices. A value without a name shows as Other value and is saved unchanged.");
+            this.fieldTips.SetToolTip(this.ultimateFadeParamValue, "What the game stops for this entry, and when. Stock files use Stop sound at cut frame for sound effects and Never stop for BGM and voices. A value without a name shows as Other value and is saved unchanged.");
             this.ClientSize = new System.Drawing.Size(872, 761);
             this.Controls.Add(this.mainTabControl);
             this.Controls.Add(this.menuStrip1);
@@ -1436,7 +1449,6 @@ namespace NSUNS4_Character_Manager
             ((System.ComponentModel.ISupportInitialize)(this.ultimateIndexValue)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.ultimateSoundCutframeValue)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.ultimateUnknownValue)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.ultimateFadeParamValue)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 

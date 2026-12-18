@@ -156,98 +156,108 @@ namespace NSUNS4_Character_Manager.Tools {
         }
 
         public void OpenFile(string basepath = "") {
-            OpenFileDialog o = new OpenFileDialog();
+            listBox1.BeginUpdate();
+            listBox2.BeginUpdate();
+            try
             {
-                o.DefaultExt = ".xfbin";
-                o.Filter = "*.xfbin|*.xfbin";
+                OpenFileDialog o = new OpenFileDialog();
+                {
+                    o.DefaultExt = ".xfbin";
+                    o.Filter = "*.xfbin|*.xfbin";
+                }
+                if (basepath != "") {
+                    o.FileName = basepath;
+                } else {
+                    o.ShowDialog();
+                }
+                if (!(o.FileName != "") || !File.Exists(o.FileName)) {
+                    return;
+                }
+                ClearFile();
+                FileOpen = true;
+                FilePath = o.FileName;
+                byte[] FileBytes = File.ReadAllBytes(FilePath);
+                EntryCount_TUJ = Main.b_ReadIntFromTwoBytes(FileBytes, 340);
+                int PlayerSPosition = 342;
+                for (int x2 = 0; x2 < EntryCount_TUJ; x2++) {
+                    long _ptr = 342 + 0xA4 * x2;
+
+                    float valueTUJ = Main.b_ReadFloat(FileBytes, (int)_ptr);
+                    string EvName = Main.b_ReadString2(FileBytes,(int)_ptr + 0x04);
+                    string CutInName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x24);
+                    string AtkName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x44);
+                    string Name1 = Main.b_ReadString2(FileBytes, (int)_ptr + 0x64);
+                    string Name2 = Main.b_ReadString2(FileBytes, (int)_ptr + 0x84);
+
+
+                    TUJ_value_List.Add(valueTUJ);
+                    TUJ_ev_List.Add(EvName);
+                    TUJ_CutIn_List.Add(CutInName);
+                    TUJ_Atk_List.Add(AtkName);
+                    TUJ_Name1_List.Add(Name1);
+                    TUJ_Name2_List.Add(Name2);
+                    PlayerSPosition = (int)_ptr + 0xA4;
+
+                }
+                PlayerSPosition += 0x30;
+                EntryCount_Player = Main.b_ReadIntFromTwoBytes(FileBytes, PlayerSPosition);
+                for (int x2 = 0; x2 < EntryCount_Player; x2++) {
+                    long _ptr = PlayerSPosition + 0x02 + (0x3E4 * x2);
+
+                    string characode = Main.b_ReadString2(FileBytes, (int)_ptr);
+                    string PlFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x20);
+                    string PlSoundName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x40);
+                    byte[] raw = new byte[PlayerEntrySize];
+                    Array.Copy(FileBytes, (int)_ptr, raw, 0, PlayerEntrySize);
+                    string PlAwaFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x60);
+                    string PlAwa2FileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x80);
+                    string EvFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x200);
+                    string UJEvFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x280);
+                    string UJ_1_CutIn_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x2A0);
+                    string UJ_1_Atk_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x2C0);
+                    string UJ_2_CutIn_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x2E0);
+                    string UJ_2_Atk_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x300);
+                    string UJ_3_CutIn_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x320);
+                    string UJ_3_Atk_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x340);
+                    string UJ_Alt_CutIn_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x360);
+                    string UJ_Alt_Atk_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x380);
+                    string partnerCharacode = Main.b_ReadString2(FileBytes, (int)_ptr + 0x3A0);
+                    string partnerAwaCharacode = Main.b_ReadString2(FileBytes, (int)_ptr + 0x3C0);
+
+
+                    Player_Characode_List.Add(characode);
+                    Player_PlFileName_List.Add(PlFileName);
+                    Player_PlSoundName_List.Add(PlSoundName);
+                    Player_Raw_List.Add(raw);
+                    Player_PlAwaFileName_List.Add(PlAwaFileName);
+                    Player_PlAwa2FileName_List.Add(PlAwa2FileName);
+                    Player_EvName_List.Add(EvFileName);
+                    Player_UJEvName_List.Add(UJEvFileName);
+                    Player_UJ_1_CutInName_List.Add(UJ_1_CutIn_Name);
+                    Player_UJ_1_AtkName_List.Add(UJ_1_Atk_Name);
+                    Player_UJ_2_CutInName_List.Add(UJ_2_CutIn_Name);
+                    Player_UJ_2_AtkName_List.Add(UJ_2_Atk_Name);
+                    Player_UJ_3_CutInName_List.Add(UJ_3_CutIn_Name);
+                    Player_UJ_3_AtkName_List.Add(UJ_3_Atk_Name);
+                    Player_UJ_Alt_CutInName_List.Add(UJ_Alt_CutIn_Name);
+                    Player_UJ_Alt_AtkName_List.Add(UJ_Alt_Atk_Name);
+                    Player_PartnerCharacode_List.Add(partnerCharacode);
+                    Player_PartnerAwaCharacode_List.Add(partnerAwaCharacode);
+
+                }
+                for (int x = 0; x < EntryCount_TUJ; x++) {
+                    string NewItem = "TUJ: " + TUJ_Name1_List[x];
+                    listBox1.Items.Add(NewItem);
+                }
+                for (int x = 0; x < EntryCount_Player; x++) {
+                    string NewItem = "Characode: " + Player_Characode_List[x];
+                    listBox2.Items.Add(NewItem);
+                }
             }
-            if (basepath != "") {
-                o.FileName = basepath;
-            } else {
-                o.ShowDialog();
-            }
-            if (!(o.FileName != "") || !File.Exists(o.FileName)) {
-                return;
-            }
-            ClearFile();
-            FileOpen = true;
-            FilePath = o.FileName;
-            byte[] FileBytes = File.ReadAllBytes(FilePath);
-            EntryCount_TUJ = Main.b_ReadIntFromTwoBytes(FileBytes, 340);
-            int PlayerSPosition = 342;
-            for (int x2 = 0; x2 < EntryCount_TUJ; x2++) {
-                long _ptr = 342 + 0xA4 * x2;
-
-                float valueTUJ = Main.b_ReadFloat(FileBytes, (int)_ptr);
-                string EvName = Main.b_ReadString2(FileBytes,(int)_ptr + 0x04);
-                string CutInName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x24);
-                string AtkName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x44);
-                string Name1 = Main.b_ReadString2(FileBytes, (int)_ptr + 0x64);
-                string Name2 = Main.b_ReadString2(FileBytes, (int)_ptr + 0x84);
-
-
-                TUJ_value_List.Add(valueTUJ);
-                TUJ_ev_List.Add(EvName);
-                TUJ_CutIn_List.Add(CutInName);
-                TUJ_Atk_List.Add(AtkName);
-                TUJ_Name1_List.Add(Name1);
-                TUJ_Name2_List.Add(Name2);
-                PlayerSPosition = (int)_ptr + 0xA4;
-
-            }
-            PlayerSPosition += 0x30;
-            EntryCount_Player = Main.b_ReadIntFromTwoBytes(FileBytes, PlayerSPosition);
-            for (int x2 = 0; x2 < EntryCount_Player; x2++) {
-                long _ptr = PlayerSPosition + 0x02 + (0x3E4 * x2);
-
-                string characode = Main.b_ReadString2(FileBytes, (int)_ptr);
-                string PlFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x20);
-                string PlSoundName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x40);
-                byte[] raw = new byte[PlayerEntrySize];
-                Array.Copy(FileBytes, (int)_ptr, raw, 0, PlayerEntrySize);
-                string PlAwaFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x60);
-                string PlAwa2FileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x80);
-                string EvFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x200);
-                string UJEvFileName = Main.b_ReadString2(FileBytes, (int)_ptr + 0x280);
-                string UJ_1_CutIn_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x2A0);
-                string UJ_1_Atk_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x2C0);
-                string UJ_2_CutIn_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x2E0);
-                string UJ_2_Atk_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x300);
-                string UJ_3_CutIn_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x320);
-                string UJ_3_Atk_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x340);
-                string UJ_Alt_CutIn_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x360);
-                string UJ_Alt_Atk_Name = Main.b_ReadString2(FileBytes, (int)_ptr + 0x380);
-                string partnerCharacode = Main.b_ReadString2(FileBytes, (int)_ptr + 0x3A0);
-                string partnerAwaCharacode = Main.b_ReadString2(FileBytes, (int)_ptr + 0x3C0);
-
-
-                Player_Characode_List.Add(characode);
-                Player_PlFileName_List.Add(PlFileName);
-                Player_PlSoundName_List.Add(PlSoundName);
-                Player_Raw_List.Add(raw);
-                Player_PlAwaFileName_List.Add(PlAwaFileName);
-                Player_PlAwa2FileName_List.Add(PlAwa2FileName);
-                Player_EvName_List.Add(EvFileName);
-                Player_UJEvName_List.Add(UJEvFileName);
-                Player_UJ_1_CutInName_List.Add(UJ_1_CutIn_Name);
-                Player_UJ_1_AtkName_List.Add(UJ_1_Atk_Name);
-                Player_UJ_2_CutInName_List.Add(UJ_2_CutIn_Name);
-                Player_UJ_2_AtkName_List.Add(UJ_2_Atk_Name);
-                Player_UJ_3_CutInName_List.Add(UJ_3_CutIn_Name);
-                Player_UJ_3_AtkName_List.Add(UJ_3_Atk_Name);
-                Player_UJ_Alt_CutInName_List.Add(UJ_Alt_CutIn_Name);
-                Player_UJ_Alt_AtkName_List.Add(UJ_Alt_Atk_Name);
-                Player_PartnerCharacode_List.Add(partnerCharacode);
-                Player_PartnerAwaCharacode_List.Add(partnerAwaCharacode);
-
-            }
-            for (int x = 0; x < EntryCount_TUJ; x++) {
-                string NewItem = "TUJ: " + TUJ_Name1_List[x];
-                listBox1.Items.Add(NewItem);
-            }
-            for (int x = 0; x < EntryCount_Player; x++) {
-                string NewItem = "Characode: " + Player_Characode_List[x];
-                listBox2.Items.Add(NewItem);
+            finally
+            {
+                listBox1.EndUpdate();
+                listBox2.EndUpdate();
             }
         }
 

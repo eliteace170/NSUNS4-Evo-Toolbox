@@ -162,11 +162,6 @@ namespace NSUNS4_Character_Manager
             };
         }
 
-        public XfbinBinaryChunkPage FindBinaryChunkPage(string chunkName) { return FindChunkPage(chunkName, BinaryChunkType); }
-        public XfbinBinaryChunkPage FindChunkPage(string chunkName, string chunkType)
-        {
-            return GetChunkPages(chunkType).FirstOrDefault(x => string.Equals(x.ChunkName, chunkName, StringComparison.OrdinalIgnoreCase));
-        }
         public XfbinBinaryChunkItem FindBinaryChunkItem(string chunkName) { return FindChunkItem(chunkName, BinaryChunkType); }
         public XfbinBinaryChunkItem FindChunkItem(string chunkName, string chunkType)
         {
@@ -210,7 +205,14 @@ namespace NSUNS4_Character_Manager
 
         public void UpsertBinaryChunk(string oldChunkName, string newChunkName, string chunkPath, byte[] chunkData)
         {
-            UpsertChunk(oldChunkName, newChunkName, BinaryChunkType, chunkPath, ".binary", chunkData, 99, 37494);
+            // A replaced chunk keeps the version the file already had; only new chunks get 99/37494.
+            EnsureOpen();
+            XfbinBinaryChunkItem existing = string.IsNullOrWhiteSpace(oldChunkName) ? null : FindChunkItem(oldChunkName, BinaryChunkType);
+            if (existing == null && !string.IsNullOrWhiteSpace(newChunkName))
+                existing = FindChunkItem(newChunkName, BinaryChunkType);
+            int version = existing != null ? existing.SourceChunk.Version : 99;
+            int versionAttribute = existing != null ? existing.SourceChunk.Attribute : 37494;
+            UpsertChunk(oldChunkName, newChunkName, BinaryChunkType, chunkPath, ".binary", chunkData, version, versionAttribute);
         }
 
         public void UpsertChunk(string oldChunkName, string newChunkName, string chunkType, string chunkPath,
@@ -356,7 +358,6 @@ namespace NSUNS4_Character_Manager
         public string DirectoryPath;
         public string PageJsonPath;
         public string BinaryFileName;
-        public string BinaryFilePath;
         public byte[] BinaryData;
         public string ChunkName;
         public string ChunkPath;

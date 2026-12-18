@@ -134,6 +134,8 @@ namespace NSUNS4_Character_Manager
         private Button anmOffsetButton;
         private Button selectStageButton;
         private Button survivalParamButton;
+        private Button gfxIconButton;
+        private Button skillEffectButton;
         private Button button32;
         private Button button33;
         private Button button34;
@@ -423,25 +425,9 @@ namespace NSUNS4_Character_Manager
 
         public static byte[] b_ReadByteArray(byte[] actual, int index, int count)
         {
-            List<byte> a = new List<byte>();
-            for (int x = 0; x < count; x++)
-            {
-                a.Add(actual[index + x]);
-            }
-            return a.ToArray();
-        }
-        public static byte[] b_ReadByteArrayOfString(byte[] actual, int index)
-        {
-            List<byte> a = new List<byte>();
-            int count = 65535;
-            for (int x = 0; x < count; x++)
-            {
-                if (actual[index + x] != 0)
-                    a.Add(actual[index + x]);
-                else
-                    x = count;
-            }
-            return a.ToArray();
+            byte[] result = new byte[count];
+            Buffer.BlockCopy(actual, index, result, 0, count);
+            return result;
         }
         public static int b_byteArrayToInt(byte[] actual)
         {
@@ -451,10 +437,6 @@ namespace NSUNS4_Character_Manager
         public static int b_byteArrayToIntTwoBytes(byte[] actual)
         {
             return actual[0] + actual[1] * 256;
-        }
-        public static int b_byteArrayToIntRevTwoBytes(byte[] actual)
-        {
-            return actual[3] + actual[2] * 256;
         }
         public static int b_byteArrayToIntRev(byte[] actual)
         {
@@ -468,10 +450,6 @@ namespace NSUNS4_Character_Manager
         public static int b_ReadIntFromTwoBytes(byte[] fileBytes, int index)
         {
             return Main.b_byteArrayToIntTwoBytes(Main.b_ReadByteArray(fileBytes, index, 2));
-        }
-        public static int b_ReadIntRevFromTwoBytes(byte[] fileBytes, int index)
-        {
-            return Main.b_byteArrayToIntRevTwoBytes(Main.b_ReadByteArray(fileBytes, index, 2));
         }
         public static int b_ReadIntRev(byte[] fileBytes, int index)
         {
@@ -623,43 +601,26 @@ namespace NSUNS4_Character_Manager
 
         public static byte[] b_AddBytes(byte[] actual, byte[] bytesToAdd, int Reverse = 0, int index = 0, int count = -1)
         {
-            List<byte> a = actual.ToList();
+            // Appends bytesToAdd[index..count) (count is an end position, not a length).
+            if (count == -1) count = bytesToAdd.Length;
+            int added = Math.Max(0, count - index);
+            byte[] result = new byte[actual.Length + added];
+            Buffer.BlockCopy(actual, 0, result, 0, actual.Length);
             if (Reverse == 0)
             {
-                if (count == -1) count = bytesToAdd.Length;
-                //            for (int x = index; x < index + count; x++)
-                //{
-                //	a.Add(bytesToAdd[x]);
-                //}
-                for (int x = index; x < count; x++)
-                {
-                    a.Add(bytesToAdd[x]);
-                }
+                Buffer.BlockCopy(bytesToAdd, index, result, actual.Length, added);
             }
             else
             {
-                if (count == -1) count = bytesToAdd.Length;
-                //            for (int x = index; x < index + count; x++)
-                //{
-                //	a.Add(bytesToAdd[bytesToAdd.Length - 1 - x]);
-                //}
-                for (int x = index; x < count; x++)
-                {
-                    a.Add(bytesToAdd[bytesToAdd.Length - 1 - x]);
-                }
+                for (int x = 0; x < added; x++)
+                    result[actual.Length + x] = bytesToAdd[bytesToAdd.Length - 1 - (index + x)];
             }
-            return a.ToArray();
+            return result;
         }
 
         public static byte[] b_AddInt(byte[] actual, int _num)
         {
-            List<byte> a = actual.ToList();
-            byte[] b = BitConverter.GetBytes(_num);
-            for (int x = 0; x < 4; x++)
-            {
-                a.Add(b[x]);
-            }
-            return a.ToArray();
+            return b_AddBytes(actual, BitConverter.GetBytes(_num));
         }
 
         public static byte[] b_StringToBytes(string hexstr)
@@ -692,27 +653,12 @@ namespace NSUNS4_Character_Manager
 
         public static byte[] b_AddString(byte[] actual, string _str, int count = -1)
         {
-            List<byte> a = actual.ToList();
-            for (int x2 = 0; x2 < _str.Length; x2++)
-            {
-                a.Add((byte)_str[x2]);
-            }
-            for (int x = _str.Length; x < count; x++)
-            {
-                a.Add(0);
-            }
-            return a.ToArray();
-        }
-
-        public static byte[] b_AddFloat(byte[] actual, float f)
-        {
-            List<byte> a = actual.ToList();
-            byte[] floatBytes = BitConverter.GetBytes(f);
-            for (int x = 0; x < 4; x++)
-            {
-                a.Add(floatBytes[x]);
-            }
-            return a.ToArray();
+            int total = Math.Max(_str.Length, count);
+            byte[] result = new byte[actual.Length + total];
+            Buffer.BlockCopy(actual, 0, result, 0, actual.Length);
+            for (int x = 0; x < _str.Length; x++)
+                result[actual.Length + x] = (byte)_str[x];
+            return result;
         }
 
         public static int b_FindBytes(byte[] actual, byte[] bytes, int index = 0)
@@ -746,40 +692,6 @@ namespace NSUNS4_Character_Manager
             }
 
             return foundIndex;
-        }
-        public static bool b_FindBytesBool(byte[] actual, byte[] bytes, int index = 0)
-        {
-            int actualIndex = index;
-            byte[] actualBytes = new byte[bytes.Length];
-            bool found = false;
-            bool f = false;
-
-            int foundIndex = -1;
-
-            for (int a = actualIndex; a < (actual.Length - bytes.Length); a++)
-            {
-                f = true;
-
-                for (int x = 0; x < bytes.Length; x++)
-                {
-                    actualBytes[x] = actual[a + x];
-
-                    if (actualBytes[x] != bytes[x])
-                    {
-                        x = bytes.Length;
-                        f = false;
-                    }
-                }
-
-                if (f)
-                {
-                    found = true;
-                    foundIndex = a;
-                    a = actual.Length;
-                }
-            }
-
-            return found;
         }
         public static int b_FindString(string actual, string str, int index = 0)
         {
@@ -870,36 +782,6 @@ namespace NSUNS4_Character_Manager
             SaveConfig();
         }
 
-
-        private void pathToDatawin32ToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            
-        }
-
-        private void setCharacodebinxfbinDefaultPathToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SetPath("characode");
-        }
-
-        private void setDuelPlayerParamDefaultPathToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SetPath("dpp");
-        }
-
-        private void setPlayerSettingParamDefaultPathToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SetPath("psp");
-        }
-
-        private void pathToUnlockCharaTotalToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SetPath("unlock");
-        }
-
-        private void pathToCharacterSelectParamToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SetPath("csp");
-        }
 
         //public static CRC32(string str)
         //{
@@ -1008,8 +890,8 @@ namespace NSUNS4_Character_Manager
             this.supportActionButton = new System.Windows.Forms.Button();
             this.tabPage8 = new System.Windows.Forms.TabPage();
             this.button32 = new System.Windows.Forms.Button();
-            this.button37 = new System.Windows.Forms.Button();
             this.anmOffsetButton = new System.Windows.Forms.Button();
+            this.skillEffectButton = new System.Windows.Forms.Button();
             this.evoSpecificParamsTabPage = new System.Windows.Forms.TabPage();
             this.button31 = new System.Windows.Forms.Button();
             this.evoCustomParamButton = new System.Windows.Forms.Button();
@@ -1021,12 +903,14 @@ namespace NSUNS4_Character_Manager
             this.button24 = new System.Windows.Forms.Button();
             this.situationVoiceButton = new System.Windows.Forms.Button();
             this.tabPage6 = new System.Windows.Forms.TabPage();
+            this.button37 = new System.Windows.Forms.Button();
             this.button33 = new System.Windows.Forms.Button();
             this.button35 = new System.Windows.Forms.Button();
             this.button36 = new System.Windows.Forms.Button();
             this.ccAdjustParamButton = new System.Windows.Forms.Button();
             this.button41 = new System.Windows.Forms.Button();
             this.survivalParamButton = new System.Windows.Forms.Button();
+            this.gfxIconButton = new System.Windows.Forms.Button();
             this.linkLabel12 = new System.Windows.Forms.LinkLabel();
             this.linkLabel10 = new System.Windows.Forms.LinkLabel();
             this.linkLabel8 = new System.Windows.Forms.LinkLabel();
@@ -1633,8 +1517,9 @@ namespace NSUNS4_Character_Manager
             this.tabPage8.Controls.Add(this.button11);
             this.tabPage8.Controls.Add(this.button8);
             this.tabPage8.Controls.Add(this.button32);
-                        this.tabPage8.Controls.Add(this.button18);
+            this.tabPage8.Controls.Add(this.button18);
             this.tabPage8.Controls.Add(this.anmOffsetButton);
+            this.tabPage8.Controls.Add(this.skillEffectButton);
             this.tabPage8.Location = new System.Drawing.Point(4, 22);
             this.tabPage8.Name = "tabPage8";
             this.tabPage8.Padding = new System.Windows.Forms.Padding(3);
@@ -1654,17 +1539,6 @@ namespace NSUNS4_Character_Manager
             this.button32.UseVisualStyleBackColor = true;
             this.button32.Click += new System.EventHandler(this.button32_Click);
             // 
-            // button37
-            // 
-            this.button37.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.button37.Location = new System.Drawing.Point(301, 114);
-            this.button37.Name = "button37";
-            this.button37.Size = new System.Drawing.Size(299, 38);
-            this.button37.TabIndex = 7;
-            this.button37.Text = "XML Skill Editor";
-            this.button37.UseVisualStyleBackColor = true;
-            this.button37.Click += new System.EventHandler(this.button37_Click);
-            // 
             // anmOffsetButton
             // 
             this.anmOffsetButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
@@ -1675,6 +1549,17 @@ namespace NSUNS4_Character_Manager
             this.anmOffsetButton.Text = "Animation Offset Editor\r\n(<character>_anmofs.xfbin)";
             this.anmOffsetButton.UseVisualStyleBackColor = true;
             this.anmOffsetButton.Click += new System.EventHandler(this.anmOffsetButton_Click);
+            // 
+            // skillEffectButton
+            // 
+            this.skillEffectButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.skillEffectButton.Location = new System.Drawing.Point(301, 77);
+            this.skillEffectButton.Name = "skillEffectButton";
+            this.skillEffectButton.Size = new System.Drawing.Size(299, 38);
+            this.skillEffectButton.TabIndex = 5;
+            this.skillEffectButton.Text = "Skill Effect Editor\r\n(*_x.xfbin)";
+            this.skillEffectButton.UseVisualStyleBackColor = true;
+            this.skillEffectButton.Click += new System.EventHandler(this.skillEffectButton_Click);
             // 
             // evoSpecificParamsTabPage
             // 
@@ -1798,6 +1683,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage6.Controls.Add(this.ccAdjustParamButton);
             this.tabPage6.Controls.Add(this.button41);
             this.tabPage6.Controls.Add(this.survivalParamButton);
+            this.tabPage6.Controls.Add(this.gfxIconButton);
             this.tabPage6.Controls.Add(this.linkLabel12);
             this.tabPage6.Controls.Add(this.linkLabel10);
             this.tabPage6.Controls.Add(this.linkLabel8);
@@ -1813,6 +1699,17 @@ namespace NSUNS4_Character_Manager
             this.tabPage6.TabIndex = 5;
             this.tabPage6.Text = "Other tools";
             this.tabPage6.UseVisualStyleBackColor = true;
+            // 
+            // button37
+            // 
+            this.button37.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.button37.Location = new System.Drawing.Point(301, 114);
+            this.button37.Name = "button37";
+            this.button37.Size = new System.Drawing.Size(299, 38);
+            this.button37.TabIndex = 7;
+            this.button37.Text = "XML Skill Editor";
+            this.button37.UseVisualStyleBackColor = true;
+            this.button37.Click += new System.EventHandler(this.button37_Click);
             // 
             // button33
             // 
@@ -1880,12 +1777,23 @@ namespace NSUNS4_Character_Manager
             this.survivalParamButton.UseVisualStyleBackColor = true;
             this.survivalParamButton.Click += new System.EventHandler(this.survivalParamButton_Click);
             // 
+            // gfxIconButton
+            // 
+            this.gfxIconButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.gfxIconButton.Location = new System.Drawing.Point(3, 151);
+            this.gfxIconButton.Name = "gfxIconButton";
+            this.gfxIconButton.Size = new System.Drawing.Size(299, 38);
+            this.gfxIconButton.TabIndex = 20;
+            this.gfxIconButton.Text = "GFX Icon Editor\r\n(charicon_s.gfx)";
+            this.gfxIconButton.UseVisualStyleBackColor = true;
+            this.gfxIconButton.Click += new System.EventHandler(this.gfxIconButton_Click);
+            // 
             // linkLabel12
             // 
             this.linkLabel12.AutoSize = true;
             this.linkLabel12.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel12.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel12.Location = new System.Drawing.Point(4, 235);
+            this.linkLabel12.Location = new System.Drawing.Point(4, 482);
             this.linkLabel12.Name = "linkLabel12";
             this.linkLabel12.Size = new System.Drawing.Size(231, 15);
             this.linkLabel12.TabIndex = 43;
@@ -1898,7 +1806,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel10.AutoSize = true;
             this.linkLabel10.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel10.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel10.Location = new System.Drawing.Point(3, 250);
+            this.linkLabel10.Location = new System.Drawing.Point(3, 497);
             this.linkLabel10.Name = "linkLabel10";
             this.linkLabel10.Size = new System.Drawing.Size(80, 15);
             this.linkLabel10.TabIndex = 41;
@@ -1911,7 +1819,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel8.AutoSize = true;
             this.linkLabel8.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel8.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel8.Location = new System.Drawing.Point(3, 295);
+            this.linkLabel8.Location = new System.Drawing.Point(3, 542);
             this.linkLabel8.Name = "linkLabel8";
             this.linkLabel8.Size = new System.Drawing.Size(70, 15);
             this.linkLabel8.TabIndex = 40;
@@ -1924,7 +1832,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel7.AutoSize = true;
             this.linkLabel7.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel7.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel7.Location = new System.Drawing.Point(4, 280);
+            this.linkLabel7.Location = new System.Drawing.Point(4, 527);
             this.linkLabel7.Name = "linkLabel7";
             this.linkLabel7.Size = new System.Drawing.Size(82, 15);
             this.linkLabel7.TabIndex = 39;
@@ -1937,7 +1845,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel6.AutoSize = true;
             this.linkLabel6.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel6.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel6.Location = new System.Drawing.Point(4, 265);
+            this.linkLabel6.Location = new System.Drawing.Point(4, 512);
             this.linkLabel6.Name = "linkLabel6";
             this.linkLabel6.Size = new System.Drawing.Size(60, 15);
             this.linkLabel6.TabIndex = 38;
@@ -1950,7 +1858,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel5.AutoSize = true;
             this.linkLabel5.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel5.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel5.Location = new System.Drawing.Point(4, 204);
+            this.linkLabel5.Location = new System.Drawing.Point(4, 451);
             this.linkLabel5.Name = "linkLabel5";
             this.linkLabel5.Size = new System.Drawing.Size(141, 15);
             this.linkLabel5.TabIndex = 37;
@@ -1963,7 +1871,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel4.AutoSize = true;
             this.linkLabel4.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel4.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel4.Location = new System.Drawing.Point(4, 189);
+            this.linkLabel4.Location = new System.Drawing.Point(4, 436);
             this.linkLabel4.Name = "linkLabel4";
             this.linkLabel4.Size = new System.Drawing.Size(59, 15);
             this.linkLabel4.TabIndex = 36;
@@ -1975,7 +1883,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.label2.AutoSize = true;
             this.label2.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            this.label2.Location = new System.Drawing.Point(3, 170);
+            this.label2.Location = new System.Drawing.Point(3, 417);
             this.label2.Name = "label2";
             this.label2.Size = new System.Drawing.Size(135, 19);
             this.label2.TabIndex = 35;
@@ -1986,7 +1894,7 @@ namespace NSUNS4_Character_Manager
             this.linkLabel3.AutoSize = true;
             this.linkLabel3.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.linkLabel3.LinkColor = System.Drawing.Color.Black;
-            this.linkLabel3.Location = new System.Drawing.Point(4, 219);
+            this.linkLabel3.Location = new System.Drawing.Point(4, 466);
             this.linkLabel3.Name = "linkLabel3";
             this.linkLabel3.Size = new System.Drawing.Size(120, 15);
             this.linkLabel3.TabIndex = 34;
@@ -2085,8 +1993,9 @@ namespace NSUNS4_Character_Manager
             this.MaximizeBox = false;
             this.Name = "Main";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Naruto: Storm 4 Evo Toolbox v9.0 (Ace\'s build)";
+            this.Text = "Naruto: Storm 4 Evo Toolbox v9.0";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Main_FormClosed);
+            this.Load += new System.EventHandler(this.Main_Load);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
             this.tabControl1.ResumeLayout(false);
@@ -2195,12 +2104,6 @@ namespace NSUNS4_Character_Manager
             }
         }
 
-        private void button13_Click(object sender, EventArgs e)
-        {
-            Misc.Tool_TextureReplacer t = new Misc.Tool_TextureReplacer();
-            t.Show();
-        }
-
         private void button14_Click(object sender, EventArgs e)
         {
             Misc.Tool_PathList t = new Misc.Tool_PathList();
@@ -2237,11 +2140,6 @@ namespace NSUNS4_Character_Manager
             s.Show();
         }
 
-        private void button17_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void menuStrip1_ItemClicked(object sender, ToolStripItemClickedEventArgs e)
         {
 
@@ -2266,31 +2164,15 @@ namespace NSUNS4_Character_Manager
             s.Show();
         }
 
-        private void button22_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void button19_Click(object sender, EventArgs e)
         {
             Tool_OugiFinishParamEditor s = new Tool_OugiFinishParamEditor();
             s.Show();
         }
 
-        private void button22_Click_1(object sender, EventArgs e)
-        {
-            Tool_AppearanceAnmEditor s = new Tool_AppearanceAnmEditor();
-            s.Show();
-        }
-
         private void optionsToolStripMenuItem_Click(object sender, EventArgs e)
         {
 
-        }
-
-        private void pathToPlaToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            SetPath("icon");
         }
 
         private void button14_Click_1(object sender, EventArgs e)
@@ -2330,20 +2212,10 @@ namespace NSUNS4_Character_Manager
             return BitConverter.GetBytes(crc);
         }
 
-        private void button17_Click_1(object sender, EventArgs e)
-        {
-            //string str = textBox1.Text;
-            //MessageBox.Show(BitConverter.ToString(crc32(str)));
-        }
-
         private void button17_Click_2(object sender, EventArgs e)
         {
             Tool_MessageInfoEditor s = new Tool_MessageInfoEditor();
             s.Show();
-        }
-
-        private void button22_Click_2(object sender, EventArgs e)
-        {
         }
 
         private void button22_Click_3(object sender, EventArgs e) {
@@ -2547,6 +2419,10 @@ namespace NSUNS4_Character_Manager
             new Tool_SurvivalParamEditor().Show();
         }
 
+        private void gfxIconButton_Click(object sender, EventArgs e) {
+            new Tool_GfxIconEditor().Show();
+        }
+
         private void selectStageButton_Click(object sender, EventArgs e) {
             new Tool_SelectStageEditor().Show();
         }
@@ -2590,10 +2466,6 @@ namespace NSUNS4_Character_Manager
 
         private void linkLabel12_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
             System.Diagnostics.Process.Start("https://github.com/Brolijah/YACpkTool/releases/tag/v1.1b");
-        }
-
-        private void linkLabel11_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e) {
-
         }
 
         private void checkBox1_CheckedChanged(object sender, EventArgs e) {
@@ -2649,6 +2521,11 @@ namespace NSUNS4_Character_Manager
             t.Show();
         }
 
+        private void skillEffectButton_Click(object sender, EventArgs e)
+        {
+            new Tool_SkillEffectEditor().Show();
+        }
+
         private void button37_Click(object sender, EventArgs e)
         {
             Tool_XmlBinaryEditor t = new Tool_XmlBinaryEditor();
@@ -2700,6 +2577,11 @@ namespace NSUNS4_Character_Manager
         }
 
         private void infoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void Main_Load(object sender, EventArgs e)
         {
 
         }

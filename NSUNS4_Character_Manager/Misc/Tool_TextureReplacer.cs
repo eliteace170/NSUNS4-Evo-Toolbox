@@ -19,10 +19,6 @@ namespace NSUNS4_Character_Manager.Misc
     public partial class Tool_TextureReplacer : Form
     {
 
-        [DllImport("kernel32.dll", SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
-        static extern bool AllocConsole();
-
         Image blackImage;
         public Tool_TextureReplacer()
         {

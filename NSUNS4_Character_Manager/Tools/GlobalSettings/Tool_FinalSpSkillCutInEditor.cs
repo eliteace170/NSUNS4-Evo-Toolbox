@@ -240,24 +240,32 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshEntryList()
         {
-            int selectedIndex = entryListBox.SelectedIndex;
-            entryListBox.Items.Clear();
-
-            if (fileState.Entries.Count == 0)
+            entryListBox.BeginUpdate();
+            try
             {
-                entryListBox.Items.Add("No entries found...");
-                entryListBox.SelectedIndex = -1;
-                ClearEntryFields();
-                ClearVictimList();
-                SetEditorEnabled(false);
-                return;
+                int selectedIndex = entryListBox.SelectedIndex;
+                entryListBox.Items.Clear();
+
+                if (fileState.Entries.Count == 0)
+                {
+                    entryListBox.Items.Add("No entries found...");
+                    entryListBox.SelectedIndex = -1;
+                    ClearEntryFields();
+                    ClearVictimList();
+                    SetEditorEnabled(false);
+                    return;
+                }
+
+                foreach (FinalSpSkillCutInEntry entry in fileState.Entries)
+                    entryListBox.Items.Add(BuildEntryLabel(entry));
+
+                entryListBox.SelectedIndex = selectedIndex >= 0 && selectedIndex < fileState.Entries.Count ? selectedIndex : 0;
+                SetEditorEnabled(true);
             }
-
-            foreach (FinalSpSkillCutInEntry entry in fileState.Entries)
-                entryListBox.Items.Add(BuildEntryLabel(entry));
-
-            entryListBox.SelectedIndex = selectedIndex >= 0 && selectedIndex < fileState.Entries.Count ? selectedIndex : 0;
-            SetEditorEnabled(true);
+            finally
+            {
+                entryListBox.EndUpdate();
+            }
         }
 
         private void ClearVictimList()
@@ -324,20 +332,28 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshVictimList()
         {
-            FinalSpSkillCutInEntry entry = GetSelectedEntry();
-            int selectedIndex = victimListBox.SelectedIndex;
-            victimListBox.Items.Clear();
-
-            if (entry == null || entry.Victims.Count == 0)
+            victimListBox.BeginUpdate();
+            try
             {
-                ClearVictimList();
-                return;
+                FinalSpSkillCutInEntry entry = GetSelectedEntry();
+                int selectedIndex = victimListBox.SelectedIndex;
+                victimListBox.Items.Clear();
+
+                if (entry == null || entry.Victims.Count == 0)
+                {
+                    ClearVictimList();
+                    return;
+                }
+
+                for (int i = 0; i < entry.Victims.Count; i++)
+                    victimListBox.Items.Add(BuildVictimLabel(entry.Victims[i]));
+
+                victimListBox.SelectedIndex = selectedIndex >= 0 && selectedIndex < entry.Victims.Count ? selectedIndex : 0;
             }
-
-            for (int i = 0; i < entry.Victims.Count; i++)
-                victimListBox.Items.Add(BuildVictimLabel(entry.Victims[i]));
-
-            victimListBox.SelectedIndex = selectedIndex >= 0 && selectedIndex < entry.Victims.Count ? selectedIndex : 0;
+            finally
+            {
+                victimListBox.EndUpdate();
+            }
         }
 
         private void LoadSelectedVictimToEditor()

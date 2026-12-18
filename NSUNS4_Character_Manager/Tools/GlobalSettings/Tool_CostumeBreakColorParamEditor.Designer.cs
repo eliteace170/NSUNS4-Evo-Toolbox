@@ -1,392 +1,468 @@
 namespace NSUNS4_Character_Manager
 {
-    partial class Tool_CostumeBreakColorParamEditor
-    {
-        private System.ComponentModel.IContainer components = null;
+	partial class Tool_CostumeBreakColorParamEditor
+	{
+		private System.ComponentModel.IContainer components = null;
 
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing && (components != null)) components.Dispose();
-            base.Dispose(disposing);
-        }
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing && (components != null)) components.Dispose();
+			base.Dispose(disposing);
+		}
 
-        #region Windows Form Designer generated code
-        private void InitializeComponent()
-        {
-            this.components = new System.ComponentModel.Container();
-            this.menuStrip1 = new System.Windows.Forms.MenuStrip();
-            this.fileMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.openMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.saveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.saveAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.closeMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.statusStrip1 = new System.Windows.Forms.StatusStrip();
-            this.statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
-            this.colorDialog1 = new System.Windows.Forms.ColorDialog();
-            this.leftPanel = new System.Windows.Forms.Panel();
-            this.entryList = new System.Windows.Forms.ListBox();
-            this.countLabel = new System.Windows.Forms.Label();
-            this.searchPanel = new System.Windows.Forms.Panel();
-            this.searchBox = new System.Windows.Forms.TextBox();
-            this.findButton = new System.Windows.Forms.Button();
-            this.listButtonsPanel = new System.Windows.Forms.Panel();
-            this.addButton = new System.Windows.Forms.Button();
-            this.duplicateButton = new System.Windows.Forms.Button();
-            this.deleteButton = new System.Windows.Forms.Button();
-            this.rightPanel = new System.Windows.Forms.Panel();
-            this.entryGroup = new System.Windows.Forms.GroupBox();
-            this.presetLabel = new System.Windows.Forms.Label();
-            this.presetBox = new System.Windows.Forms.NumericUpDown();
-            this.presetNameLabel = new System.Windows.Forms.Label();
-            this.normalTitle = new System.Windows.Forms.Label();
-            this.normalSwatch = new System.Windows.Forms.Panel();
-            this.altTitle = new System.Windows.Forms.Label();
-            this.altSwatch = new System.Windows.Forms.Panel();
-            this.clickHelpLabel = new System.Windows.Forms.Label();
-            this.defaultHelpLabel = new System.Windows.Forms.Label();
-            this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
-            this.menuStrip1.SuspendLayout();
-            this.statusStrip1.SuspendLayout();
-            this.leftPanel.SuspendLayout();
-            this.searchPanel.SuspendLayout();
-            this.listButtonsPanel.SuspendLayout();
-            this.rightPanel.SuspendLayout();
-            this.entryGroup.SuspendLayout();
-            this.normalSwatch.SuspendLayout();
-            this.altSwatch.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.presetBox)).BeginInit();
-            this.SuspendLayout();
-            // 
-            // menuStrip1
-            // 
-            this.menuStrip1.Location = new System.Drawing.Point(0, 0);
-            this.menuStrip1.Size = new System.Drawing.Size(700, 24);
-            this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.fileMenuItem});
-            // 
-            // fileMenuItem
-            // 
-            this.fileMenuItem.Text = "&File";
-            this.fileMenuItem.Name = "fileMenuItem";
-            this.fileMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.openMenuItem,
-            this.saveMenuItem,
-            this.saveAsMenuItem,
-            this.closeMenuItem});
-            // 
-            // openMenuItem
-            // 
-            this.openMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O)));
-            this.openMenuItem.Text = "&Open...";
-            this.openMenuItem.Name = "openMenuItem";
-            this.openMenuItem.Click += new System.EventHandler(this.openMenuItem_Click);
-            // 
-            // saveMenuItem
-            // 
-            this.saveMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S)));
-            this.saveMenuItem.Text = "&Save";
-            this.saveMenuItem.Name = "saveMenuItem";
-            this.saveMenuItem.Click += new System.EventHandler(this.saveMenuItem_Click);
-            // 
-            // saveAsMenuItem
-            // 
-            this.saveAsMenuItem.Text = "Save &As...";
-            this.saveAsMenuItem.Name = "saveAsMenuItem";
-            this.saveAsMenuItem.Click += new System.EventHandler(this.saveAsMenuItem_Click);
-            // 
-            // closeMenuItem
-            // 
-            this.closeMenuItem.Text = "&Close file";
-            this.closeMenuItem.Name = "closeMenuItem";
-            this.closeMenuItem.Click += new System.EventHandler(this.closeMenuItem_Click);
-            // 
-            // statusStrip1
-            // 
-            this.statusStrip1.Location = new System.Drawing.Point(0, 438);
-            this.statusStrip1.Size = new System.Drawing.Size(700, 22);
-            this.statusStrip1.Name = "statusStrip1";
-            this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.statusLabel});
-            // 
-            // statusLabel
-            // 
-            this.statusLabel.Spring = true;
-            this.statusLabel.Text = "Open costumeBreakColorParam.xfbin to begin.";
-            this.statusLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.statusLabel.Name = "statusLabel";
-            // 
-            // colorDialog1
-            // 
-            this.colorDialog1.AnyColor = true;
-            this.colorDialog1.FullOpen = true;
-            // 
-            // leftPanel
-            // 
-            this.leftPanel.Dock = System.Windows.Forms.DockStyle.Left;
-            this.leftPanel.Padding = new System.Windows.Forms.Padding(8, 6, 4, 6);
-            this.leftPanel.Size = new System.Drawing.Size(260, 414);
-            this.leftPanel.Name = "leftPanel";
-            // 
-            // entryList
-            // 
-            this.entryList.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.entryList.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            this.entryList.FormattingEnabled = true;
-            this.entryList.IntegralHeight = false;
-            this.entryList.ItemHeight = 17;
-            this.entryList.Name = "entryList";
-            this.entryList.SelectedIndexChanged += new System.EventHandler(this.entryList_SelectedIndexChanged);
-            this.leftPanel.Controls.Add(this.entryList);
-            // 
-            // countLabel
-            // 
-            this.countLabel.Dock = System.Windows.Forms.DockStyle.Top;
-            this.countLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 9F);
-            this.countLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(58)))), ((int)(((byte)(95)))));
-            this.countLabel.Size = new System.Drawing.Size(248, 22);
-            this.countLabel.Text = "No file open";
-            this.countLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
-            this.countLabel.Name = "countLabel";
-            this.leftPanel.Controls.Add(this.countLabel);
-            // 
-            // searchPanel
-            // 
-            this.searchPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.searchPanel.Size = new System.Drawing.Size(248, 30);
-            this.searchPanel.Name = "searchPanel";
-            this.leftPanel.Controls.Add(this.searchPanel);
-            // 
-            // searchBox
-            // 
-            this.searchBox.Location = new System.Drawing.Point(0, 4);
-            this.searchBox.Size = new System.Drawing.Size(190, 23);
-            this.searchBox.Name = "searchBox";
-            this.searchBox.KeyDown += new System.Windows.Forms.KeyEventHandler(this.searchBox_KeyDown);
-            this.searchPanel.Controls.Add(this.searchBox);
-            // 
-            // findButton
-            // 
-            this.findButton.Location = new System.Drawing.Point(194, 3);
-            this.findButton.Size = new System.Drawing.Size(54, 25);
-            this.findButton.Text = "Find";
-            this.findButton.UseVisualStyleBackColor = true;
-            this.findButton.Name = "findButton";
-            this.findButton.Click += new System.EventHandler(this.findButton_Click);
-            this.searchPanel.Controls.Add(this.findButton);
-            // 
-            // listButtonsPanel
-            // 
-            this.listButtonsPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
-            this.listButtonsPanel.Size = new System.Drawing.Size(248, 36);
-            this.listButtonsPanel.Name = "listButtonsPanel";
-            this.leftPanel.Controls.Add(this.listButtonsPanel);
-            // 
-            // addButton
-            // 
-            this.addButton.Location = new System.Drawing.Point(0, 4);
-            this.addButton.Size = new System.Drawing.Size(80, 28);
-            this.addButton.Text = "Add";
-            this.addButton.UseVisualStyleBackColor = true;
-            this.addButton.Name = "addButton";
-            this.addButton.Click += new System.EventHandler(this.addButton_Click);
-            this.listButtonsPanel.Controls.Add(this.addButton);
-            // 
-            // duplicateButton
-            // 
-            this.duplicateButton.Location = new System.Drawing.Point(84, 4);
-            this.duplicateButton.Size = new System.Drawing.Size(80, 28);
-            this.duplicateButton.Text = "Duplicate";
-            this.duplicateButton.UseVisualStyleBackColor = true;
-            this.duplicateButton.Name = "duplicateButton";
-            this.duplicateButton.Click += new System.EventHandler(this.duplicateButton_Click);
-            this.listButtonsPanel.Controls.Add(this.duplicateButton);
-            // 
-            // deleteButton
-            // 
-            this.deleteButton.Location = new System.Drawing.Point(168, 4);
-            this.deleteButton.Size = new System.Drawing.Size(80, 28);
-            this.deleteButton.Text = "Delete";
-            this.deleteButton.UseVisualStyleBackColor = true;
-            this.deleteButton.Name = "deleteButton";
-            this.deleteButton.Click += new System.EventHandler(this.deleteButton_Click);
-            this.listButtonsPanel.Controls.Add(this.deleteButton);
-            // 
-            // rightPanel
-            // 
-            this.rightPanel.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.rightPanel.Padding = new System.Windows.Forms.Padding(4, 6, 8, 8);
-            this.rightPanel.Name = "rightPanel";
-            // 
-            // entryGroup
-            // 
-            this.entryGroup.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.entryGroup.Font = new System.Drawing.Font("Segoe UI Semibold", 9F);
-            this.entryGroup.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(31)))), ((int)(((byte)(58)))), ((int)(((byte)(95)))));
-            this.entryGroup.Text = "Armor break colour";
-            this.entryGroup.Name = "entryGroup";
-            this.rightPanel.Controls.Add(this.entryGroup);
-            // 
-            // presetLabel
-            // 
-            this.presetLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.presetLabel.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.presetLabel.Location = new System.Drawing.Point(14, 30);
-            this.presetLabel.Size = new System.Drawing.Size(116, 17);
-            this.presetLabel.Text = "Costume preset ID";
-            this.presetLabel.Name = "presetLabel";
-            this.entryGroup.Controls.Add(this.presetLabel);
-            // 
-            // presetBox
-            // 
-            this.presetBox.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.presetBox.Location = new System.Drawing.Point(134, 27);
-            this.presetBox.Maximum = new decimal(new int[] { 100000, 0, 0, 0 });
-            this.presetBox.Size = new System.Drawing.Size(90, 23);
-            this.presetBox.Name = "presetBox";
-            this.presetBox.ValueChanged += new System.EventHandler(this.presetBox_ValueChanged);
-            this.entryGroup.Controls.Add(this.presetBox);
-            // 
-            // presetNameLabel
-            // 
-            this.presetNameLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.presetNameLabel.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.presetNameLabel.Location = new System.Drawing.Point(230, 30);
-            this.presetNameLabel.Size = new System.Drawing.Size(170, 17);
-            this.presetNameLabel.Name = "presetNameLabel";
-            this.entryGroup.Controls.Add(this.presetNameLabel);
-            // 
-            // normalTitle
-            // 
-            this.normalTitle.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.normalTitle.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.normalTitle.Location = new System.Drawing.Point(14, 68);
-            this.normalTitle.Size = new System.Drawing.Size(186, 17);
-            this.normalTitle.Text = "Normal colour";
-            this.normalTitle.Name = "normalTitle";
-            this.entryGroup.Controls.Add(this.normalTitle);
-            // 
-            // normalSwatch
-            // 
-            this.normalSwatch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.normalSwatch.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.normalSwatch.Location = new System.Drawing.Point(14, 90);
-            this.normalSwatch.Size = new System.Drawing.Size(180, 110);
-            this.normalSwatch.Name = "normalSwatch";
-            this.normalSwatch.Click += new System.EventHandler(this.normalSwatch_Click);
-            this.entryGroup.Controls.Add(this.normalSwatch);
-            // 
-            // altTitle
-            // 
-            this.altTitle.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.altTitle.ForeColor = System.Drawing.SystemColors.ControlText;
-            this.altTitle.Location = new System.Drawing.Point(214, 68);
-            this.altTitle.Size = new System.Drawing.Size(186, 17);
-            this.altTitle.Text = "Alternate texture colour";
-            this.altTitle.Name = "altTitle";
-            this.entryGroup.Controls.Add(this.altTitle);
-            // 
-            // altSwatch
-            // 
-            this.altSwatch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.altSwatch.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.altSwatch.Location = new System.Drawing.Point(214, 90);
-            this.altSwatch.Size = new System.Drawing.Size(180, 110);
-            this.altSwatch.Name = "altSwatch";
-            this.altSwatch.Click += new System.EventHandler(this.altSwatch_Click);
-            this.entryGroup.Controls.Add(this.altSwatch);
-            // 
-            // clickHelpLabel
-            // 
-            this.clickHelpLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.clickHelpLabel.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.clickHelpLabel.Location = new System.Drawing.Point(14, 208);
-            this.clickHelpLabel.Size = new System.Drawing.Size(380, 17);
-            this.clickHelpLabel.Text = "Click a colour to change it.";
-            this.clickHelpLabel.Name = "clickHelpLabel";
-            this.entryGroup.Controls.Add(this.clickHelpLabel);
-            // 
-            // defaultHelpLabel
-            // 
-            this.defaultHelpLabel.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.defaultHelpLabel.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.defaultHelpLabel.Location = new System.Drawing.Point(14, 228);
-            this.defaultHelpLabel.Size = new System.Drawing.Size(380, 17);
-            this.defaultHelpLabel.Text = "Costumes with no entry here flash the default purple.";
-            this.defaultHelpLabel.Name = "defaultHelpLabel";
-            this.entryGroup.Controls.Add(this.defaultHelpLabel);
-            this.toolTip1.SetToolTip(this.searchBox, "Type a costume preset ID or character code and press Enter.");
-            this.toolTip1.SetToolTip(this.addButton, "Add a new entry for the next free preset ID, in the default purple.");
-            this.toolTip1.SetToolTip(this.duplicateButton, "Add a copy of the selected entry.");
-            this.toolTip1.SetToolTip(this.deleteButton, "Remove the selected entry. That costume then uses the default purple.");
-            this.toolTip1.SetToolTip(this.presetLabel, "The costume's preset ID from playerSettingParam. The game looks the colour up by the costume a character is wearing.");
-            this.toolTip1.SetToolTip(this.presetNameLabel, "Character code of this preset in playerSettingParam.");
-            this.toolTip1.SetToolTip(this.normalTitle, "Colour of the armor break flash when the character uses its normal texture. Click to change it.");
-            this.toolTip1.SetToolTip(this.normalSwatch, "Colour of the armor break flash when the character uses its normal texture. Click to change it.");
-            this.toolTip1.SetToolTip(this.altTitle, "Used instead when the character wears its alternate texture. Click to change it.");
-            this.toolTip1.SetToolTip(this.altSwatch, "Used instead when the character wears its alternate texture. Click to change it.");
-            // 
-            // Tool_CostumeBreakColorParamEditor
-            // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(680, 330);
-            this.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.MainMenuStrip = this.menuStrip1;
-            this.MinimumSize = new System.Drawing.Size(696, 369);
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Costume Break Color Editor";
-            this.Load += new System.EventHandler(this.Tool_CostumeBreakColorParamEditor_Load);
-            this.Controls.Add(this.rightPanel);
-            this.Controls.Add(this.leftPanel);
-            this.Controls.Add(this.statusStrip1);
-            this.Controls.Add(this.menuStrip1);
-            this.Name = "Tool_CostumeBreakColorParamEditor";
-            ((System.ComponentModel.ISupportInitialize)(this.presetBox)).EndInit();
-            this.altSwatch.ResumeLayout(false);
-            this.normalSwatch.ResumeLayout(false);
-            this.entryGroup.ResumeLayout(false);
-            this.rightPanel.ResumeLayout(false);
-            this.listButtonsPanel.ResumeLayout(false);
-            this.searchPanel.ResumeLayout(false);
-            this.leftPanel.ResumeLayout(false);
-            this.statusStrip1.ResumeLayout(false);
-            this.menuStrip1.ResumeLayout(false);
-            this.ResumeLayout(false);
-            this.PerformLayout();
-        }
-        #endregion
+		#region Windows Form Designer generated code
 
-        private System.Windows.Forms.MenuStrip menuStrip1;
-        private System.Windows.Forms.ToolStripMenuItem fileMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem openMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem saveMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem saveAsMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem closeMenuItem;
-        private System.Windows.Forms.StatusStrip statusStrip1;
-        private System.Windows.Forms.ToolStripStatusLabel statusLabel;
-        private System.Windows.Forms.ColorDialog colorDialog1;
-        private System.Windows.Forms.Panel leftPanel;
-        private System.Windows.Forms.ListBox entryList;
-        private System.Windows.Forms.Label countLabel;
-        private System.Windows.Forms.Panel searchPanel;
-        private System.Windows.Forms.TextBox searchBox;
-        private System.Windows.Forms.Button findButton;
-        private System.Windows.Forms.Panel listButtonsPanel;
-        private System.Windows.Forms.Button addButton;
-        private System.Windows.Forms.Button duplicateButton;
-        private System.Windows.Forms.Button deleteButton;
-        private System.Windows.Forms.Panel rightPanel;
-        private System.Windows.Forms.GroupBox entryGroup;
-        private System.Windows.Forms.Label presetLabel;
-        private System.Windows.Forms.NumericUpDown presetBox;
-        private System.Windows.Forms.Label presetNameLabel;
-        private System.Windows.Forms.Label normalTitle;
-        private System.Windows.Forms.Panel normalSwatch;
-        private System.Windows.Forms.Label altTitle;
-        private System.Windows.Forms.Panel altSwatch;
-        private System.Windows.Forms.Label clickHelpLabel;
-        private System.Windows.Forms.Label defaultHelpLabel;
-        private System.Windows.Forms.ToolTip toolTip1;
-    }
+		private void InitializeComponent()
+		{
+			this.components = new System.ComponentModel.Container();
+			System.Windows.Forms.DataGridViewCellStyle alternatingStyle = new System.Windows.Forms.DataGridViewCellStyle();
+			System.Windows.Forms.DataGridViewCellStyle headerStyle = new System.Windows.Forms.DataGridViewCellStyle();
+			System.Windows.Forms.DataGridViewCellStyle presetStyle = new System.Windows.Forms.DataGridViewCellStyle();
+			System.Windows.Forms.DataGridViewCellStyle characterStyle = new System.Windows.Forms.DataGridViewCellStyle();
+			System.Windows.Forms.DataGridViewCellStyle normalAlphaStyle = new System.Windows.Forms.DataGridViewCellStyle();
+			System.Windows.Forms.DataGridViewCellStyle alternateAlphaStyle = new System.Windows.Forms.DataGridViewCellStyle();
+			this.menuStrip1 = new System.Windows.Forms.MenuStrip();
+			this.fileMenu = new System.Windows.Forms.ToolStripMenuItem();
+			this.viewMenu = new System.Windows.Forms.ToolStripMenuItem();
+			this.decimalMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.hexMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.openMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.saveMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.saveAsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.closeMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.toolPanel = new System.Windows.Forms.Panel();
+			this.searchBox = new System.Windows.Forms.TextBox();
+			this.findButton = new System.Windows.Forms.Button();
+			this.addButton = new System.Windows.Forms.Button();
+			this.duplicateButton = new System.Windows.Forms.Button();
+			this.deleteButton = new System.Windows.Forms.Button();
+			this.hintLabel = new System.Windows.Forms.Label();
+			this.colorGrid = new System.Windows.Forms.DataGridView();
+			this.presetColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.characterColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.normalColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.normalAlphaColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.alternateColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.alternateAlphaColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+			this.gridMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
+			this.addMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.copyColorsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.pasteColorsMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.duplicateMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.deleteMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+			this.statusStrip1 = new System.Windows.Forms.StatusStrip();
+			this.countLabel = new System.Windows.Forms.ToolStripStatusLabel();
+			this.statusLabel = new System.Windows.Forms.ToolStripStatusLabel();
+			this.colorDialog1 = new System.Windows.Forms.ColorDialog();
+			this.toolTip1 = new System.Windows.Forms.ToolTip(this.components);
+			this.menuStrip1.SuspendLayout();
+			this.toolPanel.SuspendLayout();
+			((System.ComponentModel.ISupportInitialize)(this.colorGrid)).BeginInit();
+			this.gridMenu.SuspendLayout();
+			this.statusStrip1.SuspendLayout();
+			this.SuspendLayout();
+			//
+			// menuStrip1
+			//
+			this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+			this.fileMenu,
+			this.viewMenu});
+			this.menuStrip1.Location = new System.Drawing.Point(0, 0);
+			this.menuStrip1.Name = "menuStrip1";
+			this.menuStrip1.Size = new System.Drawing.Size(544, 24);
+			this.menuStrip1.TabIndex = 0;
+			//
+			// fileMenu
+			//
+			this.fileMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+			this.openMenuItem,
+			this.saveMenuItem,
+			this.saveAsMenuItem,
+			this.closeMenuItem});
+			this.fileMenu.Name = "fileMenu";
+			this.fileMenu.Size = new System.Drawing.Size(37, 20);
+			this.fileMenu.Text = "File";
+			//
+			// viewMenu
+			//
+			this.viewMenu.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+			this.decimalMenuItem,
+			this.hexMenuItem});
+			this.viewMenu.Name = "viewMenu";
+			this.viewMenu.Size = new System.Drawing.Size(44, 20);
+			this.viewMenu.Text = "View";
+			//
+			// decimalMenuItem
+			//
+			this.decimalMenuItem.Checked = true;
+			this.decimalMenuItem.CheckState = System.Windows.Forms.CheckState.Checked;
+			this.decimalMenuItem.Name = "decimalMenuItem";
+			this.decimalMenuItem.Size = new System.Drawing.Size(180, 22);
+			this.decimalMenuItem.Text = "Show numbers in decimal";
+			this.decimalMenuItem.ToolTipText = "Preset ID and Alpha are shown and typed as normal numbers.";
+			this.decimalMenuItem.Click += new System.EventHandler(this.decimalMenuItem_Click);
+			//
+			// hexMenuItem
+			//
+			this.hexMenuItem.Name = "hexMenuItem";
+			this.hexMenuItem.Size = new System.Drawing.Size(180, 22);
+			this.hexMenuItem.Text = "Show numbers in hex";
+			this.hexMenuItem.ToolTipText = "Preset ID and Alpha are shown and typed in hex (0x prefix optional).";
+			this.hexMenuItem.Click += new System.EventHandler(this.hexMenuItem_Click);
+			//
+			// openMenuItem
+			//
+			this.openMenuItem.Name = "openMenuItem";
+			this.openMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.O)));
+			this.openMenuItem.Size = new System.Drawing.Size(155, 22);
+			this.openMenuItem.Text = "Open";
+			this.openMenuItem.Click += new System.EventHandler(this.openMenuItem_Click);
+			//
+			// saveMenuItem
+			//
+			this.saveMenuItem.Name = "saveMenuItem";
+			this.saveMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.S)));
+			this.saveMenuItem.Size = new System.Drawing.Size(155, 22);
+			this.saveMenuItem.Text = "Save";
+			this.saveMenuItem.Click += new System.EventHandler(this.saveMenuItem_Click);
+			//
+			// saveAsMenuItem
+			//
+			this.saveAsMenuItem.Name = "saveAsMenuItem";
+			this.saveAsMenuItem.Size = new System.Drawing.Size(155, 22);
+			this.saveAsMenuItem.Text = "Save As...";
+			this.saveAsMenuItem.Click += new System.EventHandler(this.saveAsMenuItem_Click);
+			//
+			// closeMenuItem
+			//
+			this.closeMenuItem.Name = "closeMenuItem";
+			this.closeMenuItem.Size = new System.Drawing.Size(155, 22);
+			this.closeMenuItem.Text = "Close file";
+			this.closeMenuItem.Click += new System.EventHandler(this.closeMenuItem_Click);
+			//
+			// toolPanel
+			//
+			this.toolPanel.Controls.Add(this.searchBox);
+			this.toolPanel.Controls.Add(this.findButton);
+			this.toolPanel.Controls.Add(this.addButton);
+			this.toolPanel.Controls.Add(this.duplicateButton);
+			this.toolPanel.Controls.Add(this.deleteButton);
+			this.toolPanel.Dock = System.Windows.Forms.DockStyle.Top;
+			this.toolPanel.Location = new System.Drawing.Point(0, 24);
+			this.toolPanel.Name = "toolPanel";
+			this.toolPanel.Size = new System.Drawing.Size(544, 32);
+			this.toolPanel.TabIndex = 1;
+			//
+			// searchBox
+			//
+			this.searchBox.Location = new System.Drawing.Point(8, 6);
+			this.searchBox.Name = "searchBox";
+			this.searchBox.Size = new System.Drawing.Size(150, 20);
+			this.searchBox.TabIndex = 0;
+			this.toolTip1.SetToolTip(this.searchBox, "Type a preset ID or character code (for example 2nrt), then press Enter.");
+			this.searchBox.KeyDown += new System.Windows.Forms.KeyEventHandler(this.searchBox_KeyDown);
+			//
+			// findButton
+			//
+			this.findButton.Location = new System.Drawing.Point(162, 4);
+			this.findButton.Name = "findButton";
+			this.findButton.Size = new System.Drawing.Size(60, 24);
+			this.findButton.TabIndex = 1;
+			this.findButton.Text = "Find";
+			this.findButton.UseVisualStyleBackColor = true;
+			this.findButton.Click += new System.EventHandler(this.findButton_Click);
+			//
+			// addButton
+			//
+			this.addButton.Location = new System.Drawing.Point(290, 4);
+			this.addButton.Name = "addButton";
+			this.addButton.Size = new System.Drawing.Size(80, 24);
+			this.addButton.TabIndex = 2;
+			this.addButton.Text = "Add";
+			this.toolTip1.SetToolTip(this.addButton, "Adds a costume with the next free preset ID and the default purple.");
+			this.addButton.UseVisualStyleBackColor = true;
+			this.addButton.Click += new System.EventHandler(this.addButton_Click);
+			//
+			// duplicateButton
+			//
+			this.duplicateButton.Location = new System.Drawing.Point(372, 4);
+			this.duplicateButton.Name = "duplicateButton";
+			this.duplicateButton.Size = new System.Drawing.Size(80, 24);
+			this.duplicateButton.TabIndex = 3;
+			this.duplicateButton.Text = "Duplicate";
+			this.duplicateButton.UseVisualStyleBackColor = true;
+			this.duplicateButton.Click += new System.EventHandler(this.duplicateButton_Click);
+			//
+			// deleteButton
+			//
+			this.deleteButton.Location = new System.Drawing.Point(454, 4);
+			this.deleteButton.Name = "deleteButton";
+			this.deleteButton.Size = new System.Drawing.Size(80, 24);
+			this.deleteButton.TabIndex = 4;
+			this.deleteButton.Text = "Delete";
+			this.deleteButton.UseVisualStyleBackColor = true;
+			this.deleteButton.Click += new System.EventHandler(this.deleteButton_Click);
+			//
+			// hintLabel
+			//
+			this.hintLabel.Dock = System.Windows.Forms.DockStyle.Top;
+			this.hintLabel.ForeColor = System.Drawing.Color.DimGray;
+			this.hintLabel.Location = new System.Drawing.Point(0, 56);
+			this.hintLabel.Name = "hintLabel";
+			this.hintLabel.Padding = new System.Windows.Forms.Padding(8, 0, 8, 0);
+			this.hintLabel.Size = new System.Drawing.Size(544, 30);
+			this.hintLabel.TabIndex = 2;
+			this.hintLabel.Text = "Double-click a colour to change it. The flash uses the alternate colour when the character wears its alternate texture. Costumes not listed flash purple.";
+			this.hintLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+			//
+			// colorGrid
+			//
+			this.colorGrid.AllowUserToAddRows = false;
+			this.colorGrid.AllowUserToDeleteRows = false;
+			this.colorGrid.AllowUserToResizeRows = false;
+			alternatingStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(244)))), ((int)(((byte)(246)))), ((int)(((byte)(250)))));
+			this.colorGrid.AlternatingRowsDefaultCellStyle = alternatingStyle;
+			this.colorGrid.BackgroundColor = System.Drawing.SystemColors.Window;
+			this.colorGrid.BorderStyle = System.Windows.Forms.BorderStyle.None;
+			this.colorGrid.ClipboardCopyMode = System.Windows.Forms.DataGridViewClipboardCopyMode.Disable;
+			headerStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+			headerStyle.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(235)))), ((int)(((byte)(240)))));
+			headerStyle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
+			headerStyle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
+			headerStyle.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(232)))), ((int)(((byte)(235)))), ((int)(((byte)(240)))));
+			headerStyle.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(44)))), ((int)(((byte)(52)))));
+			this.colorGrid.ColumnHeadersDefaultCellStyle = headerStyle;
+			this.colorGrid.ColumnHeadersHeight = 28;
+			this.colorGrid.ColumnHeadersBorderStyle = System.Windows.Forms.DataGridViewHeaderBorderStyle.Single;
+			this.colorGrid.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+			this.colorGrid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+			this.presetColumn,
+			this.characterColumn,
+			this.normalColumn,
+			this.normalAlphaColumn,
+			this.alternateColumn,
+			this.alternateAlphaColumn});
+			this.colorGrid.ContextMenuStrip = this.gridMenu;
+			this.colorGrid.Dock = System.Windows.Forms.DockStyle.Fill;
+			this.colorGrid.EnableHeadersVisualStyles = false;
+			this.colorGrid.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(224)))), ((int)(((byte)(230)))));
+			this.colorGrid.Location = new System.Drawing.Point(0, 86);
+			this.colorGrid.MultiSelect = false;
+			this.colorGrid.Name = "colorGrid";
+			this.colorGrid.RowHeadersVisible = false;
+			this.colorGrid.RowTemplate.Height = 24;
+			this.colorGrid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+			this.colorGrid.Size = new System.Drawing.Size(544, 453);
+			this.colorGrid.TabIndex = 3;
+			this.colorGrid.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.colorGrid_CellDoubleClick);
+			this.colorGrid.CellEndEdit += new System.Windows.Forms.DataGridViewCellEventHandler(this.colorGrid_CellEndEdit);
+			this.colorGrid.CellMouseDown += new System.Windows.Forms.DataGridViewCellMouseEventHandler(this.colorGrid_CellMouseDown);
+			this.colorGrid.CellValidating += new System.Windows.Forms.DataGridViewCellValidatingEventHandler(this.colorGrid_CellValidating);
+			this.colorGrid.SelectionChanged += new System.EventHandler(this.colorGrid_SelectionChanged);
+			//
+			// presetColumn
+			//
+			presetStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+			this.presetColumn.DefaultCellStyle = presetStyle;
+			this.presetColumn.HeaderText = "Preset ID";
+			this.presetColumn.MaxInputLength = 11;
+			this.presetColumn.Name = "presetColumn";
+			this.presetColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+			this.presetColumn.ToolTipText = "Costume preset ID from playerSettingParam. Click to edit.";
+			this.presetColumn.Width = 80;
+			//
+			// characterColumn
+			//
+			characterStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+			characterStyle.ForeColor = System.Drawing.Color.DimGray;
+			this.characterColumn.DefaultCellStyle = characterStyle;
+			this.characterColumn.HeaderText = "Costume";
+			this.characterColumn.Name = "characterColumn";
+			this.characterColumn.ReadOnly = true;
+			this.characterColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+			this.characterColumn.ToolTipText = "Costume code of this preset in playerSettingParam.";
+			this.characterColumn.Width = 90;
+			//
+			// normalColumn
+			//
+			this.normalColumn.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+			this.normalColumn.HeaderText = "Normal colour";
+			this.normalColumn.Name = "normalColumn";
+			this.normalColumn.ReadOnly = true;
+			this.normalColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+			this.normalColumn.ToolTipText = "Break flash colour with the normal texture. Double-click to change.";
+			//
+			// normalAlphaColumn
+			//
+			normalAlphaStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+			this.normalAlphaColumn.DefaultCellStyle = normalAlphaStyle;
+			this.normalAlphaColumn.HeaderText = "Alpha";
+			this.normalAlphaColumn.MaxInputLength = 4;
+			this.normalAlphaColumn.Name = "normalAlphaColumn";
+			this.normalAlphaColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+			this.normalAlphaColumn.ToolTipText = "Alpha stored with this colour, 0-255. Click to edit. The game does not read it (stock values 0, 1 or 255).";
+			this.normalAlphaColumn.Width = 60;
+			//
+			// alternateColumn
+			//
+			this.alternateColumn.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+			this.alternateColumn.HeaderText = "Alternate texture colour";
+			this.alternateColumn.Name = "alternateColumn";
+			this.alternateColumn.ReadOnly = true;
+			this.alternateColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+			this.alternateColumn.ToolTipText = "Break flash colour when the alternate texture is worn. Double-click to change.";
+			//
+			// alternateAlphaColumn
+			//
+			alternateAlphaStyle.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+			this.alternateAlphaColumn.DefaultCellStyle = alternateAlphaStyle;
+			this.alternateAlphaColumn.HeaderText = "Alpha";
+			this.alternateAlphaColumn.MaxInputLength = 4;
+			this.alternateAlphaColumn.Name = "alternateAlphaColumn";
+			this.alternateAlphaColumn.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+			this.alternateAlphaColumn.ToolTipText = "Alpha stored with this colour, 0-255. Click to edit. The game does not read it (stock values 0, 1 or 255).";
+			this.alternateAlphaColumn.Width = 60;
+			//
+			// gridMenu
+			//
+			this.gridMenu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+			this.addMenuItem,
+			this.copyColorsMenuItem,
+			this.pasteColorsMenuItem,
+			this.duplicateMenuItem,
+			this.deleteMenuItem});
+			this.gridMenu.Name = "gridMenu";
+			this.gridMenu.Size = new System.Drawing.Size(150, 114);
+			this.gridMenu.Opening += new System.ComponentModel.CancelEventHandler(this.gridMenu_Opening);
+			//
+			// addMenuItem
+			//
+			this.addMenuItem.Name = "addMenuItem";
+			this.addMenuItem.Size = new System.Drawing.Size(149, 22);
+			this.addMenuItem.Text = "Add";
+			this.addMenuItem.Click += new System.EventHandler(this.addButton_Click);
+			//
+			// copyColorsMenuItem
+			//
+			this.copyColorsMenuItem.Name = "copyColorsMenuItem";
+			this.copyColorsMenuItem.Size = new System.Drawing.Size(149, 22);
+			this.copyColorsMenuItem.Text = "Copy colours";
+			this.copyColorsMenuItem.Click += new System.EventHandler(this.copyColorsMenuItem_Click);
+			//
+			// pasteColorsMenuItem
+			//
+			this.pasteColorsMenuItem.Enabled = false;
+			this.pasteColorsMenuItem.Name = "pasteColorsMenuItem";
+			this.pasteColorsMenuItem.Size = new System.Drawing.Size(149, 22);
+			this.pasteColorsMenuItem.Text = "Paste colours";
+			this.pasteColorsMenuItem.Click += new System.EventHandler(this.pasteColorsMenuItem_Click);
+			//
+			// duplicateMenuItem
+			//
+			this.duplicateMenuItem.Name = "duplicateMenuItem";
+			this.duplicateMenuItem.Size = new System.Drawing.Size(149, 22);
+			this.duplicateMenuItem.Text = "Duplicate";
+			this.duplicateMenuItem.Click += new System.EventHandler(this.duplicateButton_Click);
+			//
+			// deleteMenuItem
+			//
+			this.deleteMenuItem.Name = "deleteMenuItem";
+			this.deleteMenuItem.Size = new System.Drawing.Size(149, 22);
+			this.deleteMenuItem.Text = "Delete";
+			this.deleteMenuItem.Click += new System.EventHandler(this.deleteButton_Click);
+			//
+			// statusStrip1
+			//
+			this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+			this.countLabel,
+			this.statusLabel});
+			this.statusStrip1.Location = new System.Drawing.Point(0, 539);
+			this.statusStrip1.Name = "statusStrip1";
+			this.statusStrip1.Size = new System.Drawing.Size(544, 22);
+			this.statusStrip1.TabIndex = 4;
+			//
+			// countLabel
+			//
+			this.countLabel.Name = "countLabel";
+			this.countLabel.Size = new System.Drawing.Size(80, 17);
+			this.countLabel.Text = "No file open";
+			//
+			// statusLabel
+			//
+			this.statusLabel.Name = "statusLabel";
+			this.statusLabel.Size = new System.Drawing.Size(449, 17);
+			this.statusLabel.Spring = true;
+			this.statusLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+			//
+			// colorDialog1
+			//
+			this.colorDialog1.AnyColor = true;
+			this.colorDialog1.FullOpen = true;
+			//
+			// Tool_CostumeBreakColorParamEditor
+			//
+			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+			this.ClientSize = new System.Drawing.Size(664, 561);
+			this.Controls.Add(this.colorGrid);
+			this.Controls.Add(this.hintLabel);
+			this.Controls.Add(this.toolPanel);
+			this.Controls.Add(this.statusStrip1);
+			this.Controls.Add(this.menuStrip1);
+			this.MainMenuStrip = this.menuStrip1;
+			this.MinimumSize = new System.Drawing.Size(680, 300);
+			this.Name = "Tool_CostumeBreakColorParamEditor";
+			this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+			this.Text = "Costume Break Color Editor";
+			this.Load += new System.EventHandler(this.Tool_CostumeBreakColorParamEditor_Load);
+			this.menuStrip1.ResumeLayout(false);
+			this.menuStrip1.PerformLayout();
+			this.toolPanel.ResumeLayout(false);
+			this.toolPanel.PerformLayout();
+			((System.ComponentModel.ISupportInitialize)(this.colorGrid)).EndInit();
+			this.gridMenu.ResumeLayout(false);
+			this.statusStrip1.ResumeLayout(false);
+			this.statusStrip1.PerformLayout();
+			this.ResumeLayout(false);
+			this.PerformLayout();
+
+		}
+
+		#endregion
+
+		private System.Windows.Forms.MenuStrip menuStrip1;
+		private System.Windows.Forms.ToolStripMenuItem fileMenu;
+		private System.Windows.Forms.ToolStripMenuItem viewMenu;
+		private System.Windows.Forms.ToolStripMenuItem decimalMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem hexMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem openMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem saveMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem saveAsMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem closeMenuItem;
+		private System.Windows.Forms.Panel toolPanel;
+		private System.Windows.Forms.TextBox searchBox;
+		private System.Windows.Forms.Button findButton;
+		private System.Windows.Forms.Button addButton;
+		private System.Windows.Forms.Button duplicateButton;
+		private System.Windows.Forms.Button deleteButton;
+		private System.Windows.Forms.Label hintLabel;
+		private System.Windows.Forms.DataGridView colorGrid;
+		private System.Windows.Forms.DataGridViewTextBoxColumn presetColumn;
+		private System.Windows.Forms.DataGridViewTextBoxColumn characterColumn;
+		private System.Windows.Forms.DataGridViewTextBoxColumn normalColumn;
+		private System.Windows.Forms.DataGridViewTextBoxColumn normalAlphaColumn;
+		private System.Windows.Forms.DataGridViewTextBoxColumn alternateColumn;
+		private System.Windows.Forms.DataGridViewTextBoxColumn alternateAlphaColumn;
+		private System.Windows.Forms.ContextMenuStrip gridMenu;
+		private System.Windows.Forms.ToolStripMenuItem addMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem copyColorsMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem pasteColorsMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem duplicateMenuItem;
+		private System.Windows.Forms.ToolStripMenuItem deleteMenuItem;
+		private System.Windows.Forms.StatusStrip statusStrip1;
+		private System.Windows.Forms.ToolStripStatusLabel countLabel;
+		private System.Windows.Forms.ToolStripStatusLabel statusLabel;
+		private System.Windows.Forms.ColorDialog colorDialog1;
+		private System.Windows.Forms.ToolTip toolTip1;
+	}
 }

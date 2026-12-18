@@ -1554,20 +1554,28 @@ NSUNS4_107.i64: loader 14072585C; command consumer 140652C2C; combo consumer 140
 
         private void PopulateButtonFormulaOptions()
         {
-            List<ButtonFormulaOption> options = ButtonFormulaNames
-                .Select(input => new ButtonFormulaOption
-                {
-                    FormulaPart = input.Key,
-                    DisplayName = input.Value
-                })
-                .OrderBy(x => x.DisplayName, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            buttonFormulaInputComboBox.BeginUpdate();
+            try
+            {
+                List<ButtonFormulaOption> options = ButtonFormulaNames
+                    .Select(input => new ButtonFormulaOption
+                    {
+                        FormulaPart = input.Key,
+                        DisplayName = input.Value
+                    })
+                    .OrderBy(x => x.DisplayName, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
 
-            buttonFormulaInputComboBox.Items.Clear();
-            foreach (ButtonFormulaOption option in options)
-                buttonFormulaInputComboBox.Items.Add(option);
+                buttonFormulaInputComboBox.Items.Clear();
+                foreach (ButtonFormulaOption option in options)
+                    buttonFormulaInputComboBox.Items.Add(option);
 
-            buttonFormulaInputComboBox.SelectedIndex = 0;
+                buttonFormulaInputComboBox.SelectedIndex = 0;
+            }
+            finally
+            {
+                buttonFormulaInputComboBox.EndUpdate();
+            }
         }
 
         private void AddButtonFormulaInput()
@@ -1650,44 +1658,52 @@ NSUNS4_107.i64: loader 14072585C; command consumer 140652C2C; combo consumer 140
 
         private void SearchButtonFormula()
         {
-            if (messageTextByHash.Count == 0)
+            buttonFormulaResultsComboBox.BeginUpdate();
+            try
             {
-                MessageBox.Show(this, "Load messageInfo.bin.xfbin before searching button formulas.",
-                    "Button Formula Search", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+                if (messageTextByHash.Count == 0)
+                {
+                    MessageBox.Show(this, "Load messageInfo.bin.xfbin before searching button formulas.",
+                        "Button Formula Search", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
 
-            if (buttonFormulaSequence.Count == 0)
+                if (buttonFormulaSequence.Count == 0)
+                {
+                    MessageBox.Show(this, "Add at least one input node before searching.", "Button Formula Search",
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                string formula = string.Concat(buttonFormulaSequence.Select(x => BuildFormulaPart(x.FormulaPart)));
+                List<MessageHashMatch> matches = messageTextByHash
+                    .Where(x => MatchesButtonFormula(x.Value, formula))
+                    .OrderBy(x => x.Key)
+                    .Select(x => new MessageHashMatch { Hash = x.Key, Text = x.Value })
+                    .ToList();
+
+                buttonFormulaResultsComboBox.Items.Clear();
+                foreach (MessageHashMatch match in matches)
+                    buttonFormulaResultsComboBox.Items.Add(match);
+                buttonFormulaResultsComboBox.Enabled = matches.Count > 0;
+
+                if (matches.Count == 0)
+                {
+                    statusLabel.Text = "No messageInfo hash matches the button formula.";
+                    MessageBox.Show(this, "No messageInfo entry contains that icon sequence.",
+                        "Button Formula Search", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                buttonFormulaResultsComboBox.SelectedIndex = 0;
+                statusLabel.Text = matches.Count == 1
+                    ? "Found and copied one Button Press hash. Click Save to apply it to the entry."
+                    : string.Format("Found {0} Button Press hashes. Select the required match, then click Save.", matches.Count);
+            }
+            finally
             {
-                MessageBox.Show(this, "Add at least one input node before searching.", "Button Formula Search",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
+                buttonFormulaResultsComboBox.EndUpdate();
             }
-
-            string formula = string.Concat(buttonFormulaSequence.Select(x => BuildFormulaPart(x.FormulaPart)));
-            List<MessageHashMatch> matches = messageTextByHash
-                .Where(x => MatchesButtonFormula(x.Value, formula))
-                .OrderBy(x => x.Key)
-                .Select(x => new MessageHashMatch { Hash = x.Key, Text = x.Value })
-                .ToList();
-
-            buttonFormulaResultsComboBox.Items.Clear();
-            foreach (MessageHashMatch match in matches)
-                buttonFormulaResultsComboBox.Items.Add(match);
-            buttonFormulaResultsComboBox.Enabled = matches.Count > 0;
-
-            if (matches.Count == 0)
-            {
-                statusLabel.Text = "No messageInfo hash matches the button formula.";
-                MessageBox.Show(this, "No messageInfo entry contains that icon sequence.",
-                    "Button Formula Search", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            buttonFormulaResultsComboBox.SelectedIndex = 0;
-            statusLabel.Text = matches.Count == 1
-                ? "Found and copied one Button Press hash. Click Save to apply it to the entry."
-                : string.Format("Found {0} Button Press hashes. Select the required match, then click Save.", matches.Count);
         }
 
         private static string BuildFormulaPart(string formulaPart)

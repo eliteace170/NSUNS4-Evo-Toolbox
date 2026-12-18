@@ -85,43 +85,51 @@ namespace NSUNS4_Character_Manager.Tools {
             OpenFile();
         }
         public void OpenFile(string basepath = "") {
-            OpenFileDialog o = new OpenFileDialog();
+            listBox1.BeginUpdate();
+            try
             {
-                o.DefaultExt = ".xfbin";
-                o.Filter = "*.xfbin|*.xfbin";
+                OpenFileDialog o = new OpenFileDialog();
+                {
+                    o.DefaultExt = ".xfbin";
+                    o.Filter = "*.xfbin|*.xfbin";
+                }
+                if (basepath != "") {
+                    o.FileName = basepath;
+                } else {
+                    o.ShowDialog();
+                }
+                if (!(o.FileName != "") || !File.Exists(o.FileName)) {
+                    return;
+                }
+                ClearFile();
+                FileOpen = true;
+                FilePath = o.FileName;
+                byte[] FileBytes = File.ReadAllBytes(FilePath);
+                EntryCount = Main.b_ReadInt(FileBytes, 0x138);
+                for (int x2 = 0; x2 < EntryCount; x2++) {
+                    long _ptr = 0x13C + 0x88 * x2;
+
+                    int EffectId = Main.b_ReadInt(FileBytes, (int)_ptr);
+                    int EffectType = Main.b_ReadInt(FileBytes, (int)_ptr + 0x04);
+                    string EffectPath = Main.b_ReadString(FileBytes, (int)_ptr + 0x08);
+                    string EffectAnm = Main.b_ReadString(FileBytes, (int)_ptr + 0x48);
+
+
+                    EffectPrmID_List.Add(EffectId);
+                    EffectPrmType_List.Add(EffectType);
+                    EffectPrmPath_List.Add(EffectPath);
+                    EffectPrmAnm_List.Add(EffectAnm);
+
+                }
+
+                for (int x = 0; x < EntryCount; x++) {
+                    string NewItem = "Effect ID: " + EffectPrmID_List[x].ToString() + ", Anm: " + EffectPrmAnm_List[x];
+                    listBox1.Items.Add(NewItem);
+                }
             }
-            if (basepath != "") {
-                o.FileName = basepath;
-            } else {
-                o.ShowDialog();
-            }
-            if (!(o.FileName != "") || !File.Exists(o.FileName)) {
-                return;
-            }
-            ClearFile();
-            FileOpen = true;
-            FilePath = o.FileName;
-            byte[] FileBytes = File.ReadAllBytes(FilePath);
-            EntryCount = Main.b_ReadInt(FileBytes, 0x138);
-            for (int x2 = 0; x2 < EntryCount; x2++) {
-                long _ptr = 0x13C + 0x88 * x2;
-
-                int EffectId = Main.b_ReadInt(FileBytes, (int)_ptr);
-                int EffectType = Main.b_ReadInt(FileBytes, (int)_ptr + 0x04);
-                string EffectPath = Main.b_ReadString(FileBytes, (int)_ptr + 0x08);
-                string EffectAnm = Main.b_ReadString(FileBytes, (int)_ptr + 0x48);
-
-
-                EffectPrmID_List.Add(EffectId);
-                EffectPrmType_List.Add(EffectType);
-                EffectPrmPath_List.Add(EffectPath);
-                EffectPrmAnm_List.Add(EffectAnm);
-
-            }
-
-            for (int x = 0; x < EntryCount; x++) {
-                string NewItem = "Effect ID: " + EffectPrmID_List[x].ToString() + ", Anm: " + EffectPrmAnm_List[x];
-                listBox1.Items.Add(NewItem);
+            finally
+            {
+                listBox1.EndUpdate();
             }
         }
         public void ClearFile() {

@@ -74,105 +74,113 @@ namespace NSUNS4_Character_Manager.Tools {
         }
 
         public void OpenFile(string basepath = "") {
-            OpenFileDialog o = new OpenFileDialog();
+            listBox1.BeginUpdate();
+            try
             {
-                o.DefaultExt = ".xfbin";
-                o.Filter = "*.xfbin|*.xfbin";
+                OpenFileDialog o = new OpenFileDialog();
+                {
+                    o.DefaultExt = ".xfbin";
+                    o.Filter = "*.xfbin|*.xfbin";
+                }
+                if (basepath != "") {
+                    o.FileName = basepath;
+                } else {
+                    o.ShowDialog();
+                }
+                if (!(o.FileName != "") || !File.Exists(o.FileName)) {
+                    return;
+                }
+                ClearFile();
+                FileOpen = true;
+                FilePath = o.FileName;
+                fileBytes = File.ReadAllBytes(FilePath);
+                EntryCount = Main.b_ReadInt(fileBytes,304);
+
+                for (int x2 = 0; x2 < EntryCount; x2++) {
+                    long _ptr = 316 + 0xB0 * x2;
+                    int Characode = Main.b_ReadInt(fileBytes, (int)_ptr);
+                    int Direction = Main.b_ReadInt(fileBytes, (int)_ptr + 0x04);
+                    int State = Main.b_ReadInt(fileBytes, (int)_ptr + 0x08);
+
+                    long _ptrUpSkillName = Main.b_ReadInt(fileBytes,(int)_ptr+0x10);
+                    string UpSkillName = Main.b_ReadString(fileBytes, (int)_ptr + 0x10 + (int)_ptrUpSkillName);
+                    bool UpSkillEnableOnGround = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x18));
+                    bool UpSkillEnableInAir = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x1C));
+                    bool UpSkillEnableSpecialCondition = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x20));
+                    int UpSkillCostumeIndex = Main.b_ReadInt(fileBytes, (int)_ptr + 0x24);
+                    int UpSkillReserved1 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x28);
+                    int UpSkillReserved2 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x2C);
+
+                    long _ptrDownSkillName = Main.b_ReadInt(fileBytes, (int)_ptr + 0x38);
+                    string DownSkillName = Main.b_ReadString(fileBytes, (int)_ptr + 0x38 + (int)_ptrDownSkillName);
+                    bool DownSkillEnableOnGround = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x40));
+                    bool DownSkillEnableInAir = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x44));
+                    bool DownSkillEnableSpecialCondition = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x48));
+                    int DownSkillCostumeIndex = Main.b_ReadInt(fileBytes, (int)_ptr + 0x4C);
+                    int DownSkillReserved1 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x50);
+                    int DownSkillReserved2 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x54);
+
+                    long _ptrLeftSkillName = Main.b_ReadInt(fileBytes, (int)_ptr + 0x60);
+                    string LeftSkillName = Main.b_ReadString(fileBytes, (int)_ptr + 0x60 + (int)_ptrLeftSkillName);
+                    bool LeftSkillEnableOnGround = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x68));
+                    bool LeftSkillEnableInAir = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x6C));
+                    bool LeftSkillEnableSpecialCondition = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x70));
+                    int LeftSkillCostumeIndex = Main.b_ReadInt(fileBytes, (int)_ptr + 0x74);
+                    int LeftSkillReserved1 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x78);
+                    int LeftSkillReserved2 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x7C);
+
+                    long _ptrRightSkillName = Main.b_ReadInt(fileBytes, (int)_ptr + 0x88);
+                    string RightSkillName = Main.b_ReadString(fileBytes, (int)_ptr + 0x88 + (int)_ptrRightSkillName);
+                    bool RightSkillEnableOnGround = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x90));
+                    bool RightSkillEnableInAir = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x94));
+                    bool RightSkillEnableSpecialCondition = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x98));
+                    int RightSkillCostumeIndex = Main.b_ReadInt(fileBytes, (int)_ptr + 0x9C);
+                    int RightSkillReserved1 = Main.b_ReadInt(fileBytes, (int)_ptr + 0xA0);
+                    int RightSkillReserved2 = Main.b_ReadInt(fileBytes, (int)_ptr + 0xA4);
+
+
+
+                    Characode_List.Add(Characode);
+                    State_List.Add(State);
+                    Direction_List.Add(Direction);
+                    LeftSkillName_List.Add(LeftSkillName);
+                    RightSkillName_List.Add(RightSkillName);
+                    UpSkillName_List.Add(UpSkillName);
+                    DownSkillName_List.Add(DownSkillName);
+                    LeftSkill_CostumeIndex_List.Add(LeftSkillCostumeIndex);
+                    LeftSkill_Reserved1_List.Add(LeftSkillReserved1);
+                    LeftSkill_Reserved2_List.Add(LeftSkillReserved2);
+                    LeftSkill_EnableOnGround_List.Add(LeftSkillEnableOnGround);
+                    LeftSkill_EnableInAir_List.Add(LeftSkillEnableInAir);
+                    LeftSkill_EnableSpecialCondition_List.Add(LeftSkillEnableSpecialCondition);
+                    RightSkill_CostumeIndex_List.Add(RightSkillCostumeIndex);
+                    RightSkill_Reserved1_List.Add(RightSkillReserved1);
+                    RightSkill_Reserved2_List.Add(RightSkillReserved2);
+                    RightSkill_EnableOnGround_List.Add(RightSkillEnableOnGround);
+                    RightSkill_EnableInAir_List.Add(RightSkillEnableInAir);
+                    RightSkill_EnableSpecialCondition_List.Add(RightSkillEnableSpecialCondition);
+                    UpSkill_CostumeIndex_List.Add(UpSkillCostumeIndex);
+                    UpSkill_Reserved1_List.Add(UpSkillReserved1);
+                    UpSkill_Reserved2_List.Add(UpSkillReserved2);
+                    UpSkill_EnableOnGround_List.Add(UpSkillEnableOnGround);
+                    UpSkill_EnableInAir_List.Add(UpSkillEnableInAir);
+                    UpSkill_EnableSpecialCondition_List.Add(UpSkillEnableSpecialCondition);
+                    DownSkill_CostumeIndex_List.Add(DownSkillCostumeIndex);
+                    DownSkill_Reserved1_List.Add(DownSkillReserved1);
+                    DownSkill_Reserved2_List.Add(DownSkillReserved2);
+                    DownSkill_EnableOnGround_List.Add(DownSkillEnableOnGround);
+                    DownSkill_EnableInAir_List.Add(DownSkillEnableInAir);
+                    DownSkill_EnableSpecialCondition_List.Add(DownSkillEnableSpecialCondition);
+
+                }
+                for (int x = 0; x < EntryCount; x++) {
+                    string NewItem = "Characode: " + BitConverter.GetBytes(Characode_List[x])[0].ToString("X2") + " " + BitConverter.GetBytes(Characode_List[x])[1].ToString("X2");
+                    listBox1.Items.Add(NewItem);
+                }
             }
-            if (basepath != "") {
-                o.FileName = basepath;
-            } else {
-                o.ShowDialog();
-            }
-            if (!(o.FileName != "") || !File.Exists(o.FileName)) {
-                return;
-            }
-            ClearFile();
-            FileOpen = true;
-            FilePath = o.FileName;
-            fileBytes = File.ReadAllBytes(FilePath);
-            EntryCount = Main.b_ReadInt(fileBytes,304);
-
-            for (int x2 = 0; x2 < EntryCount; x2++) {
-                long _ptr = 316 + 0xB0 * x2;
-                int Characode = Main.b_ReadInt(fileBytes, (int)_ptr);
-                int Direction = Main.b_ReadInt(fileBytes, (int)_ptr + 0x04);
-                int State = Main.b_ReadInt(fileBytes, (int)_ptr + 0x08);
-
-                long _ptrUpSkillName = Main.b_ReadInt(fileBytes,(int)_ptr+0x10);
-                string UpSkillName = Main.b_ReadString(fileBytes, (int)_ptr + 0x10 + (int)_ptrUpSkillName);
-                bool UpSkillEnableOnGround = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x18));
-                bool UpSkillEnableInAir = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x1C));
-                bool UpSkillEnableSpecialCondition = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x20));
-                int UpSkillCostumeIndex = Main.b_ReadInt(fileBytes, (int)_ptr + 0x24);
-                int UpSkillReserved1 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x28);
-                int UpSkillReserved2 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x2C);
-
-                long _ptrDownSkillName = Main.b_ReadInt(fileBytes, (int)_ptr + 0x38);
-                string DownSkillName = Main.b_ReadString(fileBytes, (int)_ptr + 0x38 + (int)_ptrDownSkillName);
-                bool DownSkillEnableOnGround = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x40));
-                bool DownSkillEnableInAir = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x44));
-                bool DownSkillEnableSpecialCondition = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x48));
-                int DownSkillCostumeIndex = Main.b_ReadInt(fileBytes, (int)_ptr + 0x4C);
-                int DownSkillReserved1 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x50);
-                int DownSkillReserved2 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x54);
-
-                long _ptrLeftSkillName = Main.b_ReadInt(fileBytes, (int)_ptr + 0x60);
-                string LeftSkillName = Main.b_ReadString(fileBytes, (int)_ptr + 0x60 + (int)_ptrLeftSkillName);
-                bool LeftSkillEnableOnGround = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x68));
-                bool LeftSkillEnableInAir = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x6C));
-                bool LeftSkillEnableSpecialCondition = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x70));
-                int LeftSkillCostumeIndex = Main.b_ReadInt(fileBytes, (int)_ptr + 0x74);
-                int LeftSkillReserved1 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x78);
-                int LeftSkillReserved2 = Main.b_ReadInt(fileBytes, (int)_ptr + 0x7C);
-
-                long _ptrRightSkillName = Main.b_ReadInt(fileBytes, (int)_ptr + 0x88);
-                string RightSkillName = Main.b_ReadString(fileBytes, (int)_ptr + 0x88 + (int)_ptrRightSkillName);
-                bool RightSkillEnableOnGround = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x90));
-                bool RightSkillEnableInAir = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x94));
-                bool RightSkillEnableSpecialCondition = Convert.ToBoolean(Main.b_ReadInt(fileBytes, (int)_ptr + 0x98));
-                int RightSkillCostumeIndex = Main.b_ReadInt(fileBytes, (int)_ptr + 0x9C);
-                int RightSkillReserved1 = Main.b_ReadInt(fileBytes, (int)_ptr + 0xA0);
-                int RightSkillReserved2 = Main.b_ReadInt(fileBytes, (int)_ptr + 0xA4);
-
-
-
-                Characode_List.Add(Characode);
-                State_List.Add(State);
-                Direction_List.Add(Direction);
-                LeftSkillName_List.Add(LeftSkillName);
-                RightSkillName_List.Add(RightSkillName);
-                UpSkillName_List.Add(UpSkillName);
-                DownSkillName_List.Add(DownSkillName);
-                LeftSkill_CostumeIndex_List.Add(LeftSkillCostumeIndex);
-                LeftSkill_Reserved1_List.Add(LeftSkillReserved1);
-                LeftSkill_Reserved2_List.Add(LeftSkillReserved2);
-                LeftSkill_EnableOnGround_List.Add(LeftSkillEnableOnGround);
-                LeftSkill_EnableInAir_List.Add(LeftSkillEnableInAir);
-                LeftSkill_EnableSpecialCondition_List.Add(LeftSkillEnableSpecialCondition);
-                RightSkill_CostumeIndex_List.Add(RightSkillCostumeIndex);
-                RightSkill_Reserved1_List.Add(RightSkillReserved1);
-                RightSkill_Reserved2_List.Add(RightSkillReserved2);
-                RightSkill_EnableOnGround_List.Add(RightSkillEnableOnGround);
-                RightSkill_EnableInAir_List.Add(RightSkillEnableInAir);
-                RightSkill_EnableSpecialCondition_List.Add(RightSkillEnableSpecialCondition);
-                UpSkill_CostumeIndex_List.Add(UpSkillCostumeIndex);
-                UpSkill_Reserved1_List.Add(UpSkillReserved1);
-                UpSkill_Reserved2_List.Add(UpSkillReserved2);
-                UpSkill_EnableOnGround_List.Add(UpSkillEnableOnGround);
-                UpSkill_EnableInAir_List.Add(UpSkillEnableInAir);
-                UpSkill_EnableSpecialCondition_List.Add(UpSkillEnableSpecialCondition);
-                DownSkill_CostumeIndex_List.Add(DownSkillCostumeIndex);
-                DownSkill_Reserved1_List.Add(DownSkillReserved1);
-                DownSkill_Reserved2_List.Add(DownSkillReserved2);
-                DownSkill_EnableOnGround_List.Add(DownSkillEnableOnGround);
-                DownSkill_EnableInAir_List.Add(DownSkillEnableInAir);
-                DownSkill_EnableSpecialCondition_List.Add(DownSkillEnableSpecialCondition);
-
-            }
-            for (int x = 0; x < EntryCount; x++) {
-                string NewItem = "Characode: " + BitConverter.GetBytes(Characode_List[x])[0].ToString("X2") + " " + BitConverter.GetBytes(Characode_List[x])[1].ToString("X2");
-                listBox1.Items.Add(NewItem);
+            finally
+            {
+                listBox1.EndUpdate();
             }
         }
         public void ClearFile() {

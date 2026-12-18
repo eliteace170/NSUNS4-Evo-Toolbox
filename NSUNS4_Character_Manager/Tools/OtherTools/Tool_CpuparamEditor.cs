@@ -794,45 +794,63 @@ namespace NSUNS4_Character_Manager.Tools
 
         private void RefreshScriptGroups(int requestedIndex)
         {
-            CpuScriptChunkState chunk = GetScriptChunk();
-            scriptGroupListBox.Items.Clear();
-            if (chunk == null)
+            scriptGroupListBox.BeginUpdate();
+            scriptEntryListBox.BeginUpdate();
+            try
             {
-                scriptEntryListBox.Items.Clear();
-                ClearScriptEditor();
-                return;
+                CpuScriptChunkState chunk = GetScriptChunk();
+                scriptGroupListBox.Items.Clear();
+                if (chunk == null)
+                {
+                    scriptEntryListBox.Items.Clear();
+                    ClearScriptEditor();
+                    return;
+                }
+                for (int i = 0; i < chunk.Groups.Count; i++)
+                    scriptGroupListBox.Items.Add("Group " + i + " (" + chunk.Groups[i].Instructions.Count + " instructions)");
+                if (chunk.Groups.Count > 0)
+                {
+                    int selectedIndex = Math.Max(0, Math.Min(requestedIndex, chunk.Groups.Count - 1));
+                    scriptGroupListBox.SelectedIndex = selectedIndex;
+                    RefreshScriptEntries(selectedIndex, 0);
+                }
+                else
+                    RefreshScriptEntries(-1, 0);
             }
-            for (int i = 0; i < chunk.Groups.Count; i++)
-                scriptGroupListBox.Items.Add("Group " + i + " (" + chunk.Groups[i].Instructions.Count + " instructions)");
-            if (chunk.Groups.Count > 0)
+            finally
             {
-                int selectedIndex = Math.Max(0, Math.Min(requestedIndex, chunk.Groups.Count - 1));
-                scriptGroupListBox.SelectedIndex = selectedIndex;
-                RefreshScriptEntries(selectedIndex, 0);
+                scriptGroupListBox.EndUpdate();
+                scriptEntryListBox.EndUpdate();
             }
-            else
-                RefreshScriptEntries(-1, 0);
         }
 
         private void RefreshScriptEntries(int groupIndex, int requestedIndex)
         {
-            scriptEntryListBox.Items.Clear();
-            CpuScriptChunkState chunk = GetScriptChunk();
-            if (chunk == null || groupIndex < 0 || groupIndex >= chunk.Groups.Count)
+            scriptEntryListBox.BeginUpdate();
+            try
             {
-                ClearScriptEditor();
-                return;
+                scriptEntryListBox.Items.Clear();
+                CpuScriptChunkState chunk = GetScriptChunk();
+                if (chunk == null || groupIndex < 0 || groupIndex >= chunk.Groups.Count)
+                {
+                    ClearScriptEditor();
+                    return;
+                }
+                List<CpuScriptInstruction> entries = chunk.Groups[groupIndex].Instructions;
+                for (int i = 0; i < entries.Count; i++)
+                    scriptEntryListBox.Items.Add(BuildScriptEntryLabel(i, entries[i]));
+                if (entries.Count > 0)
+                {
+                    scriptEntryListBox.SelectedIndex = Math.Max(0, Math.Min(requestedIndex, entries.Count - 1));
+                    LoadSelectedScriptEntry();
+                }
+                else
+                    ClearScriptEditor();
             }
-            List<CpuScriptInstruction> entries = chunk.Groups[groupIndex].Instructions;
-            for (int i = 0; i < entries.Count; i++)
-                scriptEntryListBox.Items.Add(BuildScriptEntryLabel(i, entries[i]));
-            if (entries.Count > 0)
+            finally
             {
-                scriptEntryListBox.SelectedIndex = Math.Max(0, Math.Min(requestedIndex, entries.Count - 1));
-                LoadSelectedScriptEntry();
+                scriptEntryListBox.EndUpdate();
             }
-            else
-                ClearScriptEditor();
         }
 
         private static string DescribeInstruction(CpuScriptInstruction entry)
@@ -1158,45 +1176,63 @@ namespace NSUNS4_Character_Manager.Tools
 
         private void RefreshStrengthGroups(int requestedIndex)
         {
-            CpuStrengthChunkState chunk = GetStrengthChunk();
-            strengthGroupListBox.Items.Clear();
-            if (chunk == null)
+            strengthGroupListBox.BeginUpdate();
+            strengthEntryListBox.BeginUpdate();
+            try
             {
-                strengthEntryListBox.Items.Clear();
-                ClearStrengthEditor();
-                return;
+                CpuStrengthChunkState chunk = GetStrengthChunk();
+                strengthGroupListBox.Items.Clear();
+                if (chunk == null)
+                {
+                    strengthEntryListBox.Items.Clear();
+                    ClearStrengthEditor();
+                    return;
+                }
+                for (int i = 0; i < chunk.Groups.Count; i++)
+                    strengthGroupListBox.Items.Add("Strength level " + i + " (" + chunk.Groups[i].Entries.Count + " entries)");
+                if (chunk.Groups.Count > 0)
+                {
+                    int selectedIndex = Math.Max(0, Math.Min(requestedIndex, chunk.Groups.Count - 1));
+                    strengthGroupListBox.SelectedIndex = selectedIndex;
+                    RefreshStrengthEntries(selectedIndex, 0);
+                }
+                else
+                    RefreshStrengthEntries(-1, 0);
             }
-            for (int i = 0; i < chunk.Groups.Count; i++)
-                strengthGroupListBox.Items.Add("Strength level " + i + " (" + chunk.Groups[i].Entries.Count + " entries)");
-            if (chunk.Groups.Count > 0)
+            finally
             {
-                int selectedIndex = Math.Max(0, Math.Min(requestedIndex, chunk.Groups.Count - 1));
-                strengthGroupListBox.SelectedIndex = selectedIndex;
-                RefreshStrengthEntries(selectedIndex, 0);
+                strengthGroupListBox.EndUpdate();
+                strengthEntryListBox.EndUpdate();
             }
-            else
-                RefreshStrengthEntries(-1, 0);
         }
 
         private void RefreshStrengthEntries(int groupIndex, int requestedIndex)
         {
-            strengthEntryListBox.Items.Clear();
-            CpuStrengthChunkState chunk = GetStrengthChunk();
-            if (chunk == null || groupIndex < 0 || groupIndex >= chunk.Groups.Count)
+            strengthEntryListBox.BeginUpdate();
+            try
             {
-                ClearStrengthEditor();
-                return;
+                strengthEntryListBox.Items.Clear();
+                CpuStrengthChunkState chunk = GetStrengthChunk();
+                if (chunk == null || groupIndex < 0 || groupIndex >= chunk.Groups.Count)
+                {
+                    ClearStrengthEditor();
+                    return;
+                }
+                List<CpuStrengthEntry> entries = chunk.Groups[groupIndex].Entries;
+                for (int i = 0; i < entries.Count; i++)
+                    strengthEntryListBox.Items.Add(BuildStrengthEntryLabel(i, entries[i]));
+                if (entries.Count > 0)
+                {
+                    strengthEntryListBox.SelectedIndex = Math.Max(0, Math.Min(requestedIndex, entries.Count - 1));
+                    LoadSelectedStrengthEntry();
+                }
+                else
+                    ClearStrengthEditor();
             }
-            List<CpuStrengthEntry> entries = chunk.Groups[groupIndex].Entries;
-            for (int i = 0; i < entries.Count; i++)
-                strengthEntryListBox.Items.Add(BuildStrengthEntryLabel(i, entries[i]));
-            if (entries.Count > 0)
+            finally
             {
-                strengthEntryListBox.SelectedIndex = Math.Max(0, Math.Min(requestedIndex, entries.Count - 1));
-                LoadSelectedStrengthEntry();
+                strengthEntryListBox.EndUpdate();
             }
-            else
-                ClearStrengthEditor();
         }
 
         private CpuStrengthEntry GetSelectedStrengthEntry()

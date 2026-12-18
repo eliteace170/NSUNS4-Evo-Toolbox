@@ -11,17 +11,12 @@ namespace NSUNS4_Character_Manager
         private const int FileSectionHeaderSize = 0x20;
         private const int FileSectionSizeOffsetA = 0x0C;
         private const int FileSectionSizeOffsetB = 0x18;
-        private const int DataHeaderSize = 0x0A;
-        private const int DataHeaderCountOffset = 0x08;
-        private const int DataHeaderFileSizeOffset = 0x04;
         private const int BattleChunkHeaderSize = 0x06;
         private const int BattleChunkCountOffset = 0x04;
         private const int BattleChunkFileSizeOffset = 0x00;
         private const int EvEntrySize = 0xCA;
         private const int EvSplEntrySize = 0x40;
         private const int StringLen = 32;
-        private const int TailSize = 20;
-        private const int BattleSectionPreludeSize = 0x2A;
         private const string BattleClipboardPrefix = "NSUNS4_EV_BATTLE_V1";
         private const string UltimateClipboardPrefix = "NSUNS4_EV_ULTIMATE_V1";
         private static readonly string[] UltimateChunkOptions =
@@ -63,6 +58,8 @@ namespace NSUNS4_Character_Manager
         private sealed class BattleEntry
         {
             public int OriginalOffset;
+            // The entry bytes as loaded. Saving starts from these so leftover text after a name's end stays unchanged.
+            public byte[] Raw;
             public string SoundPL = "";
             public short Pan;
             public float Volume;
@@ -87,6 +84,8 @@ namespace NSUNS4_Character_Manager
         private sealed class UltimateEntry
         {
             public int OriginalOffset;
+            // The entry bytes as loaded. Saving starts from these so leftover text after a name's end stays unchanged.
+            public byte[] Raw;
             public string SoundPL = "";
             public short Pan;
             public float Volume;
@@ -107,9 +106,9 @@ namespace NSUNS4_Character_Manager
             public string ChunkPath = "";
             public string NameSuffix = "";
             public int OriginalEntryCount = -1;
+            // Leftover entries stored after the counted ones. The game never reads them; kept so saves stay identical.
+            public byte[] UnusedTail = new byte[0];
             public bool IsNew;
-            public byte[] SectionTemplate = new byte[0];
-            public byte[] GapBytes = new byte[0];
             public readonly List<UltimateEntry> Entries = new List<UltimateEntry>();
         }
 
@@ -120,6 +119,8 @@ namespace NSUNS4_Character_Manager
             public byte[] FileBytes = new byte[0];
             public string OriginalPrefix = "";
             public string CurrentPrefix = "";
+            // Leftover entries stored after the counted ones. The game never reads them; kept so saves stay identical.
+            public byte[] UnusedTail = new byte[0];
             public string ChunkPath = "";
             public string ChunkName = "";
             public readonly List<BattleEntry> Entries = new List<BattleEntry>();
@@ -194,6 +195,9 @@ namespace NSUNS4_Character_Manager
 
         private static void WriteFixedString(byte[] target, int offset, int length, string value)
         {
+            // Leave the bytes alone when they already hold this text (keeps leftover bytes after the end of the name).
+            if (ReadFixedString(target, offset, length) == (value ?? ""))
+                return;
             Array.Clear(target, offset, length);
             if (string.IsNullOrEmpty(value))
                 return;
@@ -261,6 +265,7 @@ namespace NSUNS4_Character_Manager
             battleState.CurrentPrefix = "";
             battleState.ChunkPath = "";
             battleState.ChunkName = "";
+            battleState.UnusedTail = new byte[0];
             battleState.Entries.Clear();
             ResetBattleUi();
         }
@@ -357,6 +362,7 @@ namespace NSUNS4_Character_Manager
             battleState.CurrentPrefix = battleState.OriginalPrefix;
             battlePrefixText.Text = battleState.CurrentPrefix;
             OpenBattleEntriesFromChunkData(chunkBytes, count, battleState.Entries);
+            battleState.UnusedTail = GetUnusedTail(chunkBytes, battleState.Entries.Count * EvEntrySize);
             RefreshBattleList();
         }
 
@@ -401,40 +407,27 @@ namespace NSUNS4_Character_Manager
             return count > 0 && fileSize == 2 + (count * EvSplEntrySize);
         }
 
-        private static void OpenBattleEntries(byte[] bytes, int fileSection, int count, List<BattleEntry> target)
+        private static byte[] CopyBytes(byte[] source, int offset, int length)
         {
-            int dataStart = fileSection + FileSectionHeaderSize;
-            int maxEntries = Math.Max(0, (bytes.Length - (dataStart + DataHeaderSize) - TailSize) / EvEntrySize);
-            if (count < 0) count = 0;
-            if (count > maxEntries) count = maxEntries;
-            for (int i = 0; i < count; i++)
-            {
-                int ptr = dataStart + DataHeaderSize + (i * EvEntrySize);
-                if (ptr + EvEntrySize > bytes.Length) break;
-                target.Add(new BattleEntry
-                {
-                    OriginalOffset = ptr,
-                    SoundPL = ReadFixedString(bytes, ptr, StringLen),
-                    Pan = BitConverter.ToInt16(bytes, ptr + 32),
-                    Volume = BitConverter.ToSingle(bytes, ptr + 34),
-                    Pitch = BitConverter.ToInt16(bytes, ptr + 38),
-                    EventType = BitConverter.ToSingle(bytes, ptr + 40),
-                    SoundDelay = BitConverter.ToInt16(bytes, ptr + 44),
-                    HighPassFilter = BitConverter.ToSingle(bytes, ptr + 46),
-                    LowPassFilter = BitConverter.ToSingle(bytes, ptr + 50),
-                    SoundXfbin = ReadFixedString(bytes, ptr + 54, StringLen),
-                    AnimationName = ReadFixedString(bytes, ptr + 86, StringLen),
-                    Hitbox = ReadFixedString(bytes, ptr + 118, StringLen),
-                    LocationX = ReadSingleBE(bytes, ptr + 150),
-                    LocationY = ReadSingleBE(bytes, ptr + 154),
-                    LocationZ = ReadSingleBE(bytes, ptr + 158),
-                    SoundDelayReset = ReadInt16BE(bytes, ptr + 162),
-                    Unknown = ReadInt16BE(bytes, ptr + 164),
-                    SoundDelayResetAnm = ReadInt16BE(bytes, ptr + 166),
-                    LoopFlag = ReadInt16BE(bytes, ptr + 168) != 0,
-                    PL_ANM_String = ReadFixedString(bytes, ptr + 170, StringLen)
-                });
-            }
+            byte[] copy = new byte[length];
+            Buffer.BlockCopy(source, offset, copy, 0, length);
+            return copy;
+        }
+
+        private static void CopyRaw(byte[] raw, byte[] target, int offset, int length)
+        {
+            if (raw != null && raw.Length == length)
+                Buffer.BlockCopy(raw, 0, target, offset, length);
+        }
+
+        private static byte[] GetUnusedTail(byte[] chunkBytes, int usedEntryBytes)
+        {
+            int start = BattleChunkHeaderSize + usedEntryBytes;
+            if (chunkBytes == null || start >= chunkBytes.Length)
+                return new byte[0];
+            byte[] tail = new byte[chunkBytes.Length - start];
+            Buffer.BlockCopy(chunkBytes, start, tail, 0, tail.Length);
+            return tail;
         }
 
         private static void OpenBattleEntriesFromChunkData(byte[] bytes, int count, List<BattleEntry> target)
@@ -450,6 +443,7 @@ namespace NSUNS4_Character_Manager
                 target.Add(new BattleEntry
                 {
                     OriginalOffset = ptr,
+                    Raw = CopyBytes(bytes, ptr, EvEntrySize),
                     SoundPL = ReadFixedString(bytes, ptr, StringLen),
                     Pan = BitConverter.ToInt16(bytes, ptr + 32),
                     Volume = BitConverter.ToSingle(bytes, ptr + 34),
@@ -529,6 +523,7 @@ namespace NSUNS4_Character_Manager
                 };
 
                 OpenUltimateEntriesFromChunkData(chunkBytes, count, stateChunk.Entries);
+                stateChunk.UnusedTail = GetUnusedTail(chunkBytes, stateChunk.Entries.Count * EvSplEntrySize);
                 target.Add(stateChunk);
             }
         }
@@ -551,7 +546,8 @@ namespace NSUNS4_Character_Manager
             if (count < 0)
                 return false;
 
-            return fileSize == 2 + (count * EvSplEntrySize) && chunkData.Length >= BattleChunkHeaderSize + (count * EvSplEntrySize);
+            // The game reads exactly "count" entries. Some stock chunks keep unused entries after them.
+            return fileSize == chunkData.Length - 4 && chunkData.Length >= BattleChunkHeaderSize + (count * EvSplEntrySize);
         }
 
         private static void OpenUltimateEntriesFromChunkData(byte[] bytes, int count, List<UltimateEntry> target)
@@ -567,6 +563,7 @@ namespace NSUNS4_Character_Manager
                 target.Add(new UltimateEntry
                 {
                     OriginalOffset = ptr,
+                    Raw = CopyBytes(bytes, ptr, EvSplEntrySize),
                     SoundPL = ReadFixedString(bytes, ptr, StringLen),
                     Pan = BitConverter.ToInt16(bytes, ptr + 32),
                     Volume = BitConverter.ToSingle(bytes, ptr + 34),
@@ -591,7 +588,8 @@ namespace NSUNS4_Character_Manager
             int fileSize = ReadInt32BE(chunkData, BattleChunkFileSizeOffset);
             if (count < 0)
                 return false;
-            if (fileSize != 2 + (count * EvEntrySize))
+            // The game reads exactly "count" entries. Stock files often keep unused entries after them.
+            if (fileSize != chunkData.Length - 4)
                 return false;
             int entryStart = BattleChunkHeaderSize;
             int requiredLength = entryStart + (count * EvEntrySize);
@@ -612,80 +610,106 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshBattleList()
         {
-            int previousTopIndex = battleListBox.Items.Count > 0 ? battleListBox.TopIndex : 0;
-            int previousSelectedIndex = battleListBox.SelectedIndex;
-            suppressBattleSelectionEvents = true;
-            battleListBox.Items.Clear();
-            foreach (BattleEntry entry in battleState.Entries) battleListBox.Items.Add(BuildBattleListLabel(entry));
-            if (battleState.Entries.Count == 0)
+            battleListBox.BeginUpdate();
+            try
             {
-                battleListBox.Items.Add("No entries found...");
-                battleListBox.SelectedIndex = -1;
-                ClearBattleEditorFields();
+                int previousTopIndex = battleListBox.Items.Count > 0 ? battleListBox.TopIndex : 0;
+                int previousSelectedIndex = battleListBox.SelectedIndex;
+                suppressBattleSelectionEvents = true;
+                battleListBox.Items.Clear();
+                foreach (BattleEntry entry in battleState.Entries) battleListBox.Items.Add(BuildBattleListLabel(entry));
+                if (battleState.Entries.Count == 0)
+                {
+                    battleListBox.Items.Add("No entries found...");
+                    battleListBox.SelectedIndex = -1;
+                    ClearBattleEditorFields();
+                }
+                else
+                {
+                    int selectedIndex = previousSelectedIndex;
+                    if (selectedIndex < 0 || selectedIndex >= battleState.Entries.Count) selectedIndex = 0;
+                    battleListBox.SelectedIndex = selectedIndex;
+                    battleListBox.TopIndex = Math.Min(previousTopIndex, battleListBox.Items.Count - 1);
+                }
+                suppressBattleSelectionEvents = false;
+                if (battleState.Entries.Count > 0 && battleListBox.SelectedIndex >= 0) LoadBattleEntryToEditor(battleState.Entries[battleListBox.SelectedIndex]);
             }
-            else
+            finally
             {
-                int selectedIndex = previousSelectedIndex;
-                if (selectedIndex < 0 || selectedIndex >= battleState.Entries.Count) selectedIndex = 0;
-                battleListBox.SelectedIndex = selectedIndex;
-                battleListBox.TopIndex = Math.Min(previousTopIndex, battleListBox.Items.Count - 1);
+                battleListBox.EndUpdate();
             }
-            suppressBattleSelectionEvents = false;
-            if (battleState.Entries.Count > 0 && battleListBox.SelectedIndex >= 0) LoadBattleEntryToEditor(battleState.Entries[battleListBox.SelectedIndex]);
         }
 
         private void RefreshUltimateChunkList()
         {
-            suppressUltimateSelectionEvents = true;
-            ultimateChunkListBox.Items.Clear();
-            foreach (UltimateChunk chunk in ultimateState.Chunks) ultimateChunkListBox.Items.Add(BuildUltimateChunkDisplayName(chunk));
-            if (ultimateState.Chunks.Count == 0)
+            ultimateChunkListBox.BeginUpdate();
+            ultimateEntryListBox.BeginUpdate();
+            try
             {
-                ultimateChunkListBox.Items.Add("No chunks found...");
-                ultimateEntryListBox.Items.Clear();
-                ultimateEntryListBox.Items.Add("No entries found...");
-                ultimateChunkListBox.SelectedIndex = -1;
-                ultimateEntryListBox.SelectedIndex = -1;
-                ClearUltimateEditorFields();
+                suppressUltimateSelectionEvents = true;
+                ultimateChunkListBox.Items.Clear();
+                foreach (UltimateChunk chunk in ultimateState.Chunks) ultimateChunkListBox.Items.Add(BuildUltimateChunkDisplayName(chunk));
+                if (ultimateState.Chunks.Count == 0)
+                {
+                    ultimateChunkListBox.Items.Add("No chunks found...");
+                    ultimateEntryListBox.Items.Clear();
+                    ultimateEntryListBox.Items.Add("No entries found...");
+                    ultimateChunkListBox.SelectedIndex = -1;
+                    ultimateEntryListBox.SelectedIndex = -1;
+                    ClearUltimateEditorFields();
+                    suppressUltimateSelectionEvents = false;
+                    return;
+                }
+                ultimateChunkListBox.SelectedIndex = 0;
                 suppressUltimateSelectionEvents = false;
-                return;
+                RefreshUltimateEntryList();
             }
-            ultimateChunkListBox.SelectedIndex = 0;
-            suppressUltimateSelectionEvents = false;
-            RefreshUltimateEntryList();
+            finally
+            {
+                ultimateChunkListBox.EndUpdate();
+                ultimateEntryListBox.EndUpdate();
+            }
         }
 
         private void RefreshUltimateEntryList()
         {
-            int previousTopIndex = ultimateEntryListBox.Items.Count > 0 ? ultimateEntryListBox.TopIndex : 0;
-            int previousSelectedIndex = ultimateEntryListBox.SelectedIndex;
-            suppressUltimateSelectionEvents = true;
-            ultimateEntryListBox.Items.Clear();
-            UltimateChunk chunk = GetSelectedUltimateChunk();
-            if (chunk == null)
+            ultimateEntryListBox.BeginUpdate();
+            try
             {
-                ultimateEntryListBox.Items.Add("No entries found...");
-                ultimateEntryListBox.SelectedIndex = -1;
-                ClearUltimateEditorFields();
+                int previousTopIndex = ultimateEntryListBox.Items.Count > 0 ? ultimateEntryListBox.TopIndex : 0;
+                int previousSelectedIndex = ultimateEntryListBox.SelectedIndex;
+                suppressUltimateSelectionEvents = true;
+                ultimateEntryListBox.Items.Clear();
+                UltimateChunk chunk = GetSelectedUltimateChunk();
+                if (chunk == null)
+                {
+                    ultimateEntryListBox.Items.Add("No entries found...");
+                    ultimateEntryListBox.SelectedIndex = -1;
+                    ClearUltimateEditorFields();
+                    suppressUltimateSelectionEvents = false;
+                    return;
+                }
+                foreach (UltimateEntry entry in chunk.Entries) ultimateEntryListBox.Items.Add(BuildUltimateListLabel(entry));
+                if (chunk.Entries.Count == 0)
+                {
+                    ultimateEntryListBox.Items.Add("No entries found...");
+                    ultimateEntryListBox.SelectedIndex = -1;
+                    ClearUltimateEditorFields();
+                }
+                else
+                {
+                    int selectedIndex = previousSelectedIndex;
+                    if (selectedIndex < 0 || selectedIndex >= chunk.Entries.Count) selectedIndex = 0;
+                    ultimateEntryListBox.SelectedIndex = selectedIndex;
+                    ultimateEntryListBox.TopIndex = Math.Min(previousTopIndex, ultimateEntryListBox.Items.Count - 1);
+                }
                 suppressUltimateSelectionEvents = false;
-                return;
+                if (chunk.Entries.Count > 0 && ultimateEntryListBox.SelectedIndex >= 0) LoadUltimateEntryToEditor(chunk.Entries[ultimateEntryListBox.SelectedIndex]);
             }
-            foreach (UltimateEntry entry in chunk.Entries) ultimateEntryListBox.Items.Add(BuildUltimateListLabel(entry));
-            if (chunk.Entries.Count == 0)
+            finally
             {
-                ultimateEntryListBox.Items.Add("No entries found...");
-                ultimateEntryListBox.SelectedIndex = -1;
-                ClearUltimateEditorFields();
+                ultimateEntryListBox.EndUpdate();
             }
-            else
-            {
-                int selectedIndex = previousSelectedIndex;
-                if (selectedIndex < 0 || selectedIndex >= chunk.Entries.Count) selectedIndex = 0;
-                ultimateEntryListBox.SelectedIndex = selectedIndex;
-                ultimateEntryListBox.TopIndex = Math.Min(previousTopIndex, ultimateEntryListBox.Items.Count - 1);
-            }
-            suppressUltimateSelectionEvents = false;
-            if (chunk.Entries.Count > 0 && ultimateEntryListBox.SelectedIndex >= 0) LoadUltimateEntryToEditor(chunk.Entries[ultimateEntryListBox.SelectedIndex]);
         }
 
         private string BuildBattleListLabel(BattleEntry entry)
@@ -747,7 +771,7 @@ namespace NSUNS4_Character_Manager
             ultimateIndexValue.Value = 0;
             ultimateSoundCutframeValue.Value = 0;
             ultimateUnknownValue.Value = 0;
-            ultimateFadeParamValue.Value = 0;
+            SetStopMode(1f);
         }
         private void LoadBattleEntryToEditor(BattleEntry entry)
         {
@@ -785,7 +809,44 @@ namespace NSUNS4_Character_Manager
             ultimateIndexValue.Value = ClampToRange(ultimateIndexValue, entry.Index);
             ultimateSoundCutframeValue.Value = ClampToRange(ultimateSoundCutframeValue, entry.SoundCutframe);
             ultimateUnknownValue.Value = ClampToRange(ultimateUnknownValue, entry.Unknown);
-            ultimateFadeParamValue.Value = ClampToRange(ultimateFadeParamValue, (decimal)entry.FadeParam);
+            SetStopMode(entry.FadeParam);
+        }
+
+        // Stop mode (ultimate entry +60): a float the game truncates to a whole number.
+        // Named items match StopModeValues; any other value gets its own "Other value (N)" item and is saved unchanged.
+        private static readonly float[] StopModeValues = { 0f, 1f, 5f, 6f, 8f, 10f };
+        private float otherStopMode;
+
+        private void SetStopMode(float value)
+        {
+            while (ultimateFadeParamValue.Items.Count > StopModeValues.Length)
+                ultimateFadeParamValue.Items.RemoveAt(StopModeValues.Length);
+            int index = Array.IndexOf(StopModeValues, value);
+            if (index >= 0)
+            {
+                ultimateFadeParamValue.SelectedIndex = index;
+                return;
+            }
+            otherStopMode = value;
+            ultimateFadeParamValue.Items.Add("Other value (" + value.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")");
+            ultimateFadeParamValue.SelectedIndex = StopModeValues.Length;
+        }
+
+        private float GetStopMode()
+        {
+            int index = ultimateFadeParamValue.SelectedIndex;
+            if (index < 0)
+                return 1f;
+            return index < StopModeValues.Length ? StopModeValues[index] : otherStopMode;
+        }
+
+        // A float shown in a number box comes back through decimal, which can move its last bit.
+        // Keep the original float when the box still holds the value it was loaded with.
+        private static float KeepFloat(float original, decimal shown)
+        {
+            if (!float.IsNaN(original) && !float.IsInfinity(original) && Math.Abs(original) < 7.9e27f && (decimal)original == shown)
+                return original;
+            return (float)shown;
         }
 
         private static decimal ClampToRange(NumericUpDown control, decimal value)
@@ -830,20 +891,21 @@ namespace NSUNS4_Character_Manager
             return new BattleEntry
             {
                 OriginalOffset = existing != null ? existing.OriginalOffset : 0,
+                Raw = existing != null ? existing.Raw : null,
                 SoundPL = battleSoundPlText.Text.Trim(),
                 Pan = (short)battlePanValue.Value,
-                Volume = (float)battleVolumeValue.Value,
+                Volume = KeepFloat(existing != null ? existing.Volume : 0f, battleVolumeValue.Value),
                 Pitch = (short)battlePitchValue.Value,
                 EventType = GetEventType(battleEventTypeValue),
                 SoundDelay = (short)battleSoundDelayValue.Value,
-                HighPassFilter = (float)battleHighPassValue.Value,
-                LowPassFilter = (float)battleLowPassValue.Value,
+                HighPassFilter = KeepFloat(existing != null ? existing.HighPassFilter : 0f, battleHighPassValue.Value),
+                LowPassFilter = KeepFloat(existing != null ? existing.LowPassFilter : 0f, battleLowPassValue.Value),
                 SoundXfbin = battleSoundXfbinText.Text.Trim(),
                 AnimationName = battleAnimationNameText.Text.Trim(),
                 Hitbox = battleHitboxText.Text.Trim(),
-                LocationX = (float)battleLocXValue.Value,
-                LocationY = (float)battleLocYValue.Value,
-                LocationZ = (float)battleLocZValue.Value,
+                LocationX = KeepFloat(existing != null ? existing.LocationX : 0f, battleLocXValue.Value),
+                LocationY = KeepFloat(existing != null ? existing.LocationY : 0f, battleLocYValue.Value),
+                LocationZ = KeepFloat(existing != null ? existing.LocationZ : 0f, battleLocZValue.Value),
                 SoundDelayReset = (short)battleSoundDelayResetValue.Value,
                 Unknown = (short)battleUnknownValue.Value,
                 SoundDelayResetAnm = (short)battleSoundDelayResetAnmValue.Value,
@@ -857,18 +919,19 @@ namespace NSUNS4_Character_Manager
             return new UltimateEntry
             {
                 OriginalOffset = existing != null ? existing.OriginalOffset : 0,
+                Raw = existing != null ? existing.Raw : null,
                 SoundPL = ultimateSoundPlText.Text.Trim(),
                 Pan = (short)ultimatePanValue.Value,
-                Volume = (float)ultimateVolumeValue.Value,
+                Volume = KeepFloat(existing != null ? existing.Volume : 0f, ultimateVolumeValue.Value),
                 Pitch = (short)ultimatePitchValue.Value,
                 EventType = GetEventType(ultimateEventTypeValue),
                 SoundDelay = (short)ultimateSoundDelayValue.Value,
-                HighPassFilter = (float)ultimateHighPassValue.Value,
-                LowPassFilter = (float)ultimateLowPassValue.Value,
+                HighPassFilter = KeepFloat(existing != null ? existing.HighPassFilter : 0f, ultimateHighPassValue.Value),
+                LowPassFilter = KeepFloat(existing != null ? existing.LowPassFilter : 0f, ultimateLowPassValue.Value),
                 Index = (short)ultimateIndexValue.Value,
                 SoundCutframe = (short)ultimateSoundCutframeValue.Value,
                 Unknown = (short)ultimateUnknownValue.Value,
-                FadeParam = (float)ultimateFadeParamValue.Value
+                FadeParam = GetStopMode()
             };
         }
 
@@ -905,6 +968,7 @@ namespace NSUNS4_Character_Manager
             BattleEntry source = battleState.Entries[index];
             BattleEntry copy = new BattleEntry
             {
+                Raw = source.Raw,
                 SoundPL = source.SoundPL,
                 Pan = source.Pan,
                 Volume = source.Volume,
@@ -1173,6 +1237,7 @@ namespace NSUNS4_Character_Manager
             UltimateEntry source = chunk.Entries[entryIndex];
             UltimateEntry copy = new UltimateEntry
             {
+                Raw = source.Raw,
                 SoundPL = source.SoundPL,
                 Pan = source.Pan,
                 Volume = source.Volume,
@@ -1313,12 +1378,15 @@ namespace NSUNS4_Character_Manager
         private byte[] BuildBattleChunkData()
         {
             int entryBytesLength = battleState.Entries.Count * EvEntrySize;
-            byte[] output = new byte[BattleChunkHeaderSize + entryBytesLength];
-            WriteInt32BE(output, BattleChunkFileSizeOffset, 2 + entryBytesLength);
+            byte[] tail = battleState.UnusedTail ?? new byte[0];
+            byte[] output = new byte[BattleChunkHeaderSize + entryBytesLength + tail.Length];
+            WriteInt32BE(output, BattleChunkFileSizeOffset, 2 + entryBytesLength + tail.Length);
+            Buffer.BlockCopy(tail, 0, output, BattleChunkHeaderSize + entryBytesLength, tail.Length);
             WriteInt16(output, BattleChunkCountOffset, (short)battleState.Entries.Count);
             for (int i = 0; i < battleState.Entries.Count; i++)
             {
                 int ptr = BattleChunkHeaderSize + (i * EvEntrySize);
+                CopyRaw(battleState.Entries[i].Raw, output, ptr, EvEntrySize);
                 WriteBattleEntry(output, ptr, battleState.Entries[i]);
                 battleState.Entries[i].OriginalOffset = ptr;
             }
@@ -1383,12 +1451,15 @@ namespace NSUNS4_Character_Manager
                 throw new InvalidOperationException("An Ultimate chunk cannot contain more than 32767 entries.");
 
             int entryBytesLength = entries.Count * EvSplEntrySize;
-            byte[] output = new byte[BattleChunkHeaderSize + entryBytesLength];
-            WriteInt32BE(output, BattleChunkFileSizeOffset, 2 + entryBytesLength);
+            byte[] tail = chunk.UnusedTail ?? new byte[0];
+            byte[] output = new byte[BattleChunkHeaderSize + entryBytesLength + tail.Length];
+            WriteInt32BE(output, BattleChunkFileSizeOffset, 2 + entryBytesLength + tail.Length);
+            Buffer.BlockCopy(tail, 0, output, BattleChunkHeaderSize + entryBytesLength, tail.Length);
             WriteInt16(output, BattleChunkCountOffset, (short)entries.Count);
             for (int i = 0; i < entries.Count; i++)
             {
                 int ptr = BattleChunkHeaderSize + (i * EvSplEntrySize);
+                CopyRaw(entries[i].Raw, output, ptr, EvSplEntrySize);
                 WriteUltimateEntry(output, ptr, entries[i]);
             }
             return output;
@@ -1412,18 +1483,6 @@ namespace NSUNS4_Character_Manager
         {
             if (string.IsNullOrWhiteSpace(prefix)) return currentName;
             return prefix + "_ev";
-        }
-
-        private static string ReplaceUltimatePathPrefix(string currentPath, UltimateChunk stateChunk, string prefix)
-        {
-            if (string.IsNullOrWhiteSpace(currentPath))
-                return currentPath;
-            string fileName = prefix + (stateChunk.NameSuffix ?? "");
-            int lastSlash = Math.Max(currentPath.LastIndexOf('/'), currentPath.LastIndexOf('\\'));
-            if (lastSlash < 0)
-                return fileName + ".bin";
-            string parent = currentPath.Substring(0, lastSlash);
-            return parent + "/" + fileName + ".bin";
         }
 
         private static string BuildUltimateChunkPath(string prefix, string nameSuffix)
@@ -1470,7 +1529,9 @@ namespace NSUNS4_Character_Manager
             WriteInt16BE(target, offset + 162, entry.SoundDelayReset);
             WriteInt16BE(target, offset + 164, entry.Unknown);
             WriteInt16BE(target, offset + 166, entry.SoundDelayResetAnm);
-            WriteInt16BE(target, offset + 168, (short)(entry.LoopFlag ? 1 : 0));
+            // The game only checks loop for non-zero, so keep any stored non-zero value (stock files use 256 too).
+            if ((ReadInt16BE(target, offset + 168) != 0) != entry.LoopFlag)
+                WriteInt16BE(target, offset + 168, (short)(entry.LoopFlag ? 1 : 0));
             WriteFixedString(target, offset + 170, StringLen, entry.PL_ANM_String);
         }
 
@@ -1556,11 +1617,6 @@ namespace NSUNS4_Character_Manager
         }
 
         private void battleLabelSoundPl_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void ultimateLabelFadeParam_Click(object sender, EventArgs e)
         {
 
         }

@@ -534,12 +534,7 @@ namespace NSUNS4_Character_Manager.Functions {
                             }
                         }
                         if (specialCondParamExist || partnerSlotParamExist || cpk_paths.Count > 0) {
-                            FileStream ffParameter = new FileStream(root_path + "\\moddingapi\\mods\\" + d.Name + "\\info.txt", FileMode.Create, FileAccess.Write);
-                            StreamWriter mm_WriterParameter = new StreamWriter(ffParameter);
-                            mm_WriterParameter.BaseStream.Seek(0, SeekOrigin.End);
-                            mm_WriterParameter.Write("Exported character " + d.Name + "| |Unknown");
-                            mm_WriterParameter.Flush();
-                            mm_WriterParameter.Close();
+                            File.WriteAllText(root_path + "\\moddingapi\\mods\\" + d.Name + "\\info.txt", "Exported character " + d.Name + "| |Unknown");
                         }
                         foreach (FileInfo file in Files) {
                             if (!file.Name.Contains("characode") && !file.Name.Contains("cmnparam") && !file.Name.Contains("duelPlayerParam") && !file.Name.Contains("awakeAura") && !file.Name.Contains("appearanceAnm") && !file.Name.Contains("afterAttachObject") && !file.Name.Contains("characterSelectParam") && !file.Name.Contains("playerSettingParam") && !file.Name.Contains("skillCustomizeParam") && !file.Name.Contains("spSkillCustomizeParam") && !file.Name.Contains("player_icon") && !file.Name.Contains("damageeff") && !file.Name.Contains("effectprm") && !file.Name.Contains("conditionprm") && !file.Name.Contains("damageprm") && !file.Name.Contains("unlockCharaTotal") && !file.Name.Contains("messageInfo") && !file.Name.Contains("btlcmn") && !file.Name.Contains("spTypeSupportParam")) {

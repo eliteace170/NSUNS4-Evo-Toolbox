@@ -272,23 +272,31 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshEntryList()
         {
-            int selectedIndex = entryListBox.SelectedIndex;
-            entryListBox.Items.Clear();
-
-            if (fileState.Entries.Count == 0)
+            entryListBox.BeginUpdate();
+            try
             {
-                entryListBox.Items.Add("No entries found...");
-                entryListBox.SelectedIndex = -1;
-                ClearEditorFields();
-                SetEditorEnabled(false);
-                return;
+                int selectedIndex = entryListBox.SelectedIndex;
+                entryListBox.Items.Clear();
+
+                if (fileState.Entries.Count == 0)
+                {
+                    entryListBox.Items.Add("No entries found...");
+                    entryListBox.SelectedIndex = -1;
+                    ClearEditorFields();
+                    SetEditorEnabled(false);
+                    return;
+                }
+
+                foreach (ItemInfoEntry entry in fileState.Entries)
+                    entryListBox.Items.Add(BuildEntryLabel(entry));
+
+                entryListBox.SelectedIndex = selectedIndex >= 0 && selectedIndex < fileState.Entries.Count ? selectedIndex : 0;
+                SetEditorEnabled(true);
             }
-
-            foreach (ItemInfoEntry entry in fileState.Entries)
-                entryListBox.Items.Add(BuildEntryLabel(entry));
-
-            entryListBox.SelectedIndex = selectedIndex >= 0 && selectedIndex < fileState.Entries.Count ? selectedIndex : 0;
-            SetEditorEnabled(true);
+            finally
+            {
+                entryListBox.EndUpdate();
+            }
         }
 
         private string BuildEntryLabel(ItemInfoEntry entry)
@@ -582,7 +590,6 @@ namespace NSUNS4_Character_Manager
         {
             int tableEnd = HeaderSize + (fileState.Entries.Count * EntrySize);
             List<byte> output = new List<byte>(new byte[tableEnd]);
-            Dictionary<string, int> stringOffsets = new Dictionary<string, int>();
 
             WriteUInt32BE(output, 0, 0);
             WriteUInt32LE(output, 4, fileState.TypeTypeVersion);
@@ -595,24 +602,24 @@ namespace NSUNS4_Character_Manager
                 ItemInfoEntry entry = fileState.Entries[i];
                 int entryOffset = HeaderSize + (i * EntrySize);
 
-                WriteStringPointer(output, entryOffset, GetStringOffset(output, stringOffsets, entry.BattleItemName));
+                WriteStringPointer(output, entryOffset, GetStringOffset(output, entry.BattleItemName));
                 WriteInt32LE(output, entryOffset + 8, entry.Unknown1);
                 WriteInt32LE(output, entryOffset + 12, entry.ItemPadding);
-                WriteStringPointer(output, entryOffset + 16, GetStringOffset(output, stringOffsets, entry.BattleIconName1));
-                WriteStringPointer(output, entryOffset + 24, GetStringOffset(output, stringOffsets, entry.BattleIconName2));
-                WriteStringPointer(output, entryOffset + 32, GetStringOffset(output, stringOffsets, entry.BattleIconName3));
+                WriteStringPointer(output, entryOffset + 16, GetStringOffset(output, entry.BattleIconName1));
+                WriteStringPointer(output, entryOffset + 24, GetStringOffset(output, entry.BattleIconName2));
+                WriteStringPointer(output, entryOffset + 32, GetStringOffset(output, entry.BattleIconName3));
                 WriteInt32LE(output, entryOffset + 40, entry.Unknown2);
                 WriteInt32LE(output, entryOffset + 44, entry.Unknown3);
                 WriteInt32LE(output, entryOffset + 48, entry.Unknown4);
                 WriteInt32LE(output, entryOffset + 52, entry.Unknown5);
                 WriteInt32LE(output, entryOffset + 56, entry.Unknown6);
                 WriteInt32LE(output, entryOffset + 60, entry.Unknown7);
-                WriteStringPointer(output, entryOffset + 64, GetStringOffset(output, stringOffsets, entry.ItemNameComment));
+                WriteStringPointer(output, entryOffset + 64, GetStringOffset(output, entry.ItemNameComment));
                 WriteInt32LE(output, entryOffset + 72, entry.Unknown9);
                 WriteInt32LE(output, entryOffset + 76, entry.Unknown10);
                 WriteInt32LE(output, entryOffset + 80, entry.Unknown11);
                 WriteInt32LE(output, entryOffset + 84, entry.Unknown12);
-                WriteStringPointer(output, entryOffset + 88, GetStringOffset(output, stringOffsets, entry.ConditionPrmName));
+                WriteStringPointer(output, entryOffset + 88, GetStringOffset(output, entry.ConditionPrmName));
                 WriteInt32LE(output, entryOffset + 96, entry.Unknown13);
                 WriteInt32LE(output, entryOffset + 100, entry.Unknown14);
                 WriteInt32LE(output, entryOffset + 104, entry.Unknown15);
@@ -666,21 +673,19 @@ namespace NSUNS4_Character_Manager
             return Encoding.UTF8.GetString(bytes, offset, length);
         }
 
-        private static int GetStringOffset(List<byte> output, Dictionary<string, int> stringOffsets, string value)
+        // Same layout as the game's own files: every field gets its own copy of its string,
+        // written in field order and padded to 8 bytes.
+        private static int GetStringOffset(List<byte> output, string value)
         {
             value = value ?? "";
             if (value.Length == 0)
                 return -1;
 
-            int offset;
-            if (stringOffsets.TryGetValue(value, out offset))
-                return offset;
-
-            offset = output.Count;
-            byte[] stringBytes = Encoding.UTF8.GetBytes(value);
-            output.AddRange(stringBytes);
+            int offset = output.Count;
+            output.AddRange(Encoding.UTF8.GetBytes(value));
             output.Add(0);
-            stringOffsets.Add(value, offset);
+            while ((output.Count - 4) % 8 != 0)
+                output.Add(0);
             return offset;
         }
 

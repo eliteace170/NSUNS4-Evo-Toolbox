@@ -22,6 +22,8 @@ namespace NSUNS4_Character_Manager.Tools {
 
         public List<string> DamagePrm_NameID_List = new List<string>();
         public List<byte[]> DamagePrm_Values_List = new List<byte[]>();
+        // Bytes between the last entry and the end of the chunk (the stock file has 508 zero bytes there); written back unchanged.
+        private byte[] TrailingBytes = new byte[0];
         private void Tool_damageprmEditor_Load(object sender, EventArgs e) {
             if (File.Exists(Main.damageprmPath)) {
                 OpenFile(Main.damageprmPath);
@@ -31,12 +33,17 @@ namespace NSUNS4_Character_Manager.Tools {
             EntryCount = 0;
             DamagePrm_NameID_List = new List<string>();
             DamagePrm_Values_List = new List<byte[]>();
+            TrailingBytes = new byte[0];
             listBox1.Items.Clear();
             nameTextBox.Text = "";
             SetAttribute(0);
             attributeInfoLabel.Text = "Click a flag to see what it does.";
         }
         public void OpenFile(string basepath = "") {
+            listBox1.BeginUpdate();
+            try
+            {
+    
             OpenFileDialog o = new OpenFileDialog();
             {
                 o.DefaultExt = ".xfbin";
@@ -55,6 +62,10 @@ namespace NSUNS4_Character_Manager.Tools {
             FilePath = o.FileName;
             byte[] FileBytes = File.ReadAllBytes(FilePath);
             EntryCount = Main.b_ReadInt(FileBytes,0x124);
+            int entriesEnd = 296 + 0xA0 * EntryCount;
+            int chunkEnd = 0x124 + Main.b_ReadIntRev(FileBytes, 0x120);
+            if (chunkEnd > entriesEnd && chunkEnd <= FileBytes.Length)
+                TrailingBytes = Main.b_ReadByteArray(FileBytes, entriesEnd, chunkEnd - entriesEnd);
 
             for (int x2 = 0; x2 < EntryCount; x2++) {
                 long _ptr = 296 + 0xA0 * x2;
@@ -70,6 +81,12 @@ namespace NSUNS4_Character_Manager.Tools {
             for (int x = 0; x < EntryCount; x++) {
                 string NewItem = DamagePrm_NameID_List[x];
                 listBox1.Items.Add(NewItem);
+            }
+
+            }
+            finally
+            {
+                listBox1.EndUpdate();
             }
         }
         public void SaveFile() {
@@ -134,7 +151,8 @@ namespace NSUNS4_Character_Manager.Tools {
                     }
                 }
             }
-            int FileSize3 = (DamagePrm_NameID_List.Count * 0xA0) + 0x04;
+            file.AddRange(TrailingBytes);
+            int FileSize3 = (DamagePrm_NameID_List.Count * 0xA0) + 0x04 + TrailingBytes.Length;
             byte[] sizeBytes3 = BitConverter.GetBytes(FileSize3);
             byte[] sizeBytes2 = BitConverter.GetBytes(FileSize3 + 4);
             for (int a20 = 0; a20 < 4; a20++) {

@@ -42,7 +42,6 @@ namespace NSUNS4_Character_Manager
 		private byte[] fileBytes = new byte[0];
 		private int dataStart;
 		private readonly Dictionary<int, string> presetNames = new Dictionary<int, string>();
-		private bool showing;
 
 		public Tool_CostumeBreakColorParamEditor()
 		{
@@ -208,97 +207,163 @@ namespace NSUNS4_Character_Manager
 			RefreshList(-1);
 		}
 
-		// ---------------------------------------------------------------- list
-
-		private string EntryLabel(int i)
-		{
-			ColorEntry e = Entries[i];
-			string name = PresetName(e.PresetId);
-			return e.PresetId + (name != "" ? "   —   " + name : "");
-		}
-
-		private void RefreshList(int select)
-		{
-			entryList.BeginUpdate();
-			entryList.Items.Clear();
-			for (int i = 0; i < Entries.Count; i++) entryList.Items.Add(EntryLabel(i));
-			entryList.EndUpdate();
-			if (select >= 0 && select < Entries.Count) entryList.SelectedIndex = select;
-			else ShowEntry(null);
-			UpdateState();
-		}
-
-		private void UpdateState()
-		{
-			bool selected = FileOpen && entryList.SelectedIndex != -1;
-			entryGroup.Enabled = duplicateButton.Enabled = deleteButton.Enabled = selected;
-			addButton.Enabled = FileOpen;
-			countLabel.Text = FileOpen ? Entries.Count + " costumes" : "No file open";
-			Text = "Costume Break Color Editor" + (FilePath != "" ? " - " + Path.GetFileName(FilePath) : "");
-		}
-
-		private void entryList_SelectedIndexChanged(object sender, EventArgs e)
-		{
-			int i = entryList.SelectedIndex;
-			ShowEntry(i >= 0 && i < Entries.Count ? Entries[i] : null);
-			UpdateState();
-		}
-
-		// ---------------------------------------------------------------- fields
-		// Edits apply to the selected entry straight away; the 4th values are kept unchanged.
-
-		private ColorEntry Selected { get { int i = entryList.SelectedIndex; return FileOpen && i >= 0 && i < Entries.Count ? Entries[i] : null; } }
+		// ---------------------------------------------------------------- grid
+		// One row per entry. The colour cells are painted with the entry's colour; the Alpha
+		// columns show the 4th value stored with each colour.
 
 		private static Color ToColor(int[] c) { return Color.FromArgb(Math.Max(0, Math.Min(255, c[0])), Math.Max(0, Math.Min(255, c[1])), Math.Max(0, Math.Min(255, c[2]))); }
 
-		private void ShowEntry(ColorEntry e)
+		private int SelectedIndex { get { return FileOpen && colorGrid.CurrentRow != null ? colorGrid.CurrentRow.Index : -1; } }
+		private ColorEntry Selected { get { int i = SelectedIndex; return i >= 0 && i < Entries.Count ? Entries[i] : null; } }
+
+		private int[] copiedNormal;
+		private int[] copiedAlternate;
+
+		private void RefreshList(int select)
 		{
-			showing = true;
-			if (e == null)
-			{
-				presetNameLabel.Text = "";
-				normalSwatch.BackColor = altSwatch.BackColor = SystemColors.Control;
-			}
-			else
-			{
-				presetBox.Value = Math.Max(presetBox.Minimum, Math.Min(presetBox.Maximum, e.PresetId));
-				presetNameLabel.Text = PresetName(e.PresetId);
-				normalSwatch.BackColor = ToColor(e.Normal);
-				altSwatch.BackColor = ToColor(e.Alternate);
-			}
-			showing = false;
+			colorGrid.Rows.Clear();
+			if (Entries.Count > 0) colorGrid.Rows.Add(Entries.Count);
+			for (int i = 0; i < Entries.Count; i++) FillRow(i);
+			MarkDuplicates();
+			SelectRow(select);
+			UpdateState();
 		}
 
-		private void presetBox_ValueChanged(object sender, EventArgs e)
+		private void FillRow(int i)
 		{
-			presetNameLabel.Text = PresetName((int)presetBox.Value);
-			ColorEntry entry = Selected;
-			if (showing || entry == null) return;
-			entry.PresetId = (int)presetBox.Value;
-			int i = entryList.SelectedIndex;
-			entryList.Items[i] = EntryLabel(i);
-			statusLabel.Text = DuplicateId(entry.PresetId, i) ? "Another entry already uses this preset ID. The game keeps only one." : "Preset ID changed. Save the file to keep it.";
+			DataGridViewRow row = colorGrid.Rows[i];
+			ColorEntry e = Entries[i];
+			row.Cells[0].Value = FormatNumber(e.PresetId);
+			row.Cells[1].Value = PresetName(e.PresetId);
+			PaintCell(row.Cells[2], e.Normal);
+			row.Cells[3].Value = FormatNumber(e.Normal[3]);
+			PaintCell(row.Cells[4], e.Alternate);
+			row.Cells[5].Value = FormatNumber(e.Alternate[3]);
 		}
 
-		private void PickColor(int[] rgb, Panel swatch)
+		private static void PaintCell(DataGridViewCell cell, int[] rgb)
 		{
-			colorDialog1.Color = ToColor(rgb);
-			if (colorDialog1.ShowDialog(this) != DialogResult.OK) return;
-			rgb[0] = colorDialog1.Color.R;
-			rgb[1] = colorDialog1.Color.G;
-			rgb[2] = colorDialog1.Color.B;
-			swatch.BackColor = ToColor(rgb);
-			statusLabel.Text = "Colour changed. Save the file to keep it.";
+			Color c = ToColor(rgb);
+			cell.Style.BackColor = c;
+			cell.Style.SelectionBackColor = c;
 		}
-
-		private void normalSwatch_Click(object sender, EventArgs e) { if (Selected != null) PickColor(Selected.Normal, normalSwatch); }
-		private void altSwatch_Click(object sender, EventArgs e) { if (Selected != null) PickColor(Selected.Alternate, altSwatch); }
 
 		// The game keeps one colour per preset ID: a second entry with the same ID replaces the first.
 		private bool DuplicateId(int id, int except)
 		{
 			for (int i = 0; i < Entries.Count; i++) if (i != except && Entries[i].PresetId == id) return true;
 			return false;
+		}
+
+		private void MarkDuplicates()
+		{
+			Dictionary<int, int> counts = new Dictionary<int, int>();
+			foreach (ColorEntry e in Entries) { int n; counts.TryGetValue(e.PresetId, out n); counts[e.PresetId] = n + 1; }
+			for (int i = 0; i < Entries.Count; i++)
+			{
+				DataGridViewCell cell = colorGrid.Rows[i].Cells[0];
+				bool dup = counts[Entries[i].PresetId] > 1;
+				cell.Style.ForeColor = dup ? Color.Firebrick : Color.Empty;
+				cell.ToolTipText = dup ? "Another entry uses this preset ID. The game keeps only one of them." : "";
+			}
+		}
+
+		private void SelectRow(int i)
+		{
+			if (i < 0 || i >= colorGrid.Rows.Count) return;
+			colorGrid.CurrentCell = colorGrid.Rows[i].Cells[0];
+			if (i < colorGrid.FirstDisplayedScrollingRowIndex || i >= colorGrid.FirstDisplayedScrollingRowIndex + colorGrid.DisplayedRowCount(false))
+				colorGrid.FirstDisplayedScrollingRowIndex = i;
+		}
+
+		private void UpdateState()
+		{
+			bool selected = SelectedIndex != -1;
+			duplicateButton.Enabled = deleteButton.Enabled = selected;
+			addButton.Enabled = findButton.Enabled = searchBox.Enabled = FileOpen;
+			countLabel.Text = FileOpen ? Entries.Count + " costumes" : "No file open";
+			Text = "Costume Break Color Editor" + (FilePath != "" ? " - " + Path.GetFileName(FilePath) : "");
+		}
+
+		private void colorGrid_SelectionChanged(object sender, EventArgs e) { UpdateState(); }
+
+		private void colorGrid_CellValidating(object sender, DataGridViewCellValidatingEventArgs e)
+		{
+			if ((e.ColumnIndex != 0 && e.ColumnIndex != 3 && e.ColumnIndex != 5) || !colorGrid.IsCurrentCellInEditMode) return;
+			int value;
+			bool alpha = e.ColumnIndex != 0;
+			if (!TryParseNumber(Convert.ToString(e.FormattedValue), out value) || (alpha && (value < 0 || value > 255)))
+			{
+				colorGrid.Rows[e.RowIndex].ErrorText = alpha ? (hexMode ? "Enter a hex number from 0 to FF." : "Enter a number from 0 to 255.") : (hexMode ? "Enter a hex number." : "Enter a whole number.");
+				e.Cancel = true;
+			}
+		}
+
+		private void colorGrid_CellEndEdit(object sender, DataGridViewCellEventArgs e)
+		{
+			if (e.RowIndex < 0 || e.RowIndex >= Entries.Count) return;
+			colorGrid.Rows[e.RowIndex].ErrorText = "";
+			if (e.ColumnIndex == 3 || e.ColumnIndex == 5)
+			{
+				int[] target = e.ColumnIndex == 3 ? Entries[e.RowIndex].Normal : Entries[e.RowIndex].Alternate;
+				int alpha;
+				bool valid = TryParseNumber(Convert.ToString(colorGrid.Rows[e.RowIndex].Cells[e.ColumnIndex].Value), out alpha) && alpha >= 0 && alpha <= 255;
+				if (valid) target[3] = alpha;
+				FillRow(e.RowIndex);
+				statusLabel.Text = valid ? "Alpha changed. Save the file to keep it." : "Alpha must be a number from 0 to 255.";
+				return;
+			}
+			if (e.ColumnIndex != 0) return;
+			int id;
+			if (!TryParseNumber(Convert.ToString(colorGrid.Rows[e.RowIndex].Cells[0].Value), out id)) id = Entries[e.RowIndex].PresetId;
+			Entries[e.RowIndex].PresetId = id;
+			FillRow(e.RowIndex);
+			MarkDuplicates();
+			statusLabel.Text = DuplicateId(id, e.RowIndex) ? "Another entry already uses this preset ID. The game keeps only one." : "Preset ID changed. Save the file to keep it.";
+		}
+
+		private void colorGrid_CellDoubleClick(object sender, DataGridViewCellEventArgs e)
+		{
+			if (e.RowIndex < 0 || e.RowIndex >= Entries.Count || (e.ColumnIndex != 2 && e.ColumnIndex != 4)) return;
+			int[] rgb = e.ColumnIndex == 2 ? Entries[e.RowIndex].Normal : Entries[e.RowIndex].Alternate;
+			colorDialog1.Color = ToColor(rgb);
+			if (colorDialog1.ShowDialog(this) != DialogResult.OK) return;
+			rgb[0] = colorDialog1.Color.R;
+			rgb[1] = colorDialog1.Color.G;
+			rgb[2] = colorDialog1.Color.B;
+			PaintCell(colorGrid.Rows[e.RowIndex].Cells[e.ColumnIndex], rgb);
+			statusLabel.Text = "Colour changed. Save the file to keep it.";
+		}
+
+		private void colorGrid_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
+		{
+			if (e.Button == MouseButtons.Right && e.RowIndex >= 0) colorGrid.CurrentCell = colorGrid.Rows[e.RowIndex].Cells[Math.Max(0, e.ColumnIndex)];
+		}
+
+		private void gridMenu_Opening(object sender, System.ComponentModel.CancelEventArgs e)
+		{
+			bool selected = SelectedIndex != -1;
+			addMenuItem.Enabled = FileOpen;
+			copyColorsMenuItem.Enabled = duplicateMenuItem.Enabled = deleteMenuItem.Enabled = selected;
+			pasteColorsMenuItem.Enabled = selected && copiedNormal != null;
+		}
+
+		private void copyColorsMenuItem_Click(object sender, EventArgs e)
+		{
+			ColorEntry s = Selected;
+			if (s == null) return;
+			copiedNormal = (int[])s.Normal.Clone();
+			copiedAlternate = (int[])s.Alternate.Clone();
+			statusLabel.Text = "Colours of preset " + s.PresetId + " copied.";
+		}
+
+		private void pasteColorsMenuItem_Click(object sender, EventArgs e)
+		{
+			ColorEntry s = Selected;
+			if (s == null || copiedNormal == null) return;
+			for (int c = 0; c < 4; c++) { s.Normal[c] = copiedNormal[c]; s.Alternate[c] = copiedAlternate[c]; }
+			FillRow(SelectedIndex);
+			statusLabel.Text = "Colours pasted. Save the file to keep them.";
 		}
 
 		private void addButton_Click(object sender, EventArgs e)
@@ -313,16 +378,16 @@ namespace NSUNS4_Character_Manager
 
 		private void duplicateButton_Click(object sender, EventArgs e)
 		{
-			int i = entryList.SelectedIndex;
+			int i = SelectedIndex;
 			if (i < 0) return;
-			Entries.Add(Entries[i].Clone());
-			RefreshList(Entries.Count - 1);
+			Entries.Insert(i + 1, Entries[i].Clone());
+			RefreshList(i + 1);
 			statusLabel.Text = "Entry duplicated. Change its preset ID before saving the file.";
 		}
 
 		private void deleteButton_Click(object sender, EventArgs e)
 		{
-			int i = entryList.SelectedIndex;
+			int i = SelectedIndex;
 			if (i < 0) return;
 			Entries.RemoveAt(i);
 			RefreshList(Math.Min(i, Entries.Count - 1));
@@ -333,11 +398,16 @@ namespace NSUNS4_Character_Manager
 		{
 			string text = searchBox.Text.Trim();
 			if (!FileOpen || text == "" || Entries.Count == 0) return;
+			int start = Math.Max(SelectedIndex, -1);
 			for (int k = 1; k <= Entries.Count; k++)
 			{
-				int i = (entryList.SelectedIndex + k) % Entries.Count;
-				string label = (string)entryList.Items[i];
-				if (label.StartsWith(text + " ") || label == text || label.IndexOf(text, StringComparison.OrdinalIgnoreCase) > 0) { entryList.SelectedIndex = i; return; }
+				int i = (start + k) % Entries.Count;
+				if (Entries[i].PresetId.ToString() == text || FormatNumber(Entries[i].PresetId).Equals(text, StringComparison.OrdinalIgnoreCase) || PresetName(Entries[i].PresetId).IndexOf(text, StringComparison.OrdinalIgnoreCase) >= 0)
+				{
+					SelectRow(i);
+					statusLabel.Text = "";
+					return;
+				}
 			}
 			statusLabel.Text = "No entry matches \"" + text + "\".";
 		}
@@ -348,6 +418,34 @@ namespace NSUNS4_Character_Manager
 			e.SuppressKeyPress = true;
 			findButton_Click(sender, e);
 		}
+
+		// ---------------------------------------------------------------- number display
+		// View menu: Preset ID and Alpha shown (and typed) in decimal or hex.
+
+		private bool hexMode;
+
+		private string FormatNumber(int value) { return hexMode ? "0x" + value.ToString("X") : value.ToString(); }
+
+		// A "0x" prefix always means hex; otherwise the current view mode decides.
+		private bool TryParseNumber(string text, out int value)
+		{
+			text = (text ?? "").Trim();
+			bool hex = hexMode;
+			if (text.StartsWith("0x", StringComparison.OrdinalIgnoreCase)) { hex = true; text = text.Substring(2); }
+			return hex ? int.TryParse(text, System.Globalization.NumberStyles.AllowHexSpecifier, null, out value) : int.TryParse(text, out value);
+		}
+
+		private void SetHexMode(bool hex)
+		{
+			if (colorGrid.IsCurrentCellInEditMode) colorGrid.CancelEdit();
+			hexMode = hex;
+			hexMenuItem.Checked = hex;
+			decimalMenuItem.Checked = !hex;
+			for (int i = 0; i < Entries.Count; i++) FillRow(i);
+		}
+
+		private void decimalMenuItem_Click(object sender, EventArgs e) { SetHexMode(false); }
+		private void hexMenuItem_Click(object sender, EventArgs e) { SetHexMode(true); }
 
 		// ---------------------------------------------------------------- menu
 

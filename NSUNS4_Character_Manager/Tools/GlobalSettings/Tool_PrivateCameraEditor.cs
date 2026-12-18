@@ -37,16 +37,16 @@ namespace NSUNS4_Character_Manager.Tools
             cameraFields = new CameraField[]
             {
                 new CameraField { Label = "Camera distance", Control = cameraDistanceTextBox, Read = entry => entry.CameraDistance, Write = (entry, value) => entry.CameraDistance = value },
-                new CameraField { Label = "Camera speed", Control = cameraSpeedTextBox, Read = entry => entry.CameraSpeed, Write = (entry, value) => entry.CameraSpeed = value },
-                new CameraField { Label = "Camera movement", Control = cameraMovementTextBox, Read = entry => entry.CameraMovement, Write = (entry, value) => entry.CameraMovement = value },
-                new CameraField { Label = "Unknown 1", Control = unk1TextBox, Read = entry => entry.Unk1, Write = (entry, value) => entry.Unk1 = value },
-                new CameraField { Label = "Camera height", Control = cameraHeightTextBox, Read = entry => entry.CameraHeight, Write = (entry, value) => entry.CameraHeight = value },
-                new CameraField { Label = "Camera angle", Control = cameraAngleTextBox, Read = entry => entry.CameraAngle, Write = (entry, value) => entry.CameraAngle = value },
-                new CameraField { Label = "Camera height 2", Control = cameraHeight2TextBox, Read = entry => entry.CameraHeight2, Write = (entry, value) => entry.CameraHeight2 = value },
-                new CameraField { Label = "FOV", Control = fovTextBox, Read = entry => entry.FOV, Write = (entry, value) => entry.FOV = value },
-                new CameraField { Label = "Unknown 2", Control = unk2TextBox, Read = entry => entry.Unk2, Write = (entry, value) => entry.Unk2 = value },
-                new CameraField { Label = "Camera distance 2", Control = cameraDistance2TextBox, Read = entry => entry.CameraDistance2, Write = (entry, value) => entry.CameraDistance2 = value },
-                new CameraField { Label = "FOV 2", Control = fov2TextBox, Read = entry => entry.FOV2, Write = (entry, value) => entry.FOV2 = value },
+                new CameraField { Label = "Turn angle limit", Control = cameraSpeedTextBox, Read = entry => entry.CameraSpeed, Write = (entry, value) => entry.CameraSpeed = value },
+                new CameraField { Label = "Follow speed", Control = cameraMovementTextBox, Read = entry => entry.CameraMovement, Write = (entry, value) => entry.CameraMovement = value },
+                new CameraField { Label = "Height blend gap", Control = unk1TextBox, Read = entry => entry.HeightBlendGap, Write = (entry, value) => entry.HeightBlendGap = value },
+                new CameraField { Label = "Camera height (far)", Control = cameraHeightTextBox, Read = entry => entry.CameraHeight, Write = (entry, value) => entry.CameraHeight = value },
+                new CameraField { Label = "Camera height (close)", Control = cameraAngleTextBox, Read = entry => entry.CameraAngle, Write = (entry, value) => entry.CameraAngle = value },
+                new CameraField { Label = "Look-at height (far)", Control = cameraHeight2TextBox, Read = entry => entry.CameraHeight2, Write = (entry, value) => entry.CameraHeight2 = value },
+                new CameraField { Label = "Look-at height (close)", Control = fovTextBox, Read = entry => entry.LookAtHeightClose, Write = (entry, value) => entry.LookAtHeightClose = value },
+                new CameraField { Label = "Close range", Control = unk2TextBox, Read = entry => entry.CloseRange, Write = (entry, value) => entry.CloseRange = value },
+                new CameraField { Label = "Far range", Control = cameraDistance2TextBox, Read = entry => entry.CameraDistance2, Write = (entry, value) => entry.CameraDistance2 = value },
+                new CameraField { Label = "Field of view", Control = fov2TextBox, Read = entry => entry.FieldOfView, Write = (entry, value) => entry.FieldOfView = value },
             };
 
             RefreshEntries();
@@ -294,20 +294,20 @@ namespace NSUNS4_Character_Manager.Tools
         public PrivateCameraEntry() : this(new byte[Size])
         {
             for (int i = 0; i < 11; i++) WriteFloat(i * 4, -1f);
-            FOV = FOV2 = 50f;
+            LookAtHeightClose = FieldOfView = 50f;
         }
         internal PrivateCameraEntry(byte[] data) { bytes = (byte[])data.Clone(); }
         public float CameraDistance { get { return ReadFloat(0); } set { WriteFloat(0, value); } }
         public float CameraSpeed { get { return ReadFloat(4); } set { WriteFloat(4, value); } }
         public float CameraMovement { get { return ReadFloat(8); } set { WriteFloat(8, value); } }
-        public float Unk1 { get { return ReadFloat(12); } set { WriteFloat(12, value); } }
+        public float HeightBlendGap { get { return ReadFloat(12); } set { WriteFloat(12, value); } }
         public float CameraHeight { get { return ReadFloat(16); } set { WriteFloat(16, value); } }
         public float CameraAngle { get { return ReadFloat(20); } set { WriteFloat(20, value); } }
         public float CameraHeight2 { get { return ReadFloat(24); } set { WriteFloat(24, value); } }
-        public float FOV { get { return ReadFloat(28); } set { WriteFloat(28, value); } }
-        public float Unk2 { get { return ReadFloat(32); } set { WriteFloat(32, value); } }
+        public float LookAtHeightClose { get { return ReadFloat(28); } set { WriteFloat(28, value); } }
+        public float CloseRange { get { return ReadFloat(32); } set { WriteFloat(32, value); } }
         public float CameraDistance2 { get { return ReadFloat(36); } set { WriteFloat(36, value); } }
-        public float FOV2 { get { return ReadFloat(40); } set { WriteFloat(40, value); } }
+        public float FieldOfView { get { return ReadFloat(40); } set { WriteFloat(40, value); } }
         private float ReadFloat(int offset)
         {
             var value = new byte[4];

@@ -13,11 +13,6 @@ namespace NSUNS4_Character_Manager
 
         public static int HeaderSize = 0x44;
 
-        public static byte[] GetHeader(byte[] fileBytes)
-        {
-            return Main.b_ReadByteArray(fileBytes, 0, HeaderSize);
-        }
-
         // Nucc
 
         public static int GetNuccSectionIndex()
@@ -25,32 +20,10 @@ namespace NSUNS4_Character_Manager
             return HeaderSize;
         }
 
-        public static int GetNuccSectionCount(byte[] fileBytes)
-        {
-            return Main.b_byteArrayToIntRev(Main.b_ReadByteArray(fileBytes, 0x1C, 4));
-        }
-
         public static int GetNuccSectionSize(byte[] fileBytes)
         {
             return Main.b_byteArrayToIntRev(Main.b_ReadByteArray(fileBytes, 0x20, 4));
         }  
-
-        public static List<string> GetNuccPackList(byte[] fileBytes)
-        {
-            List<string> NuccPackList = new List<string>();
-
-            int NuccPackCount = GetNuccSectionCount(fileBytes);
-            int index = GetNuccSectionIndex();
-
-            for (int x = 0; x < NuccPackCount; x++)
-            {
-                string actualPath = Main.b_ReadString(fileBytes, index);
-                NuccPackList.Add(actualPath);
-                index = index + actualPath.Length + 1;
-            }
-
-            return NuccPackList;
-        }
 
         // Path
 
@@ -150,31 +123,11 @@ namespace NSUNS4_Character_Manager
         // Anim weird thing
 
 
-        public static int GetAnimWierdSectionSize(byte[] fileBytes)
-        {
-            return Main.b_byteArrayToIntRev(Main.b_ReadByteArray(fileBytes, 0x40, 0x4));
-        }
-
         // File Section
 
         public static int GetFileSectionIndex(byte[] fileBytes)
         {
             return GetBin2SectionIndex(fileBytes) + GetBin2SectionSize(fileBytes);
-        }
-
-        // Write string section
-        public static byte[] WriteStringSection(List<string> strings)
-        {
-            byte[] actual = { };
-
-            for(int x = 0; x < strings.Count; x++)
-            {
-                actual = Main.b_AddBytes(actual, new byte[] { 0 });
-                actual = Main.b_AddString(actual, strings[x]);
-                actual = Main.b_AddBytes(actual, new byte[] { 0 });
-            }
-
-            return actual;
         }
 
         // Find string

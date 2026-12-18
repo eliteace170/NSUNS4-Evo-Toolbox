@@ -263,17 +263,25 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshChunkList(int selectedIndex)
         {
-            suppressChunkSelection = true;
-            chunkComboBox.Items.Clear();
-            foreach (ParticleChunkState chunk in chunks.Where(x => !x.DeletePending))
-                chunkComboBox.Items.Add(chunk.ChunkName);
-            chunkComboBox.SelectedIndex = chunkComboBox.Items.Count == 0 ? -1 : Math.Max(0, Math.Min(selectedIndex, chunkComboBox.Items.Count - 1));
-            suppressChunkSelection = false;
+            chunkComboBox.BeginUpdate();
+            try
+            {
+                suppressChunkSelection = true;
+                chunkComboBox.Items.Clear();
+                foreach (ParticleChunkState chunk in chunks.Where(x => !x.DeletePending))
+                    chunkComboBox.Items.Add(chunk.ChunkName);
+                chunkComboBox.SelectedIndex = chunkComboBox.Items.Count == 0 ? -1 : Math.Max(0, Math.Min(selectedIndex, chunkComboBox.Items.Count - 1));
+                suppressChunkSelection = false;
 
-            if (chunkComboBox.SelectedIndex >= 0)
-                LoadSelectedChunk();
-            else
-                ResetUi();
+                if (chunkComboBox.SelectedIndex >= 0)
+                    LoadSelectedChunk();
+                else
+                    ResetUi();
+            }
+            finally
+            {
+                chunkComboBox.EndUpdate();
+            }
         }
 
         private void LoadSelectedChunk()
@@ -1941,24 +1949,6 @@ namespace NSUNS4_Character_Manager
             return BitConverter.ToSingle(buffer, 0);
         }
 
-        private static float ReadHalfBE(byte[] bytes, int offset)
-        {
-            ushort value = ReadUInt16BE(bytes, offset);
-            int sign = (value >> 15) & 1;
-            int exponent = (value >> 10) & 0x1F;
-            int fraction = value & 0x3FF;
-            double result;
-
-            if (exponent == 0)
-                result = fraction == 0 ? 0.0 : Math.Pow(2, -14) * (fraction / 1024.0);
-            else if (exponent == 31)
-                result = fraction == 0 ? double.PositiveInfinity : double.NaN;
-            else
-                result = Math.Pow(2, exponent - 15) * (1.0 + (fraction / 1024.0));
-
-            return (float)(sign == 0 ? result : -result);
-        }
-
         private static void WriteUInt32BE(byte[] bytes, int offset, uint value)
         {
             bytes[offset] = (byte)(value >> 24);
@@ -1968,12 +1958,6 @@ namespace NSUNS4_Character_Manager
         }
 
         private static void WriteInt32BE(byte[] bytes, int offset, int value) => WriteUInt32BE(bytes, offset, unchecked((uint)value));
-
-        private static ushort ToNormalizedUInt16(float value)
-        {
-            float clamped = Math.Max(0f, Math.Min(1f, value));
-            return (ushort)Math.Round(clamped * ushort.MaxValue, MidpointRounding.AwayFromZero);
-        }
 
         private static void WriteUInt16BE(byte[] bytes, int offset, ushort value)
         {
@@ -1991,34 +1975,6 @@ namespace NSUNS4_Character_Manager
             bytes[offset + 3] = buffer[0];
         }
 
-        private static void WriteHalfBE(byte[] bytes, int offset, float value)
-        {
-            WriteUInt16BE(bytes, offset, SingleToHalf(value));
-        }
-
-        private static ushort SingleToHalf(float value)
-        {
-            uint bits = BitConverter.ToUInt32(BitConverter.GetBytes(value), 0);
-            uint sign = (bits >> 16) & 0x8000u;
-            uint exponent = (bits >> 23) & 0xFFu;
-            uint mantissa = bits & 0x7FFFFFu;
-
-            if (exponent == 255)
-                return (ushort)(sign | 0x7C00u | (mantissa == 0 ? 0u : 1u));
-
-            int halfExponent = (int)exponent - 127 + 15;
-            if (halfExponent >= 31)
-                return (ushort)(sign | 0x7C00u);
-            if (halfExponent <= 0)
-            {
-                if (halfExponent < -10)
-                    return (ushort)sign;
-                mantissa |= 0x800000u;
-                return (ushort)(sign | (mantissa >> (1 - halfExponent + 13)));
-            }
-
-            return (ushort)(sign | ((uint)halfExponent << 10) | (mantissa >> 13));
-        }
     }
 
     public enum ParticleEmitMode : byte

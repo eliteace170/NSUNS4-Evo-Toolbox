@@ -29,7 +29,7 @@ namespace NSUNS4_Character_Manager.Tools
 
             // DMG COND
             for (int x = 0; x < Program.DMGCOND.Length; x++) t_dmgcond.Items.Add(Program.DMGCOND[x]);
-            for (int x = Program.DMGCOND.Length; x < 256; x++) t_dmgcond.Items.Add("0x" + t_dmgcond.Items.Count.ToString("X2").PadLeft(2, '0') + " = ???");
+            for (int x = Program.DMGCOND.Length; x < 256; x++) t_dmgcond.Items.Add("Other value (" + x + ")");
 
             // HIT EFF
             for (int x = 0; x < Program.HITEFF.Length; x++) t_hiteffect.Items.Add(Program.HITEFF[x]);
@@ -103,6 +103,151 @@ namespace NSUNS4_Character_Manager.Tools
         }
 
         List<byte[]> verSection = new List<byte[]>();
+        // True for ver sections in an older header layout the Storm 4 loader can't read; they are saved back unchanged.
+        private readonly List<bool> verOldLayout = new List<bool>();
+        private byte[] loadedEffectBuild;
+        private byte[] loadedCollisionBuild;
+
+        // Motion events whose entry carries a 0x60-byte damage block (ccPlayerMotionParam::SetupEvent).
+        private static readonly HashSet<int> DamageBlockFunctions = new HashSet<int>
+        {
+            94,  // ME_BUNSHIN_ATKHIT_ON
+            138, // ME_DAMAGE_SET_DIRECT
+            139, // ME_DAMAGE_SET_DIRECT_BOTH
+            193, 195, 198, 200, 202, // ME_CAPCEL_ATKHIT1-5_ON
+            209, 211, 213, 215, 217  // ME_ATKHIT_ON, ME_ATKHIT2-5_ON
+        };
+
+        private const int PlAnmHeaderSize = 0xD4;
+        private const int MotionEntrySize = 0x40;
+        private const int DamageEntrySize = 0xA0;
+
+        private static bool HasDamageBlock(int function, string damageName)
+        {
+            if (damageName == null) damageName = "";
+            if (function == 131)
+                return damageName.StartsWith("SPSKILL_END", StringComparison.Ordinal);
+            if (function >= 160 && function <= 166)
+                return damageName.StartsWith("SKL_ATK", StringComparison.Ordinal);
+            return DamageBlockFunctions.Contains(function);
+        }
+
+        private static string ReadFixedString(byte[] data, int offset, int length)
+        {
+            if (data == null || offset < 0 || offset >= data.Length) return "";
+            int end = offset;
+            int max = Math.Min(data.Length, offset + length);
+            while (end < max && data[end] != 0) end++;
+            return Encoding.ASCII.GetString(data, offset, end - offset);
+        }
+
+        private static void WriteFixedString(byte[] data, int offset, int length, string value)
+        {
+            Array.Clear(data, offset, length);
+            byte[] text = Encoding.ASCII.GetBytes(value ?? "");
+            Array.Copy(text, 0, data, offset, Math.Min(text.Length, length - 1));
+        }
+
+        private static short ReadShort(byte[] data, int offset)
+        {
+            return BitConverter.ToInt16(data, offset);
+        }
+
+        private static void WriteShort(byte[] data, int offset, int value)
+        {
+            byte[] b = BitConverter.GetBytes((short)value);
+            data[offset] = b[0];
+            data[offset + 1] = b[1];
+        }
+
+        // Writes a box's value, but keeps the stored value if the box still shows what was loaded
+        // (so values outside the box's range, or with more decimals than it shows, survive a save).
+        private static void WriteShortBox(byte[] data, int offset, NumericUpDown box, bool unsigned = false)
+        {
+            decimal stored = unsigned ? (decimal)BitConverter.ToUInt16(data, offset) : ReadShort(data, offset);
+            if (box.Value != Clamp(box, stored))
+                WriteShort(data, offset, (int)box.Value);
+        }
+
+        private static void WriteFloatBox(byte[] data, int offset, NumericUpDown box)
+        {
+            decimal stored = SafeDecimal(BitConverter.ToSingle(data, offset));
+            if (box.Value != Clamp(box, stored))
+                Array.Copy(BitConverter.GetBytes((float)box.Value), 0, data, offset, 4);
+        }
+
+        private static decimal SafeDecimal(float value)
+        {
+            if (float.IsNaN(value) || float.IsInfinity(value)) return 0;
+            if (value > 7.9e27f) return decimal.MaxValue;
+            if (value < -7.9e27f) return decimal.MinValue;
+            return (decimal)value;
+        }
+
+        private static decimal Clamp(NumericUpDown box, decimal value)
+        {
+            return Math.Max(box.Minimum, Math.Min(box.Maximum, value));
+        }
+
+        // Reads one PL_ANM header and its motion entries the way the game does. Returns false if they don't fit.
+        private static bool TryReadAnmBlock(byte[] data, int start, out byte[] header, out List<byte[]> entries, out int end)
+        {
+            header = null;
+            entries = new List<byte[]>();
+            end = start;
+            if (start < 0 || start + PlAnmHeaderSize > data.Length) return false;
+
+            int count = BitConverter.ToInt32(data, start + 0x50);
+            if (count < 0 || count > (data.Length - start - PlAnmHeaderSize) / MotionEntrySize) return false;
+
+            header = new byte[PlAnmHeaderSize];
+            Array.Copy(data, start, header, 0, PlAnmHeaderSize);
+            int index = start + PlAnmHeaderSize;
+            for (int i = 0; i < count; i++)
+            {
+                if (index + MotionEntrySize > data.Length) return false;
+                int function = BitConverter.ToUInt16(data, index + 0x22);
+                string damageName = ReadFixedString(data, index + 0x40, 0x20);
+                int length = HasDamageBlock(function, damageName) ? DamageEntrySize : MotionEntrySize;
+                if (index + length > data.Length) return false;
+                byte[] entry = new byte[length];
+                Array.Copy(data, index, entry, 0, length);
+                entries.Add(entry);
+                index += length;
+            }
+            end = index;
+            return true;
+        }
+
+        private static bool TryReadVerSection(byte[] section, out List<byte[]> headers, out List<List<byte[]>> entries)
+        {
+            headers = new List<byte[]>();
+            entries = new List<List<byte[]>>();
+            if (section == null || section.Length < 0x44) return false;
+
+            int anmCount = BitConverter.ToInt32(section, 0x34);
+            if (anmCount < 0) return false;
+            int index = 0x44;
+            for (int x = 0; x < anmCount; x++)
+            {
+                byte[] header;
+                List<byte[]> moves;
+                if (!TryReadAnmBlock(section, index, out header, out moves, out index)) return false;
+                headers.Add(header);
+                entries.Add(moves);
+            }
+            return index == section.Length;
+        }
+
+        private bool IsOldLayoutSection(int ver)
+        {
+            if (ver >= 0 && ver < verOldLayout.Count && verOldLayout[ver])
+            {
+                MessageBox.Show("This section uses an older layout that Storm 4 can't read, so it can't be edited. It is saved back unchanged.");
+                return true;
+            }
+            return false;
+        }
         List<int> anmCount = new List<int>();
         List<List<byte[]>> anmSection = new List<List<byte[]>>();
 
@@ -178,7 +323,9 @@ namespace NSUNS4_Character_Manager.Tools
             if (name.EndsWith("prm_boss02")) return 11;
             if (name.EndsWith("prm_boss03")) return 12;
             if (name.EndsWith("prm_boss04")) return 13;
-            return int.MaxValue;
+            if (name.EndsWith("prm_bts")) return 14;
+            // Any other named chunk holding moveset data is still edited and saved by name.
+            return string.IsNullOrWhiteSpace(name) ? int.MaxValue : 100;
         }
 
         private static string GetPrmSectionLabel(string chunkName)
@@ -198,6 +345,7 @@ namespace NSUNS4_Character_Manager.Tools
             if (name.EndsWith("prm_boss02")) return "Boss 2";
             if (name.EndsWith("prm_boss03")) return "Boss 3";
             if (name.EndsWith("prm_boss04")) return "Boss 4";
+            if (name.EndsWith("prm_bts")) return "Battle story";
             return string.IsNullOrWhiteSpace(chunkName) ? "Section" : chunkName;
         }
 
@@ -342,6 +490,7 @@ namespace NSUNS4_Character_Manager.Tools
             verChunkNames.Insert(insertIndex, newChunkName);
             verChunkPaths.Insert(insertIndex, newChunkPath);
             verSection.Insert(insertIndex, new byte[0x44]);
+            verOldLayout.Insert(insertIndex, false);
             plAnmList.Insert(insertIndex, new List<byte[]>());
             movementList.Insert(insertIndex, new List<List<byte[]>>());
             listBox1.Items.Insert(insertIndex, missingLabel);
@@ -376,6 +525,7 @@ namespace NSUNS4_Character_Manager.Tools
             if (sectionIndex < verChunkNames.Count) verChunkNames.RemoveAt(sectionIndex);
             if (sectionIndex < verChunkPaths.Count) verChunkPaths.RemoveAt(sectionIndex);
             if (sectionIndex < verSection.Count) verSection.RemoveAt(sectionIndex);
+            if (sectionIndex < verOldLayout.Count) verOldLayout.RemoveAt(sectionIndex);
             if (sectionIndex < plAnmList.Count) plAnmList.RemoveAt(sectionIndex);
             if (sectionIndex < movementList.Count) movementList.RemoveAt(sectionIndex);
             RefreshPrmSectionAddOptions();
@@ -608,6 +758,7 @@ namespace NSUNS4_Character_Manager.Tools
             anm_list.Items.Clear();
             mov_list.Items.Clear();
             verSection.Clear();
+            verOldLayout.Clear();
             anmCount.Clear();
             anmSection.Clear();
             verList.Clear();
@@ -642,6 +793,7 @@ namespace NSUNS4_Character_Manager.Tools
                 .ToList();
 
             verSection.Clear();
+            verOldLayout.Clear();
             List<string> detectedSectionLabels = new List<string>();
             foreach (XfbinBinaryChunkItem chunk in verChunks)
             {
@@ -668,6 +820,9 @@ namespace NSUNS4_Character_Manager.Tools
             }
 
             LoadEffectAndCollisionChunks(binaryChunks);
+            // Snapshots of the side chunks as loaded; they are only rewritten on save if something changed.
+            loadedEffectBuild = effectSecFound ? BuildEffectChunkData() : null;
+            loadedCollisionBuild = collisionSecCount > 0 ? BuildCollisionChunkData() : null;
             sectionnames = detectedSectionLabels.ToArray();
             RefreshPrmSectionAddOptions();
             for (int a = 0; a < verSection.Count; a++)
@@ -676,130 +831,18 @@ namespace NSUNS4_Character_Manager.Tools
                 listBox1.Items.Add(sectionLabel);
 
                 byte[] actualSection = verSection[a];
-                if (actualSection.Length < 0x44)
-                    continue;
-
-                int anmSectionCount = Main.b_ReadInt(actualSection, 0x34);
-                int start = 0x44;
-                int index = 0x44;
-
-                plAnmList.Add(new List<byte[]>());
-                movementList.Add(new List<List<byte[]>>()); //
-
-                //anmSection.Add(new List<byte[]>());
-                //anmCount.Add(actualSection[0x30]);
-
-                for (int x = 0; x < anmSectionCount; x++)
+                List<byte[]> headers;
+                List<List<byte[]>> entries;
+                bool readable = TryReadVerSection(actualSection, out headers, out entries);
+                if (!readable)
                 {
-                    if (start + 0xD4 > actualSection.Length)
-                        break;
-
-                    // Add this pl_anm's header to plAnmList
-                    List<byte> planmheader = new List<byte>();
-                    for (int y = 0; y < 0xD4; y++)
-                    {
-                        planmheader.Add(actualSection[start + y]);
-                    }
-                    //MessageBox.Show(Main.b_ReadString(planmheader.ToArray(), 0));
-                    plAnmList[a].Add(planmheader.ToArray());
-                    movementList[a].Add(new List<byte[]>());
-
-                    index = start + 0x50;
-                    byte m_movcount = actualSection[index];
-                    //MessageBox.Show("ANM " + x.ToString() + " has " + m_movcount.ToString() + " sections");
-
-                    index = start + 0xD4;
-
-                    // Add each movement section of this pl_anm to the master list
-                    for (int y = 0; y < m_movcount; y++)
-                    {
-                        List<byte> movementsection = new List<byte>();
-
-                        // Default movement section length is 0x40
-                        int sectionLength = 0x40;
-
-                        if (index + 0x24 > actualSection.Length)
-                            break;
-
-                        int function = actualSection[index + 0x22] * 0x1 + actualSection[index + 0x23] * 0x100;
-                        
-                        switch(function)
-                        {
-                            case 0x83:
-                                if (index + 0x40 < actualSection.Length)
-                                {
-                                    string str = Main.b_ReadString(actualSection, index + 0x40);
-                                    if (str == "SPSKILL_END") sectionLength = 0xA0;
-                                }
-                                break;
-                            case 0x5E:
-                            case 0x8A:
-                            case 0xC1:
-                            case 0xC3:
-                            case 0xC6:
-                            case 0xC8:
-                            case 0xCA:
-                            case 0xD1:
-                            case 0xD3:
-                            case 0xD5:
-                            case 0xD7:
-                            case 0xD9:
-                                sectionLength = 0xA0;
-                                break;
-                            case 0xA0:
-                            case 0xA1:
-                            case 0xA2:
-                            case 0xA3:
-                            case 0xA4:
-                            case 0xA5:
-                            case 0xA6:
-                                if (index + 0x40 < actualSection.Length)
-                                {
-                                    string str = Main.b_ReadString(actualSection, index + 0x40);
-                                    if (str.Length >= 7 && str.Substring(0, 7) == "SKL_ATK") sectionLength = 0xA0;
-                                }
-                                break;
-                        }
-
-                        // If there's a D (from DAMAGE_ID) in section + 0x40, length is 0xA0
-                        if (index + 0x40 < actualSection.Length)
-                        {
-                            string str = Main.b_ReadString(actualSection, index + 0x40);
-                            if(str.Length > 3 && (str.Substring(0, 3) == "DMG" || str.Substring(0, 3) == "DAM"))
-                            {
-                                sectionLength = 0xA0;
-                            }
-
-                            /*char act1 = (char)actualSection[index + 0x40];
-                            if (!Char.IsDigit(act1) && Char.IsUpper(act1))
-                            {
-                                byte byte1 = actualSection[index + 0x40 + 0x2A]; // 20 
-                                byte byte2 = actualSection[index + 0x40 + 0x2C]; // 22
-
-                                if(byte1 == 0x0 && byte2 == 0x0)
-                                {
-
-                                }
-                            }*/
-                        }
-
-                        // If the first letter of the hitbox is caps, then it's a special 0x60 section
-                        // char act = (char)actualSection[index];
-                        // if (actualSection[index] != 0x0 && Char.IsUpper(act) && !Char.IsDigit(act)) sectionLength = 0x40;
-
-                        //MessageBox.Show("Movement " + y.ToString() + " of ANM " + x.ToString() + " is " + sectionLength.ToString("X2") + " bytes long");
-                        if (index + sectionLength > actualSection.Length)
-                            break;
-
-                        for (int z = 0; z < sectionLength; z++) movementsection.Add(actualSection[z + index]);
-                        index = index + sectionLength;
-
-                        // Add to master list
-                        movementList[a][x].Add(movementsection.ToArray());
-                    }
-
-                    start = index;
+                    headers = new List<byte[]>();
+                    entries = new List<List<byte[]>>();
+                    listBox1.Items[listBox1.Items.Count - 1] = sectionLabel + " (old layout, not editable)";
                 }
+                verOldLayout.Add(!readable);
+                plAnmList.Add(headers);
+                movementList.Add(entries);
             }
 
             fileOpen = true;
@@ -885,113 +928,65 @@ namespace NSUNS4_Character_Manager.Tools
             attackData.Clear();
             mov_list.Items.Clear();
 
-            int index = 0;
-            int start = 0;
-
-            index = start + 0x00;
-            string m_planm = Main.b_ReadString(actualSection, index);
+            string m_planm = ReadFixedString(actualSection, 0x00, 0x20);
             if (m_planm == "") m_planm = "[EMPTY]";
             t_planm.Text = m_planm;
+            t_anm.Text = ReadFixedString(actualSection, 0x20, 0x20);
 
-            index = start + 0x20;
-            string m_anim = Main.b_ReadString(actualSection, index);
-            t_anm.Text = m_anim;
+            numericUpDown1.Value = Clamp(numericUpDown1, ReadShort(actualSection, 0x54));
+            t_loadsection.Value = Clamp(t_loadsection, ReadShort(actualSection, 0x56));
+            t_1cmn.Checked = ReadShort(actualSection, 0x58) != 0;
+            t_flag1.Checked = ReadShort(actualSection, 0x5A) > 0;
+            t_flag2.Checked = ReadShort(actualSection, 0x5C) != 0;
+            t_flag3.Checked = ReadShort(actualSection, 0x5E) != 0;
+            t_flag4.Checked = ReadShort(actualSection, 0x60) != 0;
+            t_cpuReach.Value = Clamp(t_cpuReach, ReadShort(actualSection, 0x62));
+            t_cpuMin.Value = Clamp(t_cpuMin, ReadShort(actualSection, 0x64));
+            t_cpuMax.Value = Clamp(t_cpuMax, ReadShort(actualSection, 0x66));
 
-            index = start + 0x50;
-            byte m_movcount = actualSection[index];
+            int direction = ReadShort(actualSection, 0x68);
+            t_direction.SelectedIndex = direction >= 0 && direction < t_direction.Items.Count ? direction : -1;
 
-            index = start + 0x54;
-            int frameSkip = actualSection[index] * 0x1 + actualSection[index + 0x1] * 0x100;
-            numericUpDown1.Value = frameSkip;
-
-            index = start + 0x56;
-            byte sectionload = actualSection[index];
-            t_loadsection.Value = sectionload;
-
-            index = start + 0x58;
-            byte cubeman = actualSection[index];
-            t_1cmn.Checked = (cubeman == 1);
-
-            index = start + 0x5A;
-            bool flag1 = (actualSection[index] == 2);
-            t_flag1.Checked = flag1;
-
-            index = start + 0x5C;
-            bool flag2 = (actualSection[index] == 1);
-            t_flag2.Checked = flag2;
-
-            index = start + 0x5E;
-            bool flag3 = (actualSection[index] == 1);
-            t_flag3.Checked = flag3;
-
-            index = start + 0x60;
-            bool flag4 = (actualSection[index] == 1);
-            t_flag4.Checked = flag4;
-
-            index = start + 0x62;
-            // distance
-
-            index = start + 0x68;
-            byte direction = actualSection[index];
-            t_direction.SelectedIndex = direction <= 4 ? direction : -1;
-
-            index = start + 0x6A;
-            int linkCondition1 = actualSection[index];
-            int linkCondition2 = actualSection[index+1];
-            if (linkCondition1 == 0xFF && linkCondition2 == 0xFF)
+            int linkCondition = ReadShort(actualSection, 0x6A);
+            if (linkCondition == -1)
                 t_linkCondition.SelectedIndex = 0;
             else
-                t_linkCondition.SelectedIndex = linkCondition1 + 1 < t_linkCondition.Items.Count
-                    ? linkCondition1 + 1
-                    : -1;
-            //MessageBox.Show(index.ToString("X2"));
+                t_linkCondition.SelectedIndex = linkCondition >= 0 && linkCondition + 1 < t_linkCondition.Items.Count ? linkCondition + 1 : -1;
 
-            index = start + 0x6C;
-            byte condition = actualSection[index];
-            t_condition.SelectedIndex = condition < t_condition.Items.Count ? condition : -1;
-            //MessageBox.Show(index.ToString("X2"));
+            int condition = ReadShort(actualSection, 0x6C);
+            t_condition.SelectedIndex = condition >= 0 && condition < t_condition.Items.Count ? condition : -1;
 
-            
+            t_length.Value = Clamp(t_length, ReadShort(actualSection, 0x6E));
+            t_btnpress.Value = Clamp(t_btnpress, ReadShort(actualSection, 0x70));
 
-            index = start + 0x6E;
-            short atttime = BitConverter.ToInt16(actualSection, index);
-            t_length.Value = atttime;
+            int cond2 = ReadShort(actualSection, 0x72);
+            comboBoxCondition2.SelectedIndex = cond2 >= 0 && cond2 < comboBoxCondition2.Items.Count ? cond2 : -1;
 
-            index = start + 0x70;
-            short btnpress = BitConverter.ToInt16(actualSection, index);
-            t_btnpress.Value = btnpress;
-
-            index = start + 0x72;
-            int cond2 = actualSection[index] * 0x1 + actualSection[index + 0x1] * 0x100;
-            comboBoxCondition2.SelectedIndex = cond2 < comboBoxCondition2.Items.Count
-                ? cond2
-                : -1;
-
-            index = start + 0x74;
-            string planm1 = Main.b_ReadString(actualSection, index);
-            t_prevanm1.Text = planm1;
-
-            index = start + 0x94;
-            string planm2 = Main.b_ReadString(actualSection, index);
-            t_prevanm2.Text = planm2;
-
-            index = start + 0xB4;
-            string planm3 = Main.b_ReadString(actualSection, index);
-            t_prevanm3.Text = planm3;
+            t_prevanm1.Text = ReadFixedString(actualSection, 0x74, 0x20);
+            t_prevanm2.Text = ReadFixedString(actualSection, 0x94, 0x20);
+            t_prevanm3.Text = ReadFixedString(actualSection, 0xB4, 0x20);
 
             ReloadMovementList(sectionindex, planm);
         }
 
         private void ReloadMovementList(int sectionindex, int planm)
         {
-            mov_list.Items.Clear();
-            if (sectionindex < 0 || planm < 0)
-                return;
-            if (sectionindex >= movementList.Count || planm >= movementList[sectionindex].Count)
-                return;
+            mov_list.BeginUpdate();
+            try
+            {
+                mov_list.Items.Clear();
+                if (sectionindex < 0 || planm < 0)
+                    return;
+                if (sectionindex >= movementList.Count || planm >= movementList[sectionindex].Count)
+                    return;
 
-            for (int x = 0; x < movementList[sectionindex][planm].Count; x++)
-                mov_list.Items.Add(FormatMovementListItem(movementList[sectionindex][planm][x]));
+                for (int x = 0; x < movementList[sectionindex][planm].Count; x++)
+                    mov_list.Items.Add(FormatMovementListItem(movementList[sectionindex][planm][x]));
+            }
+            finally
+            {
+                mov_list.EndUpdate();
+            }
         }
 
         private void mov_list_SelectedIndexChanged(object sender, EventArgs e)
@@ -1025,92 +1020,52 @@ namespace NSUNS4_Character_Manager.Tools
         
         public void ReadMovementSection(byte[] section)
         {
-            int len = section.Length;
-            int index = 0;
+            t_hitboxid.Text = ReadFixedString(section, 0x00, 0x20);
+            t_timing1.Value = Clamp(t_timing1, BitConverter.ToUInt16(section, 0x20));
 
-            string hit = Main.b_ReadString(section, index);
-            t_hitboxid.Text = hit;
+            int function = BitConverter.ToUInt16(section, 0x22);
+            t_function.SelectedIndex = function < t_function.Items.Count ? function : -1;
 
-            index = 0x20;
-            byte[] timing1 = Main.b_ReadByteArray(section, index, 2);
-            byte[] timingArray = new byte[4]
+            t_param1_1.Value = Clamp(t_param1_1, ReadShort(section, 0x24));
+            t_param2_1.Value = Clamp(t_param2_1, ReadShort(section, 0x26));
+            t_param3_1.Value = Clamp(t_param3_1, ReadShort(section, 0x28));
+            t_param5.Value = Clamp(t_param5, ReadShort(section, 0x2A));
+            t_param3.Value = Clamp(t_param3, SafeDecimal(BitConverter.ToSingle(section, 0x2C)));
+
+            if (section.Length >= DamageEntrySize)
             {
-                timing1[0],
-                timing1[1],
-                0,
-                0
-            };
-            t_timing1.Value = Main.b_byteArrayToInt(timingArray);
-            index = 0x22;
-            int function = section[index] * 0x1 + section[index + 1] * 0x100;
-            if (function > t_function.Items.Count) function = 0;
-            t_function.SelectedIndex = function;
+                t_dmgid.Text = ReadFixedString(section, 0x40, 0x40);
 
-            index = 0x24;
-            byte[] param1_1 = Main.b_ReadByteArray(section, index, 2);
-            byte[] param1_1Array = new byte[4]
-            {
-                param1_1[0],
-                param1_1[1],
-                0,
-                0
-            };
-            t_param1_1.Value = (short)Main.b_byteArrayToInt(param1_1Array);
+                int hitEffect = BitConverter.ToUInt16(section, 0x82);
+                t_hiteffect.SelectedIndex = hitEffect < t_hiteffect.Items.Count ? hitEffect : -1;
+                t_hitSound.Value = Clamp(t_hitSound, ReadShort(section, 0x84));
+                int damageCondition = BitConverter.ToUInt16(section, 0x86);
+                t_dmgcond.SelectedIndex = damageCondition < t_dmgcond.Items.Count ? damageCondition : -1;
 
-            index = 0x26;
-            byte[] param2_1 = Main.b_ReadByteArray(section, index, 2);
-            byte[] param2_1Array = new byte[4]
-            {
-                param2_1[0],
-                param2_1[1],
-                0,
-                0
-            };
-            t_param2_1.Value = (short)Main.b_byteArrayToInt(param2_1Array) ;
-            byte[] param3_1 = Main.b_ReadByteArray(section, 0x28, 2);
-            byte[] param3_1Array = new byte[4]
-            {
-                param3_1[0],
-                param3_1[1],
-                0,
-                0
-            };
-            t_param3_1.Value = (short)Main.b_byteArrayToInt(param3_1Array);
-
-            index = 0x2C;
-            float param3 = Main.b_ReadFloat(section, index);
-            t_param3.Value = (decimal)param3;
-
-            if (len == 0xA0)
-            {
-                index = 0x40;
-                string damageid = Main.b_ReadString(section, index);
-                t_dmgid.Text = damageid;
-
-                index = 0x82;
-                int selectedhit = Main.b_ReadIntFromTwoBytes(section,index);
-                if (selectedhit == 65535) selectedhit = -1;
-                t_hiteffect.SelectedIndex = selectedhit;
-
-                index = 0x86;
-                int selectedmg = section[index];
-                if (selectedmg == 65535) selectedmg = -1;
-                t_dmgcond.SelectedIndex = selectedmg;
-
-                index = 0x88;
-                t_dmgamount.Value = (decimal)Main.b_ReadFloat(section, index);
-                t_dmgguardamount.Value = (decimal)Main.b_ReadFloat(section, 0x8C);
-                index = 0x90;
-                t_pushamount.Value = (decimal)Main.b_ReadFloat(section, index);
-
-                index = 0x94;
-                t_vertpushamount.Value = (decimal)Main.b_ReadFloat(section, index);
-
-                index = 0x98;
-                t_hits.Value = section[index];
-                t_unknown.Value = section[0x9A];
-                t_freeze.Value = section[0x9C];
+                t_dmgamount.Value = Clamp(t_dmgamount, SafeDecimal(BitConverter.ToSingle(section, 0x88)));
+                t_dmgguardamount.Value = Clamp(t_dmgguardamount, SafeDecimal(BitConverter.ToSingle(section, 0x8C)));
+                t_pushamount.Value = Clamp(t_pushamount, SafeDecimal(BitConverter.ToSingle(section, 0x90)));
+                t_vertpushamount.Value = Clamp(t_vertpushamount, SafeDecimal(BitConverter.ToSingle(section, 0x94)));
+                t_hits.Value = Clamp(t_hits, ReadShort(section, 0x98));
+                t_unknown.Value = Clamp(t_unknown, ReadShort(section, 0x9A));
+                t_freeze.Value = Clamp(t_freeze, ReadShort(section, 0x9C));
             }
+            else
+            {
+                // No damage block: show the game's defaults for a new one.
+                t_dmgid.Text = "";
+                t_hiteffect.SelectedIndex = 0;
+                t_hitSound.Value = -1;
+                t_dmgcond.SelectedIndex = 0;
+                t_dmgamount.Value = 1;
+                t_dmgguardamount.Value = 0;
+                t_pushamount.Value = 1;
+                t_vertpushamount.Value = 1;
+                t_hits.Value = 1;
+                t_unknown.Value = 0;
+                t_freeze.Value = 0;
+            }
+            DamageFunctionEnabler();
         }
 
         private void t_secadd_Click(object sender, EventArgs e)
@@ -1125,8 +1080,6 @@ namespace NSUNS4_Character_Manager.Tools
                 byte[] newsec = new byte[0x40];
                 movementList[actualver][actualanm].Add(newsec);
 
-                // Replace movement count
-                plAnmList[actualver][actualanm][0x50] = (byte)movementList[actualver][actualanm].Count;
 
                 mov_list.Items.Add(FormatMovementListItem(newsec));
                 if (autosave.Checked == true)
@@ -1153,8 +1106,6 @@ namespace NSUNS4_Character_Manager.Tools
                 byte[] newsec = movementList[actualver][actualanm][actualsec];
                 movementList[actualver][actualanm].Add(newsec.ToList().ToArray());
 
-                // Replace movement count
-                plAnmList[actualver][actualanm][0x50] = (byte)movementList[actualver][actualanm].Count;
 
                 mov_list.Items.Add(FormatMovementListItem(newsec));
                 if (autosave.Checked == true)
@@ -1185,8 +1136,6 @@ namespace NSUNS4_Character_Manager.Tools
                 mov_list.Items.RemoveAt(actualsec);
                 mov_list.SelectedIndex = newselection;
 
-                // Replace movement count
-                plAnmList[actualver][actualanm][0x50] = (byte)movementList[actualver][actualanm].Count;
                 if (autosave.Checked == true)
                 {
                     AutoSave();
@@ -1206,78 +1155,40 @@ namespace NSUNS4_Character_Manager.Tools
                 int anm = anm_list.SelectedIndex;
                 if (fileOpen == false || ver == -1 || anm == -1) return;
 
-                // Replace pl_anm
-                plAnmList[ver][anm] = Main.b_ReplaceBytes(plAnmList[ver][anm], new byte[0x20], 0);
-                plAnmList[ver][anm] = Main.b_ReplaceString(plAnmList[ver][anm], t_planm.Text, 0);
+                byte[] h = plAnmList[ver][anm];
+                // "[EMPTY]" is only how the list shows an unnamed slot.
+                WriteFixedString(h, 0x00, 0x20, t_planm.Text == "[EMPTY]" ? "" : t_planm.Text);
+                WriteFixedString(h, 0x20, 0x20, t_anm.Text);
+                WriteShortBox(h, 0x54, numericUpDown1);
+                WriteShortBox(h, 0x56, t_loadsection);
+                WriteShort(h, 0x58, t_1cmn.Checked ? 1 : 0);
 
-                // Replace animation
-                plAnmList[ver][anm] = Main.b_ReplaceBytes(plAnmList[ver][anm], new byte[0x20], 0x20);
-                plAnmList[ver][anm] = Main.b_ReplaceString(plAnmList[ver][anm], t_anm.Text, 0x20);
-
-                // Replace movement count
-                plAnmList[ver][anm][0x50] = (byte)movementList[ver][anm].Count;
-
-                byte[] frameSkipBytes = BitConverter.GetBytes((int)numericUpDown1.Value);
-                plAnmList[ver][anm][0x54] = frameSkipBytes[0];
-                plAnmList[ver][anm][0x55] = frameSkipBytes[1];
-
-                // Replace loading section
-                plAnmList[ver][anm][0x56] = (byte)t_loadsection.Value;
-
-                // Replace cubeman
-                plAnmList[ver][anm][0x58] = Convert.ToByte(t_1cmn.Checked);
-
-                // Replace flags
-                byte flg1 = 2;
-
-                if (t_flag1.Checked == false) flg1 = 0;
-                plAnmList[ver][anm][0x5A] = flg1;
-                plAnmList[ver][anm][0x5C] = Convert.ToByte(t_flag2.Checked);
-                plAnmList[ver][anm][0x5E] = Convert.ToByte(t_flag3.Checked);
-                plAnmList[ver][anm][0x60] = Convert.ToByte(t_flag4.Checked);
-
-                // Replace distance
-                // code here
-
-                // Replace direction
-                plAnmList[ver][anm][0x68] = (byte)Math.Max(t_direction.SelectedIndex, 0);
-                if (t_linkCondition.SelectedIndex - 1 != -1)
+                // Keep a stored nonzero flag value when the box stays checked.
+                int oldFace = ReadShort(h, 0x5A);
+                WriteShort(h, 0x5A, t_flag1.Checked ? (oldFace > 0 ? oldFace : 2) : 0);
+                int[] flagOffsets = { 0x5C, 0x5E, 0x60 };
+                CheckBox[] flagBoxes = { t_flag2, t_flag3, t_flag4 };
+                for (int i = 0; i < flagOffsets.Length; i++)
                 {
-                    plAnmList[ver][anm][0x6A] = Convert.ToByte(t_linkCondition.SelectedIndex - 1);
-                    plAnmList[ver][anm][0x6B] = 0x00;
+                    int old = ReadShort(h, flagOffsets[i]);
+                    WriteShort(h, flagOffsets[i], flagBoxes[i].Checked ? (old != 0 ? old : 1) : 0);
                 }
-                else
-                {
-                    plAnmList[ver][anm][0x6A] = 0xFF;
-                    plAnmList[ver][anm][0x6B] = 0xFF;
-                }
-                // Replace conditions and timing
-                plAnmList[ver][anm][0x6C] = (byte)t_condition.SelectedIndex;
 
-                byte[] lengthbytes = BitConverter.GetBytes((short)t_length.Value);
-                plAnmList[ver][anm][0x6E] = lengthbytes[0];
-                plAnmList[ver][anm][0x6F] = lengthbytes[1];
+                WriteShortBox(h, 0x62, t_cpuReach);
+                WriteShortBox(h, 0x64, t_cpuMin);
+                WriteShortBox(h, 0x66, t_cpuMax);
 
-                byte[] btnbytes = BitConverter.GetBytes((short)t_btnpress.Value);
-                plAnmList[ver][anm][0x70] = btnbytes[0];
-                plAnmList[ver][anm][0x71] = btnbytes[1];
+                // Dropdowns left on an unlisted value keep the stored value.
+                if (t_direction.SelectedIndex >= 0) WriteShort(h, 0x68, t_direction.SelectedIndex);
+                if (t_linkCondition.SelectedIndex >= 0) WriteShort(h, 0x6A, t_linkCondition.SelectedIndex - 1);
+                if (t_condition.SelectedIndex >= 0) WriteShort(h, 0x6C, t_condition.SelectedIndex);
+                WriteShortBox(h, 0x6E, t_length);
+                WriteShortBox(h, 0x70, t_btnpress);
+                if (comboBoxCondition2.SelectedIndex >= 0) WriteShort(h, 0x72, comboBoxCondition2.SelectedIndex);
 
-                int cond2 = comboBoxCondition2.SelectedIndex >= 0
-                    ? comboBoxCondition2.SelectedIndex
-                    : BitConverter.ToUInt16(plAnmList[ver][anm], 0x72);
-                byte[] cond2Bytes = BitConverter.GetBytes(cond2);
-                plAnmList[ver][anm][0x72] = cond2Bytes[0];
-                plAnmList[ver][anm][0x73] = cond2Bytes[1];
-
-                // Replace prev pl_anms
-                plAnmList[ver][anm] = Main.b_ReplaceBytes(plAnmList[ver][anm], new byte[0x20], 0x74);
-                plAnmList[ver][anm] = Main.b_ReplaceString(plAnmList[ver][anm], t_prevanm1.Text, 0x74);
-
-                plAnmList[ver][anm] = Main.b_ReplaceBytes(plAnmList[ver][anm], new byte[0x20], 0x94);
-                plAnmList[ver][anm] = Main.b_ReplaceString(plAnmList[ver][anm], t_prevanm2.Text, 0x94);
-
-                plAnmList[ver][anm] = Main.b_ReplaceBytes(plAnmList[ver][anm], new byte[0x20], 0xB4);
-                plAnmList[ver][anm] = Main.b_ReplaceString(plAnmList[ver][anm], t_prevanm3.Text, 0xB4);
+                WriteFixedString(h, 0x74, 0x20, t_prevanm1.Text);
+                WriteFixedString(h, 0x94, 0x20, t_prevanm2.Text);
+                WriteFixedString(h, 0xB4, 0x20, t_prevanm3.Text);
 
                 anm_list.Items[anm] = t_planm.Text;
                 if (autosave.Checked == true)
@@ -1300,124 +1211,36 @@ namespace NSUNS4_Character_Manager.Tools
                 int anm = anm_list.SelectedIndex;
                 if (fileOpen == false || ind == -1 || ver == -1 || anm == -1) return;
 
-                // Replace hitbox id
-                movementList[ver][anm][ind] = Main.b_ReplaceBytes(movementList[ver][anm][ind], new byte[0x20], 0);
-                movementList[ver][anm][ind] = Main.b_ReplaceString(movementList[ver][anm][ind], t_hitboxid.Text, 0);
+                byte[] old = movementList[ver][anm][ind];
+                int function = t_function.SelectedIndex >= 0 ? t_function.SelectedIndex : BitConverter.ToUInt16(old, 0x22);
+                bool damage = HasDamageBlock(function, t_dmgid.Text);
+                byte[] m = new byte[damage ? DamageEntrySize : MotionEntrySize];
+                Array.Copy(old, m, Math.Min(old.Length, m.Length));
 
-                // Replace timing
-                byte[] byteTiming = BitConverter.GetBytes((int)t_timing1.Value);
-                movementList[ver][anm][ind][0x20] = byteTiming[0];
-                movementList[ver][anm][ind][0x21] = byteTiming[1];
+                WriteFixedString(m, 0x00, 0x20, t_hitboxid.Text);
+                WriteShortBox(m, 0x20, t_timing1, true);
+                WriteShort(m, 0x22, function);
+                WriteShortBox(m, 0x24, t_param1_1);
+                WriteShortBox(m, 0x26, t_param2_1);
+                WriteShortBox(m, 0x28, t_param3_1);
+                WriteShortBox(m, 0x2A, t_param5);
+                WriteFloatBox(m, 0x2C, t_param3);
 
-                // Replace function
-                byte[] funct_bytes = BitConverter.GetBytes(t_function.SelectedIndex);
-                movementList[ver][anm][ind][0x22] = funct_bytes[0];
-                movementList[ver][anm][ind][0x23] = funct_bytes[1];
-
-                // Replace parameters
-                byte[] byteParam1 = BitConverter.GetBytes((short)t_param1_1.Value);
-                byte[] byteParam2 = BitConverter.GetBytes((short)t_param2_1.Value);
-                byte[] byteParam3 = BitConverter.GetBytes((short)t_param3_1.Value);
-                movementList[ver][anm][ind][0x24] = byteParam1[0];
-                movementList[ver][anm][ind][0x25] = byteParam1[1];
-                movementList[ver][anm][ind][0x26] = byteParam2[0];
-                movementList[ver][anm][ind][0x27] = byteParam2[1];
-                movementList[ver][anm][ind][0x28] = byteParam3[0];
-                movementList[ver][anm][ind][0x29] = byteParam3[1];
-
-                // Param 3
-                byte[] floatparam3 = BitConverter.GetBytes(Convert.ToSingle(t_param3.Value));
-                movementList[ver][anm][ind] = Main.b_ReplaceBytes(movementList[ver][anm][ind], floatparam3, 0x2C);
-
-                int function = t_function.SelectedIndex;
-                int newLength = 0x40;
-
-                switch (function)
+                if (damage)
                 {
-                    case 0x83:
-                        if (t_dmgid.Text == "SPSKILL_END") newLength = 0xA0;
-                        break;
-                    case 0x5E:
-                    case 0x8A:
-                    case 0xC1:
-                    case 0xC3:
-                    case 0xC6:
-                    case 0xC8:
-                    case 0xCA:
-                    case 0xD1:
-                    case 0xD3:
-                    case 0xD5:
-                    case 0xD7:
-                    case 0xD9:
-                        newLength = 0xA0;
-                        break;
-                    case 0xA0:
-                    case 0xA1:
-                    case 0xA2:
-                    case 0xA3:
-                    case 0xA4:
-                    case 0xA5:
-                    case 0xA6:
-                        if (t_dmgid.Text.Length > 7 && t_dmgid.Text.Substring(0, 7) == "SKL_ATK") newLength = 0xA0;
-                        break;
+                    WriteFixedString(m, 0x40, 0x40, t_dmgid.Text);
+                    if (t_hiteffect.SelectedIndex >= 0) WriteShort(m, 0x82, t_hiteffect.SelectedIndex);
+                    WriteShortBox(m, 0x84, t_hitSound);
+                    if (t_dmgcond.SelectedIndex >= 0) WriteShort(m, 0x86, t_dmgcond.SelectedIndex);
+                    WriteFloatBox(m, 0x88, t_dmgamount);
+                    WriteFloatBox(m, 0x8C, t_dmgguardamount);
+                    WriteFloatBox(m, 0x90, t_pushamount);
+                    WriteFloatBox(m, 0x94, t_vertpushamount);
+                    WriteShortBox(m, 0x98, t_hits);
+                    WriteShortBox(m, 0x9A, t_unknown);
+                    WriteShortBox(m, 0x9C, t_freeze);
                 }
-
-                // Transform to 0x40 section if there's no damage id
-                if (t_dmgid.Text == "" && newLength == 0x40)
-                {
-                    if (movementList[ver][anm][ind].Length > 0x40)
-                    {
-                        int addbytes = 0xA0 - movementList[ver][anm][ind].Length;
-                        byte[] newMovement = new byte[0x40];
-
-                        for (int x = 0; x < 0x40; x++)
-                        {
-                            newMovement[x] = movementList[ver][anm][ind][x];
-                        }
-
-                        movementList[ver][anm][ind] = newMovement;
-                    }
-                }
-                else
-                {
-                    // Otherwise, transform to 0xA0 section and add data
-                    if (movementList[ver][anm][ind].Length < 0xA0)
-                    {
-                        int addbytes = 0xA0 - movementList[ver][anm][ind].Length;
-                        movementList[ver][anm][ind] = Main.b_AddBytes(movementList[ver][anm][ind], new byte[addbytes]);
-                    }
-
-                    // Replace damage_id
-                    movementList[ver][anm][ind] = Main.b_ReplaceBytes(movementList[ver][anm][ind], new byte[0x20], 0x40);
-                    movementList[ver][anm][ind] = Main.b_ReplaceString(movementList[ver][anm][ind], t_dmgid.Text, 0x40);
-
-                    // Replace hit effect and sound
-                    movementList[ver][anm][ind][0x82] = (byte)t_hiteffect.SelectedIndex;
-
-                    // Replace damage condition
-                    movementList[ver][anm][ind][0x86] = (byte)t_dmgcond.SelectedIndex;
-
-                    // Replace damage amount
-                    byte[] dmgamount = BitConverter.GetBytes(Convert.ToSingle(t_dmgamount.Value));
-                    movementList[ver][anm][ind] = Main.b_ReplaceBytes(movementList[ver][anm][ind], dmgamount, 0x88);
-
-                    // Replace damage guard amount
-                    byte[] dmgguardamount = BitConverter.GetBytes(Convert.ToSingle(t_dmgguardamount.Value));
-                    movementList[ver][anm][ind] = Main.b_ReplaceBytes(movementList[ver][anm][ind], dmgguardamount, 0x8C);
-
-                    // Replace push away amount
-                    byte[] pushaway = BitConverter.GetBytes(Convert.ToSingle(t_pushamount.Value));
-                    movementList[ver][anm][ind] = Main.b_ReplaceBytes(movementList[ver][anm][ind], pushaway, 0x90);
-
-                    // Replace rise push away amount
-                    byte[] rise = BitConverter.GetBytes(Convert.ToSingle(t_vertpushamount.Value));
-                    movementList[ver][anm][ind] = Main.b_ReplaceBytes(movementList[ver][anm][ind], rise, 0x94);
-
-                    // Replace hit count
-                    movementList[ver][anm][ind][0x98] = (byte)t_hits.Value;
-                    movementList[ver][anm][ind][0x9C] = (byte)t_freeze.Value;
-                    movementList[ver][anm][ind][0x9a] = (byte)t_unknown.Value;
-                }
+                movementList[ver][anm][ind] = m;
                 ReloadMovementList(ver, anm);
                 if (ind >= 0 && ind < mov_list.Items.Count)
                     mov_list.SelectedIndex = ind;
@@ -1430,510 +1253,6 @@ namespace NSUNS4_Character_Manager.Tools
             {
                 MessageBox.Show("Open prm file");
             }
-        }
-
-        public byte[] GenerateFile()
-        {
-            byte[] newBytes = new byte[0];
-            byte[] test = new byte[0];
-            newBytes = Main.b_AddBytes(newBytes, fileBytes, 0, 0, verList[0]);
-
-            int verCount = plAnmList.Count;
-
-            for (int x = 0; x < verCount; x++)
-            {
-                int countLength = newBytes.Length;
-
-                // Add header of ver
-                byte[] header = new byte[0x40];
-                header[0x00] = 0x76;
-                header[0x01] = 0x65;
-                header[0x02] = 0x72;
-                header[0x03] = 0x30;
-                header[0x04] = 0x2E;
-                header[0x05] = 0x30;
-                header[0x06] = 0x30;
-                header[0x07] = 0x30;
-                header[0x30] = (byte)plAnmList[x].Count;
-                newBytes = Main.b_AddBytes(newBytes, header);
-
-                // Add each pl_anm
-                for (int y = 0; y < plAnmList[x].Count; y++)
-                {
-                    newBytes = Main.b_AddBytes(newBytes, plAnmList[x][y]);
-
-                    for (int z = 0; z < movementList[x][y].Count; z++)
-                    {
-                        newBytes = Main.b_AddBytes(newBytes, movementList[x][y][z]);
-                    }
-                }
-
-                int totalLen = newBytes.Length - countLength;
-                newBytes = Main.b_ReplaceBytes(newBytes, BitConverter.GetBytes(totalLen), countLength - 0x04, 1);
-                newBytes = Main.b_ReplaceBytes(newBytes, BitConverter.GetBytes(totalLen + 4), countLength - 0x10, 1);
-
-                int start = verList[x];
-                int end = start + verLength[x];
-                int next = fileBytes.Length;
-
-                if (x < verCount - 1) next = verList[x + 1];
-
-                int totalBytesToAdd = next - end;
-                byte[] toaddempty = new byte[totalBytesToAdd];
-
-                int actual = newBytes.Length;
-                newBytes = Main.b_AddBytes(newBytes, toaddempty);
-
-                for (int y = 0; y < totalBytesToAdd; y++)
-                {
-                    newBytes[actual + y] = fileBytes[end + y];
-                }
-            }
-            if (effectSecFound)
-            {
-                int FirstSize = 0;
-                byte[] EffectSections = new byte[0];
-                for (int z=0;z<effectSecCount;z++)
-                {
-                    byte[] NewEffectSection = new byte[0x81];
-                    byte[] EffectSectionName = new byte[0];
-                    EffectSectionName = Main.b_AddBytes(EffectSectionName, Encoding.ASCII.GetBytes(effectSecName[z]));
-                    NewEffectSection = Main.b_ReplaceBytes(NewEffectSection, EffectSectionName, 0);
-
-                    byte[] EffectSectionSkillName = new byte[0];
-                    EffectSectionSkillName = Main.b_AddBytes(EffectSectionSkillName, Encoding.ASCII.GetBytes(effectSecSkillName[z]));
-                    NewEffectSection = Main.b_ReplaceBytes(NewEffectSection, EffectSectionSkillName, 0x40);
-
-                    byte[] EffectSectionSkillEntry = new byte[0];
-                    EffectSectionSkillEntry = Main.b_AddBytes(EffectSectionSkillEntry, Encoding.ASCII.GetBytes(effectSecSkillEntry[z]));
-                    NewEffectSection = Main.b_ReplaceBytes(NewEffectSection, EffectSectionSkillEntry, 0x60);
-
-                    byte[] EffectSectionSkillValue = new byte[1]
-                    {
-                        (byte)effectSecSkillValue[z]
-                    };
-
-                    NewEffectSection = Main.b_ReplaceBytes(NewEffectSection, EffectSectionSkillValue, 0x80);
-                    EffectSections = Main.b_AddBytes(EffectSections, NewEffectSection);
-                    FirstSize = FirstSize + 0x81;
-                }
-                int newEffectPos = -1;
-                int motDMG = XfbinParser.FindString(newBytes, "prm_motcmn", 0);
-                int awaSec = XfbinParser.FindString(newBytes, "prm_awa", 0);
-                if (motDMG == -1 && awaSec!=-1)
-                {
-                    //Effect data
-                    byte[] EffectEntry = new byte[8]
-                    {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x07,
-                        0x00,
-                        0x63,
-                        0x00,
-                        0x00
-                    };
-                    //MessageBox.Show(EffectPos.ToString("X2"));
-                    newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                            0x00,
-                            0x00,
-                            0x00,
-                            0x07,
-                            0x00,
-                            0x63
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                            0x00,
-                            0x00,
-                            0x00,
-                            0x07,
-                            0x00,
-                            0x79
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                            0x00,
-                            0x00,
-                            0x00,
-                            0x07,
-                            0x00,
-                            0x7A
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                }
-                else if (motDMG != -1 && awaSec != -1)
-                {
-                    //Effect data
-                    byte[] EffectEntry = new byte[8]
-                    {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x08,
-                        0x00,
-                        0x63,
-                        0x00,
-                        0x00
-                    };
-                    //MessageBox.Show(EffectPos.ToString("X2"));
-                    newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x08,
-                        0x00,
-                        0x63
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x08,
-                        0x00,
-                        0x79
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x08,
-                        0x00,
-                        0x7A
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                }
-                else if (motDMG != -1 && awaSec == -1)
-                {
-                    //Effect data
-                    byte[] EffectEntry = new byte[8]
-                    {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x07,
-                        0x00,
-                        0x63,
-                        0x00,
-                        0x00
-                    };
-                    //MessageBox.Show(EffectPos.ToString("X2"));
-                    newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                            0x00,
-                            0x00,
-                            0x00,
-                            0x07,
-                            0x00,
-                            0x63
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                            0x00,
-                            0x00,
-                            0x00,
-                            0x07,
-                            0x00,
-                            0x79
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                            0x00,
-                            0x00,
-                            0x00,
-                            0x07,
-                            0x00,
-                            0x7A
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                }
-                else if (motDMG == -1 && awaSec == -1)
-                {
-                    //Effect data
-                    byte[] EffectEntry = new byte[8]
-                    {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x06,
-                        0x00,
-                        0x63,
-                        0x00,
-                        0x00
-                    };
-                    //MessageBox.Show(EffectPos.ToString("X2"));
-                    newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                            0x00,
-                            0x00,
-                            0x00,
-                            0x06,
-                            0x00,
-                            0x63
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                            0x00,
-                            0x00,
-                            0x00,
-                            0x06,
-                            0x00,
-                            0x79
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                    if (newEffectPos == -1)
-                    {
-                        EffectEntry = new byte[6]
-                        {
-                            0x00,
-                            0x00,
-                            0x00,
-                            0x06,
-                            0x00,
-                            0x7A
-                        };
-                        newEffectPos = XfbinParser.FindBytes(newBytes, EffectEntry, 0);
-                    }
-                }
-                int newLastEffectPos = newEffectPos + 12;
-                int newEffectSecLength = Main.b_ReadIntRev(newBytes, newLastEffectPos - 4);
-                List<byte> ChangedEffectSection = new List<byte>();
-                for (int j=0; j< newBytes.Length;j++)
-                {
-                    ChangedEffectSection.Add(newBytes[j]);
-                }
-                for (int j= newLastEffectPos; j< newLastEffectPos+ newEffectSecLength;j++)
-                {
-                    ChangedEffectSection.RemoveAt(newLastEffectPos);
-                }
-                for (int j=0; j<EffectSections.Length;j++)
-                {
-                    ChangedEffectSection.Insert(newLastEffectPos+j, EffectSections[j]);
-                }
-                test = new byte[ChangedEffectSection.Count];
-                for (int j=0; j< ChangedEffectSection.Count;j++)
-                {
-                    test[j] = ChangedEffectSection[j];
-                }
-                byte[] sizeBytes3 = BitConverter.GetBytes(FirstSize);
-                byte[] sizeBytes4 = BitConverter.GetBytes(FirstSize+4);
-                test = Main.b_ReplaceBytes(test, sizeBytes3, newLastEffectPos - 4, 1);
-                test = Main.b_ReplaceBytes(test, sizeBytes4, newLastEffectPos - 16, 1);
-
-                newBytes = test;
-
-                // COLLISION
-
-                if (collisionChanged)
-                {
-                    test = new byte[0];
-                    FirstSize = 0;
-                    byte[] CollisionSections = new byte[0];
-                    for (int z = 0; z < collisionSecCount; z++)
-                    {
-                        byte[] NewCollisionSection = new byte[0x5C];
-
-                        byte[] CollisionType = new byte[1]
-                        {
-                            (byte)collisionSecTypeValue[z]
-                        };
-                        NewCollisionSection = Main.b_ReplaceBytes(NewCollisionSection, CollisionType, 0x00);
-
-                        byte[] CollisionState = new byte[1]
-                        {
-                            (byte)collisionSecStateValue[z]
-                        };
-                        NewCollisionSection = Main.b_ReplaceBytes(NewCollisionSection, CollisionState, 0x04);
-
-                        byte[] CollisionBoneEnabler = new byte[1]
-                        {
-                            (byte)collisionSecEnablerBoneValue[z]
-                        };
-                        NewCollisionSection = Main.b_ReplaceBytes(NewCollisionSection, CollisionBoneEnabler, 0x08);
-
-                        byte[] CollisionOrder = new byte[1]
-                        {
-                            (byte)(z+1)
-                        };
-                        NewCollisionSection = Main.b_ReplaceBytes(NewCollisionSection, CollisionOrder, 0x0C);
-
-                        if (collisionSecEnablerBoneValue[z] == 0)
-                        {
-                            byte[] CollisionSectionHitbox = new byte[0];
-                            CollisionSectionHitbox = Main.b_AddBytes(CollisionSectionHitbox, Encoding.ASCII.GetBytes(collisionSecBoneName[z]));
-                            NewCollisionSection = Main.b_ReplaceBytes(NewCollisionSection, CollisionSectionHitbox, 0x10);
-                        }
-                        byte[] CollisionRadius = BitConverter.GetBytes(collisionSecRadiusValue[z]);
-                        for (int k=0; k<4; k++)
-                        {
-                            byte[] CollisionRadiusByte = new byte[1]
-                            {
-                                (byte)CollisionRadius[k]
-                            };
-                            NewCollisionSection = Main.b_ReplaceBytes(NewCollisionSection, CollisionRadiusByte, 0x50+k);
-                        }
-                        byte[] CollisionYPos = BitConverter.GetBytes(collisionSecYPosValue[z]);
-                        for (int k = 0; k < 4; k++)
-                        {
-                            byte[] CollisionYPosByte = new byte[1]
-                            {
-                                (byte)CollisionYPos[k]
-                            };
-                            NewCollisionSection = Main.b_ReplaceBytes(NewCollisionSection, CollisionYPosByte, 0x54 + k);
-                        }
-                        byte[] CollisionZPos = BitConverter.GetBytes(collisionSecZPosValue[z]);
-                        for (int k = 0; k < 4; k++)
-                        {
-                            byte[] CollisionYPosByte = new byte[1]
-                            {
-                                (byte)CollisionZPos[k]
-                            };
-                            NewCollisionSection = Main.b_ReplaceBytes(NewCollisionSection, CollisionYPosByte, 0x58 + k);
-                        }
-                        
-
-                        CollisionSections = Main.b_AddBytes(CollisionSections, NewCollisionSection);
-                        FirstSize = FirstSize + 0x5C;
-                    }
-                    //Collision data
-                    byte[] CollisionEntry = new byte[8]
-                    {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x03,
-                        0x00,
-                        0x63,
-                        0x00,
-                        0x00
-                    };
-                    int newCollisionPos = XfbinParser.FindBytes(newBytes, CollisionEntry, 0);
-                    if (newCollisionPos == -1)
-                    {
-                        CollisionEntry = new byte[6]
-                        {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x03,
-                        0x00,
-                        0x63
-                        };
-                        newCollisionPos = XfbinParser.FindBytes(newBytes, CollisionEntry, 0);
-                    }
-                    if (newCollisionPos == -1)
-                    {
-                        CollisionEntry = new byte[6]
-                        {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x03,
-                        0x00,
-                        0x79
-                        };
-                        newCollisionPos = XfbinParser.FindBytes(newBytes, CollisionEntry, 0);
-                    }
-                    if (newCollisionPos == -1)
-                    {
-                        CollisionEntry = new byte[6]
-                        {
-                        0x00,
-                        0x00,
-                        0x00,
-                        0x03,
-                        0x00,
-                        0x7A
-                        };
-                        newCollisionPos = XfbinParser.FindBytes(newBytes, CollisionEntry, 0);
-                    }
-                    int newLastCollisionPos = newCollisionPos + 16;
-                    int newCollisionSecLength = Main.b_ReadIntRev(newBytes, newLastCollisionPos - 8)-4;
-                    List<byte> ChangedCollisionSection = new List<byte>();
-                    for (int j = 0; j < newBytes.Length; j++)
-                    {
-                        ChangedCollisionSection.Add(newBytes[j]);
-                    }
-                    for (int j = newLastCollisionPos; j < newLastCollisionPos + newCollisionSecLength; j++)
-                    {
-                        ChangedCollisionSection.RemoveAt(newLastCollisionPos);
-                    }
-                    for (int j = 0; j < CollisionSections.Length; j++)
-                    {
-                        ChangedCollisionSection.Insert(newLastCollisionPos + j, CollisionSections[j]);
-                    }
-                    test = new byte[ChangedCollisionSection.Count];
-                    for (int j = 0; j < ChangedCollisionSection.Count; j++)
-                    {
-                        test[j] = ChangedCollisionSection[j];
-                    }
-                    sizeBytes3 = BitConverter.GetBytes(FirstSize + 4);
-                    sizeBytes4 = BitConverter.GetBytes(FirstSize + 8);
-                    byte[] sizeBytes5 = BitConverter.GetBytes(collisionSecCount);
-                    byte[] reversedCount = new byte[4]
-                    {
-                        sizeBytes5[3],
-                        sizeBytes5[2],
-                        sizeBytes5[1],
-                        sizeBytes5[0]
-                    };
-                    test = Main.b_ReplaceBytes(test, reversedCount, newLastCollisionPos - 4, 1);
-                    test = Main.b_ReplaceBytes(test, sizeBytes3, newLastCollisionPos - 8, 1);
-                    test = Main.b_ReplaceBytes(test, sizeBytes4, newLastCollisionPos - 20, 1);
-
-                    newBytes = test;
-                }
-            }
-            return newBytes;
         }
 
         private byte[] BuildVerChunkData(int index)
@@ -1951,9 +1270,14 @@ namespace NSUNS4_Character_Manager.Tools
             header = Main.b_ReplaceBytes(header, BitConverter.GetBytes(plAnmList[index].Count), 0x34);
             output = Main.b_AddBytes(output, header);
 
+            if (index < verOldLayout.Count && verOldLayout[index])
+                return (byte[])verSection[index].Clone();
+
             for (int y = 0; y < plAnmList[index].Count; y++)
             {
-                output = Main.b_AddBytes(output, plAnmList[index][y]);
+                byte[] anmHeader = (byte[])plAnmList[index][y].Clone();
+                Array.Copy(BitConverter.GetBytes(movementList[index][y].Count), 0, anmHeader, 0x50, 4);
+                output = Main.b_AddBytes(output, anmHeader);
                 for (int z = 0; z < movementList[index][y].Count; z++)
                     output = Main.b_AddBytes(output, movementList[index][y][z]);
             }
@@ -2087,10 +1411,18 @@ namespace NSUNS4_Character_Manager.Tools
                     backend.DeleteBinaryChunk(removedChunkName);
 
                 if (!string.IsNullOrWhiteSpace(effectChunkName) && !string.IsNullOrWhiteSpace(effectChunkPath) && effectSecFound)
-                    backend.UpsertBinaryChunk(effectChunkName, effectChunkName, effectChunkPath, BuildEffectChunkData());
+                {
+                    byte[] effectData = BuildEffectChunkData();
+                    if (loadedEffectBuild == null || !effectData.SequenceEqual(loadedEffectBuild))
+                        backend.UpsertBinaryChunk(effectChunkName, effectChunkName, effectChunkPath, effectData);
+                }
 
                 if (!string.IsNullOrWhiteSpace(collisionChunkName) && !string.IsNullOrWhiteSpace(collisionChunkPath) && collisionSecCount > 0)
-                    backend.UpsertBinaryChunk(collisionChunkName, collisionChunkName, collisionChunkPath, BuildCollisionChunkData());
+                {
+                    byte[] collisionData = BuildCollisionChunkData();
+                    if (loadedCollisionBuild == null || !collisionData.SequenceEqual(loadedCollisionBuild))
+                        backend.UpsertBinaryChunk(collisionChunkName, collisionChunkName, collisionChunkPath, collisionData);
+                }
 
                 if (!string.IsNullOrWhiteSpace(prmEtcChunkName) && !string.IsNullOrWhiteSpace(prmEtcChunkPath) && (prmEtcSecCount > 0 || prmEtcChanged))
                     backend.UpsertBinaryChunk(prmEtcChunkName, prmEtcChunkName, prmEtcChunkPath, BuildPrmEtcChunkData());
@@ -2101,6 +1433,8 @@ namespace NSUNS4_Character_Manager.Tools
             filePath = outputPath;
             fileBytes = File.ReadAllBytes(outputPath);
             removedVerChunkNames.Clear();
+            loadedEffectBuild = effectSecFound ? BuildEffectChunkData() : null;
+            loadedCollisionBuild = collisionSecCount > 0 ? BuildCollisionChunkData() : null;
         }
 
         private void saveToolStripMenuItem_Click(object sender, EventArgs e)
@@ -2158,8 +1492,16 @@ namespace NSUNS4_Character_Manager.Tools
                 int actualver = listBox1.SelectedIndex;
 
                 if (fileOpen == false || actualver == -1) return;
+                if (IsOldLayoutSection(actualver)) return;
 
                 byte[] newsec = new byte[0xD4];
+                // CPU distances: -1 uses the game's defaults.
+                WriteShort(newsec, 0x62, -1);
+                WriteShort(newsec, 0x64, -1);
+                WriteShort(newsec, 0x66, -1);
+                WriteShort(newsec, 0x6A, -1);
+                WriteShort(newsec, 0x6E, -1);
+                WriteShort(newsec, 0x70, -1);
                 plAnmList[actualver].Add(newsec);
                 movementList[actualver].Add(new List<byte[]>());
                 anm_list.Items.Add("[EMPTY]");
@@ -2265,6 +1607,7 @@ namespace NSUNS4_Character_Manager.Tools
             fileBytes = new byte[0];
 
             verSection.Clear();
+            verOldLayout.Clear();
             anmCount.Clear();
             anmSection.Clear();
             verList.Clear();
@@ -2555,33 +1898,75 @@ namespace NSUNS4_Character_Manager.Tools
 
         private void t_function_SelectedIndexChanged(object sender, EventArgs e)
         {
-
+            DamageFunctionEnabler();
         }
         public void DamageFunctionEnabler()
         {
-            if (t_dmgid.Text != "")
+            bool enabled = HasDamageBlock(t_function.SelectedIndex, t_dmgid.Text);
+            Control[] damageControls = { t_dmgamount, t_pushamount, t_vertpushamount, t_hits, t_dmgguardamount, t_freeze, t_unknown, t_dmgcond, t_hiteffect, t_hitSound };
+            foreach (Control c in damageControls)
+                c.Enabled = enabled;
+            ApplyFunctionParams();
+        }
+
+        private struct ParamSlot
+        {
+            public Label Label;
+            public Control Box;
+            public string DefaultLabel;
+            public string DefaultTip;
+        }
+
+        private ParamSlot[] paramSlots;
+        private string functionDefaultTip;
+
+        // Drops a trailing "(...)" hint when the name is wider than its label; the tooltip keeps the full name.
+        private static string FitLabel(Label label, string text)
+        {
+            int cut = text.LastIndexOf(" (");
+            if (cut > 0 && TextRenderer.MeasureText(text, label.Font).Width > label.Width)
+                return text.Substring(0, cut) + ":";
+            return text;
+        }
+
+        // Renames the event's fields for the selected function and turns off the ones
+        // the game never reads for it. Values in turned-off fields are still saved unchanged.
+        private void ApplyFunctionParams()
+        {
+            if (paramSlots == null)
             {
-                t_dmgamount.Enabled = true;
-                t_pushamount.Enabled = true;
-                t_vertpushamount.Enabled = true;
-                t_hits.Enabled = true;
-                t_dmgguardamount.Enabled = true;
-                t_freeze.Enabled = true;
-                t_unknown.Enabled = true;
-                t_dmgcond.Enabled = true;
-                t_hiteffect.Enabled = true;
+                Label[] labels = { label4, label12, label13, label29, label25, label_param5 };
+                Control[] boxes = { t_hitboxid, t_param1_1, t_param2_1, t_param3_1, t_param3, t_param5 };
+                paramSlots = new ParamSlot[labels.Length];
+                for (int i = 0; i < labels.Length; i++)
+                    paramSlots[i] = new ParamSlot { Label = labels[i], Box = boxes[i], DefaultLabel = labels[i].Text, DefaultTip = toolTip1.GetToolTip(boxes[i]) };
+                functionDefaultTip = toolTip1.GetToolTip(t_function);
             }
-            else
+
+            MotionEventInfo info = t_function.SelectedIndex >= 0 ? MotionEventParams.Get(t_function.SelectedIndex) : null;
+            string[] names = info == null ? null : new[] { info.Text, info.P1, info.P2, info.P3, info.P4, null };
+            toolTip1.SetToolTip(t_function, info == null ? functionDefaultTip : info.Description);
+
+            for (int i = 0; i < paramSlots.Length; i++)
             {
-                t_dmgamount.Enabled = false;
-                t_pushamount.Enabled = false;
-                t_vertpushamount.Enabled = false;
-                t_hits.Enabled = false;
-                t_dmgguardamount.Enabled = false;
-                t_freeze.Enabled = false;
-                t_unknown.Enabled = false;
-                t_dmgcond.Enabled = false;
-                t_hiteffect.Enabled = false;
+                ParamSlot slot = paramSlots[i];
+                bool isParam5 = i == paramSlots.Length - 1;
+                if (names == null)
+                {
+                    slot.Label.Text = slot.DefaultLabel;
+                    slot.Box.Enabled = !isParam5;
+                    toolTip1.SetToolTip(slot.Label, null);
+                    toolTip1.SetToolTip(slot.Box, slot.DefaultTip);
+                    continue;
+                }
+                string name = names[i];
+                slot.Label.Text = FitLabel(slot.Label, (name ?? "Unused") + ":");
+                slot.Box.Enabled = name != null;
+                string tip = name == null
+                    ? "Not used by this function. The stored value is kept when saving."
+                    : name + Environment.NewLine + info.Description;
+                toolTip1.SetToolTip(slot.Label, tip);
+                toolTip1.SetToolTip(slot.Box, tip);
             }
         }
         private void t_dmgid_TextChanged(object sender, EventArgs e)
@@ -2644,22 +2029,12 @@ namespace NSUNS4_Character_Manager.Tools
             //}
         }
 
-        private void button1_Click_1(object sender, EventArgs e)
-        {
-
-        }
-
         private void t_dmgamount_ValueChanged(object sender, EventArgs e)
         {
 
         }
 
         private void t_pushamount_ValueChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void button1_Click_2(object sender, EventArgs e)
         {
 
         }
@@ -2793,6 +2168,7 @@ namespace NSUNS4_Character_Manager.Tools
                 t_param1_1.Hexadecimal = true;
                 t_param2_1.Hexadecimal = true;
                 t_param3_1.Hexadecimal = true;
+                t_param5.Hexadecimal = true;
                 t_freeze.Hexadecimal = true;
                 t_unknown.Hexadecimal = true;
                 t_hits.Hexadecimal = true;
@@ -2807,6 +2183,7 @@ namespace NSUNS4_Character_Manager.Tools
                 t_param1_1.Hexadecimal = false;
                 t_param2_1.Hexadecimal = false;
                 t_param3_1.Hexadecimal = false;
+                t_param5.Hexadecimal = false;
                 t_freeze.Hexadecimal = false;
                 t_unknown.Hexadecimal = false;
                 t_hits.Hexadecimal = false;
@@ -2928,115 +2305,33 @@ namespace NSUNS4_Character_Manager.Tools
 
         private void button6_Click(object sender, EventArgs e)
         {
-            if (listBox1.SelectedIndex != -1)
-            {
-                if (Clipboard.GetText()!="")
-                {
-                    byte[] actualSection = Main.b_StringToBytes(Clipboard.GetText());
-                    if (actualSection.Length >= 0xD4)
-                    {
-                        int secCount = Main.b_ReadIntFromTwoBytes(actualSection, 0x50);
-                        if (actualSection.Length >= 0xD4 + (secCount * 0x40))
-                        {
-
-                            string PL_ANM_Name = Main.b_ReadString2(actualSection, 0);
-                            if (PL_ANM_Name == "")
-                                PL_ANM_Name = "[EMPTY]";
-                            anm_list.Items.Add(PL_ANM_Name);
-                            int a = listBox1.SelectedIndex;
-                            List<byte> planmheader = new List<byte>();
-                            for (int y = 0; y < 0xD4; y++)
-                            {
-                                planmheader.Add(actualSection[y]);
-                            }
-                            //MessageBox.Show(Main.b_ReadString(planmheader.ToArray(), 0));
-                            plAnmList[a].Add(planmheader.ToArray());
-                            movementList[a].Add(new List<byte[]>());
-
-                            int index = 0x50;
-                            byte m_movcount = actualSection[index];
-                            index = 0xD4;
-                            for (int y = 0; y < m_movcount; y++)
-                            {
-                                List<byte> movementsection = new List<byte>();
-
-                                // Default movement section length is 0x40
-                                int sectionLength = 0x40;
-
-                                int function = actualSection[index + 0x22] * 0x1 + actualSection[index + 0x23] * 0x100;
-
-                                switch (function)
-                                {
-                                    case 0x83:
-                                        if (index + 0x40 < actualSection.Length)
-                                        {
-                                            string str = Main.b_ReadString(actualSection, index + 0x40);
-                                            if (str == "SPSKILL_END") sectionLength = 0xA0;
-                                        }
-                                        break;
-                                    case 0x8A:
-                                    case 0xC1:
-                                    case 0xC3:
-                                    case 0xC6:
-                                    case 0xC8:
-                                    case 0xCA:
-                                    case 0xD1:
-                                    case 0xD3:
-                                    case 0xD5:
-                                    case 0xD7:
-                                    case 0xD9:
-                                        sectionLength = 0xA0;
-                                        break;
-                                    case 0xA0:
-                                    case 0xA1:
-                                    case 0xA2:
-                                    case 0xA3:
-                                    case 0xA4:
-                                    case 0xA5:
-                                    case 0xA6:
-                                        if (index + 0x40 < actualSection.Length)
-                                        {
-                                            string str = Main.b_ReadString(actualSection, index + 0x40);
-                                            if (str.Length >= 7 && str.Substring(0, 7) == "SKL_ATK") sectionLength = 0xA0;
-                                        }
-                                        break;
-                                }
-                                if (index + 0x40 < actualSection.Length)
-                                {
-                                    string str = Main.b_ReadString(actualSection, index + 0x40);
-                                    if (str.Length > 3 && (str.Substring(0, 3) == "DMG" || str.Substring(0, 3) == "DAM"))
-                                    {
-                                        sectionLength = 0xA0;
-                                    }
-                                }
-
-                                for (int z = 0; z < sectionLength; z++) movementsection.Add(actualSection[z + index]);
-                                index = index + sectionLength;
-
-                                // Add to master list
-                                movementList[a][movementList[a].Count - 1].Add(movementsection.ToArray());
-                            }
-                        }
-                        else
-                        {
-                            MessageBox.Show("Wrong format of PL_ANM section");
-                        }
-                    }
-                    else
-                    {
-                        MessageBox.Show("Wrong format of PL_ANM section");
-                    }
-                }
-                else
-                {
-                    MessageBox.Show("Buffer is empty");
-                }
-                
-            }
-            else
+            int a = listBox1.SelectedIndex;
+            if (a == -1)
             {
                 MessageBox.Show("Select Ver section before pasting code!");
+                return;
             }
+            if (IsOldLayoutSection(a)) return;
+            if (Clipboard.GetText() == "")
+            {
+                MessageBox.Show("Buffer is empty");
+                return;
+            }
+
+            byte[] data = Main.b_StringToBytes(Clipboard.GetText());
+            byte[] header;
+            List<byte[]> entries;
+            int end;
+            if (!TryReadAnmBlock(data, 0, out header, out entries, out end) || end != data.Length)
+            {
+                MessageBox.Show("Wrong format of PL_ANM section");
+                return;
+            }
+
+            string name = ReadFixedString(header, 0, 0x20);
+            anm_list.Items.Add(name == "" ? "[EMPTY]" : name);
+            plAnmList[a].Add(header);
+            movementList[a].Add(entries);
         }
 
         private void button8_Click(object sender, EventArgs e)
@@ -3130,8 +2425,6 @@ namespace NSUNS4_Character_Manager.Tools
                         {
                             movementList[listBox1.SelectedIndex][anm_list.SelectedIndex].Add(newsec);
 
-                            // Replace movement count
-                            plAnmList[listBox1.SelectedIndex][anm_list.SelectedIndex][0x50] = (byte)movementList[listBox1.SelectedIndex][anm_list.SelectedIndex].Count;
 
                             mov_list.Items.Add(FormatMovementListItem(newsec));
                             mov_list.SelectedIndex = -1;
@@ -3155,119 +2448,6 @@ namespace NSUNS4_Character_Manager.Tools
             else
             {
                 MessageBox.Show("Select VER section.");
-            }
-        }
-
-        private void button10_Click(object sender, EventArgs e)
-        {
-            if (listBox1.SelectedIndex != -1)
-            {
-                if (Clipboard.GetText() != "")
-                {
-                    byte[] actualSection = Main.b_StringToBytes(Clipboard.GetText());
-                    if (actualSection.Length > 0xD4)
-                    {
-                        int secCount = Main.b_ReadIntFromTwoBytes(actualSection,0x50);
-                        if (actualSection.Length >= 0xD4 + (secCount * 0x40))
-                        {
-
-                            string PL_ANM_Name = Main.b_ReadString2(actualSection, 0);
-                            if (PL_ANM_Name == "")
-                                PL_ANM_Name = "[EMPTY]";
-                            anm_list.Items.Add(PL_ANM_Name);
-                            int a = listBox1.SelectedIndex;
-                            List<byte> planmheader = new List<byte>();
-                            for (int y = 0; y < 0xD4; y++)
-                            {
-                                planmheader.Add(actualSection[y]);
-                            }
-                            //MessageBox.Show(Main.b_ReadString(planmheader.ToArray(), 0));
-                            plAnmList[a].Add(planmheader.ToArray());
-                            movementList[a].Add(new List<byte[]>());
-
-                            int index = 0x50;
-                            byte m_movcount = actualSection[index];
-                            index = 0xD4;
-                            for (int y = 0; y < m_movcount; y++)
-                            {
-                                List<byte> movementsection = new List<byte>();
-
-                                // Default movement section length is 0x40
-                                int sectionLength = 0x40;
-
-                                int function = actualSection[index + 0x22] * 0x1 + actualSection[index + 0x23] * 0x100;
-
-                                switch (function)
-                                {
-                                    case 0x83:
-                                        if (index + 0x40 < actualSection.Length)
-                                        {
-                                            string str = Main.b_ReadString(actualSection, index + 0x40);
-                                            if (str == "SPSKILL_END") sectionLength = 0xA0;
-                                        }
-                                        break;
-                                    case 0x8A:
-                                    case 0xC1:
-                                    case 0xC3:
-                                    case 0xC6:
-                                    case 0xC8:
-                                    case 0xCA:
-                                    case 0xD1:
-                                    case 0xD3:
-                                    case 0xD5:
-                                    case 0xD7:
-                                    case 0xD9:
-                                        sectionLength = 0xA0;
-                                        break;
-                                    case 0xA0:
-                                    case 0xA1:
-                                    case 0xA2:
-                                    case 0xA3:
-                                    case 0xA4:
-                                    case 0xA5:
-                                    case 0xA6:
-                                        if (index + 0x40 < actualSection.Length)
-                                        {
-                                            string str = Main.b_ReadString(actualSection, index + 0x40);
-                                            if (str.Length >= 7 && str.Substring(0, 7) == "SKL_ATK") sectionLength = 0xA0;
-                                        }
-                                        break;
-                                }
-                                if (index + 0x40 < actualSection.Length)
-                                {
-                                    string str = Main.b_ReadString(actualSection, index + 0x40);
-                                    if (str.Length > 3 && (str.Substring(0, 3) == "DMG" || str.Substring(0, 3) == "DAM"))
-                                    {
-                                        sectionLength = 0xA0;
-                                    }
-                                }
-
-                                for (int z = 0; z < sectionLength; z++) movementsection.Add(actualSection[z + index]);
-                                index = index + sectionLength;
-
-                                // Add to master list
-                                movementList[a][movementList[a].Count - 1].Add(movementsection.ToArray());
-                            }
-                        }
-                        else
-                        {
-                            MessageBox.Show("Wrong format of PL_ANM section");
-                        }
-                    }
-                    else
-                    {
-                        MessageBox.Show("Wrong format of PL_ANM section");
-                    }
-                }
-                else
-                {
-                    MessageBox.Show("Buffer is empty");
-                }
-
-            }
-            else
-            {
-                MessageBox.Show("Select Ver section before pasting code!");
             }
         }
 

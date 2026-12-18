@@ -181,23 +181,31 @@ namespace NSUNS4_Character_Manager
 
         private void RefreshEntryList()
         {
-            int selectedIndex = entryListBox.SelectedIndex;
-            entryListBox.Items.Clear();
-
-            if (fileState.Entries.Count == 0)
+            entryListBox.BeginUpdate();
+            try
             {
-                entryListBox.Items.Add("No entries found...");
-                entryListBox.SelectedIndex = -1;
-                ClearEditorFields();
-                SetEditorEnabled(false);
-                return;
+                int selectedIndex = entryListBox.SelectedIndex;
+                entryListBox.Items.Clear();
+
+                if (fileState.Entries.Count == 0)
+                {
+                    entryListBox.Items.Add("No entries found...");
+                    entryListBox.SelectedIndex = -1;
+                    ClearEditorFields();
+                    SetEditorEnabled(false);
+                    return;
+                }
+
+                foreach (CostumeBreakEntry entry in fileState.Entries)
+                    entryListBox.Items.Add(BuildEntryLabel(entry));
+
+                entryListBox.SelectedIndex = selectedIndex >= 0 && selectedIndex < fileState.Entries.Count ? selectedIndex : 0;
+                SetEditorEnabled(true);
             }
-
-            foreach (CostumeBreakEntry entry in fileState.Entries)
-                entryListBox.Items.Add(BuildEntryLabel(entry));
-
-            entryListBox.SelectedIndex = selectedIndex >= 0 && selectedIndex < fileState.Entries.Count ? selectedIndex : 0;
-            SetEditorEnabled(true);
+            finally
+            {
+                entryListBox.EndUpdate();
+            }
         }
 
         private string BuildEntryLabel(CostumeBreakEntry entry)

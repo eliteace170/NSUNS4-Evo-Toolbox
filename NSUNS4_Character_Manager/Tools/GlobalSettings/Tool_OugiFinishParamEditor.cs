@@ -131,10 +131,18 @@ namespace NSUNS4_Character_Manager.Tools
         private static void Put(List<byte> data, int offset, byte[] value) { for (int i = 0; i < value.Length; i++) data[offset + i] = value[i]; }
         private void RefreshEntries(int index)
         {
-            listBox1.Items.Clear();
-            foreach (Entry entry in entries) listBox1.Items.Add(entry.Strings[1] ?? "<null collection key>");
-            if (entries.Count > 0) listBox1.SelectedIndex = Math.Max(0, Math.Min(index, entries.Count - 1));
+            listBox1.BeginUpdate();
+            try
+            {
+                listBox1.Items.Clear();
+                foreach (Entry entry in entries) listBox1.Items.Add(entry.Strings[1] ?? "<null collection key>");
+                if (entries.Count > 0) listBox1.SelectedIndex = Math.Max(0, Math.Min(index, entries.Count - 1));
 
+            }
+            finally
+            {
+                listBox1.EndUpdate();
+            }
         }
         private void SelectEntry(object sender, EventArgs e)
         {

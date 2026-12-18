@@ -23,7 +23,6 @@ namespace NSUNS4_Character_Manager
             InitializeComponent();
         }
         public int iconID = 0;
-        public int iconID_cost = 0;
 
         private static bool HasNumericSuffix(string value)
         {
@@ -39,18 +38,6 @@ namespace NSUNS4_Character_Manager
             }
 
             return value;
-        }
-
-        private static string ReadUnlockMessage(byte[] entry)
-        {
-            byte[] msg = Main.b_ReadByteArray(entry, 8, 16);
-            int terminator = Array.IndexOf(msg, (byte)0);
-            if (terminator >= 0)
-            {
-                Array.Resize(ref msg, terminator);
-            }
-
-            return Encoding.ASCII.GetString(msg).Trim();
         }
 
         private static byte[] BuildUnlockEntry(int presetId, byte dlcId, int versionValue, bool disableNotification, string messageId)
