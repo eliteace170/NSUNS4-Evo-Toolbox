@@ -1652,6 +1652,7 @@ namespace NSUNS4_Character_Manager
             this.button23.TabIndex = 1;
             this.button23.Text = "Episode Editor\r\n(episodeParam.bin.xfbin)";
             this.button23.UseVisualStyleBackColor = true;
+            this.button23.Visible = false;
             // 
             // button24
             // 
@@ -1993,7 +1994,7 @@ namespace NSUNS4_Character_Manager
             this.MaximizeBox = false;
             this.Name = "Main";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Naruto: Storm 4 Evo Toolbox v9.0";
+            this.Text = "Naruto: Storm 4 Evo Toolbox v9.1";
             this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.Main_FormClosed);
             this.Load += new System.EventHandler(this.Main_Load);
             this.menuStrip1.ResumeLayout(false);
