@@ -999,7 +999,7 @@ namespace NSUNS4_Character_Manager
             this.aboutToolStripMenuItem});
             this.menuStrip1.Location = new System.Drawing.Point(0, 0);
             this.menuStrip1.Name = "menuStrip1";
-            this.menuStrip1.Size = new System.Drawing.Size(624, 24);
+            this.menuStrip1.Size = new System.Drawing.Size(610, 24);
             this.menuStrip1.TabIndex = 8;
             this.menuStrip1.Text = "menuStrip1";
             this.menuStrip1.ItemClicked += new System.Windows.Forms.ToolStripItemClickedEventHandler(this.menuStrip1_ItemClicked);
@@ -1261,7 +1261,7 @@ namespace NSUNS4_Character_Manager
             this.tabControl2.Name = "tabControl2";
             this.tabControl2.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.tabControl2.SelectedIndex = 0;
-            this.tabControl2.Size = new System.Drawing.Size(624, 590);
+            this.tabControl2.Size = new System.Drawing.Size(610, 590);
             this.tabControl2.TabIndex = 31;
             // 
             // tabPage3
@@ -1299,7 +1299,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage3.Location = new System.Drawing.Point(4, 22);
             this.tabPage3.Name = "tabPage3";
             this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage3.Size = new System.Drawing.Size(616, 564);
+            this.tabPage3.Size = new System.Drawing.Size(602, 564);
             this.tabPage3.TabIndex = 0;
             this.tabPage3.Text = "Global Settings";
             this.tabPage3.UseVisualStyleBackColor = true;
@@ -1583,7 +1583,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage4.Location = new System.Drawing.Point(4, 22);
             this.tabPage4.Name = "tabPage4";
             this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage4.Size = new System.Drawing.Size(616, 594);
+            this.tabPage4.Size = new System.Drawing.Size(616, 564);
             this.tabPage4.TabIndex = 3;
             this.tabPage4.Text = "Stage";
             this.tabPage4.UseVisualStyleBackColor = true;
@@ -1617,7 +1617,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage9.Location = new System.Drawing.Point(4, 22);
             this.tabPage9.Name = "tabPage9";
             this.tabPage9.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage9.Size = new System.Drawing.Size(616, 594);
+            this.tabPage9.Size = new System.Drawing.Size(616, 564);
             this.tabPage9.TabIndex = 4;
             this.tabPage9.Text = "Story Mode";
             this.tabPage9.UseVisualStyleBackColor = true;
@@ -1655,7 +1655,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage6.Controls.Add(this.linkLabel3);
             this.tabPage6.Location = new System.Drawing.Point(4, 22);
             this.tabPage6.Name = "tabPage6";
-            this.tabPage6.Size = new System.Drawing.Size(616, 594);
+            this.tabPage6.Size = new System.Drawing.Size(616, 564);
             this.tabPage6.TabIndex = 5;
             this.tabPage6.Text = "Other tools";
             this.tabPage6.UseVisualStyleBackColor = true;
@@ -1905,7 +1905,7 @@ namespace NSUNS4_Character_Manager
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(624, 614);
+            this.ClientSize = new System.Drawing.Size(610, 614);
             this.Controls.Add(this.linkLabel9);
             this.Controls.Add(this.linkLabel2);
             this.Controls.Add(this.linkLabel1);
