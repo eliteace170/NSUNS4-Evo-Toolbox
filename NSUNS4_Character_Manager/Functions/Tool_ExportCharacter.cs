@@ -19,48 +19,160 @@ namespace NSUNS4_Character_Manager.Functions {
         public string SaveCharacode = "";
         public List<string> CharacterMessageIds = new List<string>();
         
-        private void Tool_ExportCharacter_Load(object sender, EventArgs e) {
-            // Open Characode
-            Tool_CharacodeEditor CharacodeFile = new Tool_CharacodeEditor();
+        // Characters as listed in the data folder's characode; a character's ID is its
+        // position in that file (index + 1).
+        public List<string> CharacodeList = new List<string>();
+        public string CharacodeSource = "";
+
+        // The characode to read: the data folder's own, else the one picked in settings, else stock.
+        public static string GameCharacodePath() {
+            string gameCharacode = Path.Combine(Main.datawin32Path, "spc", "characode.bin.xfbin");
+            if (File.Exists(gameCharacode))
+                return gameCharacode;
             if (File.Exists(Main.chaPath))
-                CharacodeFile.OpenFile(Main.chaPath);
-            else
-                CharacodeFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\characode.bin.xfbin");
-            for (int x = 0; x< CharacodeFile.CharacterCount; x++) {
-                listBox1.Items.Add(CharacodeFile.CharacterList[x]);
+                return Main.chaPath;
+            return Main.SystemFilesDir + "\\characode.bin.xfbin";
+        }
+
+        private void Tool_ExportCharacter_Load(object sender, EventArgs e) {
+            CharacodeSource = GameCharacodePath();
+            Tool_CharacodeEditor CharacodeFile = new Tool_CharacodeEditor();
+            CharacodeFile.OpenFile(CharacodeSource);
+            CharacodeList = new List<string>(CharacodeFile.CharacterList);
+            listBox1.Items.Clear();
+            for (int x = 0; x < CharacodeList.Count; x++) {
+                listBox1.Items.Add((x + 1) + ": " + CharacodeList[x]);
             }
+            Text = "Export Character - " + CharacodeList.Count + " characters from " + CharacodeSource;
         }
 
         private void button1_Click(object sender, EventArgs e) {
-            int x = listBox1.SelectedIndex;
-            Tool_CharacodeEditor CharacodeFile = new Tool_CharacodeEditor();
-            CharacodeFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\characode.bin.xfbin");
-            if (x!=-1) {
-                bool contain = false;
-                if (CharacodeFile.CharacterList.Contains(listBox1.Items[x].ToString())) {
-                    contain = true;
+            List<int> selected = listBox1.SelectedIndices.Cast<int>().Where(i => i < CharacodeList.Count).OrderBy(i => i).ToList();
+            if (selected.Count == 0)
+                return;
+            if (!File.Exists(Main.dppPath) || !File.Exists(Main.pspPath)) {
+                Tool_CharacodeEditor StockCharacode = new Tool_CharacodeEditor();
+                StockCharacode.OpenFile(Main.SystemFilesDir + "\\characode.bin.xfbin");
+                List<string> notStock = selected.Select(i => CharacodeList[i]).Where(c => !StockCharacode.CharacterList.Contains(c)).ToList();
+                if (notStock.Count > 0) {
+                    MessageBox.Show("Unable to export " + string.Join(", ", notStock) + ": not stock characters, so the game's duelPlayerParam and playerSettingParam files are needed. Set the data folder first.");
+                    return;
                 }
-                if (!contain) {
-                    if (File.Exists(Main.chaPath) && File.Exists(Main.dppPath) && File.Exists(Main.pspPath) && File.Exists(Main.skillCustomizePath) && File.Exists(Main.spSkillCustomizePath)) {
-                        SaveCharacode = listBox1.Items[x].ToString();
-                        ExportCharacter(x + 1);
-                    } else {
-                        MessageBox.Show("Unable to export, this character isnt exist in current game, it requires characode, playerSettingParam, characterSelectParam, duelPlayerParam, skillCustomizeParam and spSkillCustomizeParam files.");
+            }
+            RunExport(selected);
+        }
+
+        // Asks once where to save, exports every selected character into that folder
+        // (each in its own "<code> - MOD" folder) and reports the results.
+        private void RunExport(List<int> selected) {
+            FolderBrowserDialog f = new FolderBrowserDialog();
+            f.Description = selected.Count == 1
+                ? "Choose the folder to save \"" + CharacodeList[selected[0]] + " - MOD\" in"
+                : "Choose the folder to save the " + selected.Count + " characters in";
+            if (f.ShowDialog() != DialogResult.OK || string.IsNullOrEmpty(f.SelectedPath))
+                return;
+            // Grouped: every character's package goes into one "Characters - MOD" folder.
+            string groupRoot = null;
+            if (selected.Count > 1 && GroupOutput_CB.Checked) {
+                groupRoot = Path.Combine(f.SelectedPath, "Characters - MOD");
+                for (int k = 2; Directory.Exists(groupRoot); k++)
+                    groupRoot = Path.Combine(f.SelectedPath, "Characters (" + k + ") - MOD");
+            }
+            List<string> results = new List<string>();
+            List<string> exportedCodes = new List<string>();
+            SetBusy(true);
+            ProgressTotal = selected.Count;
+            try {
+                for (int n = 0; n < selected.Count; n++) {
+                    ProgressIndex = n;
+                    ProgressStep = 0;
+                    SaveCharacode = CharacodeList[selected[n]];
+                    try {
+                        results.Add(ExportCharacter(selected[n] + 1, f.SelectedPath, IncludeFiles_CB.Checked, groupRoot));
+                        exportedCodes.Add(SaveCharacode);
+                    } catch (Exception ex) {
+                        results.Add("Export of " + SaveCharacode + " failed:\n" + ex.Message);
                     }
                 }
-                else {
-                    SaveCharacode = listBox1.Items[x].ToString();
-                    ExportCharacter(x + 1);
-                }
+            } finally {
+                SetBusy(false);
+                Export_PB.Value = Export_PB.Maximum;
+                Status_LB.Text = "Finished " + selected.Count + " character" + (selected.Count == 1 ? "" : "s");
+            }
+            if (groupRoot != null && Directory.Exists(groupRoot))
+                File.WriteAllText(Path.Combine(groupRoot, "Description.txt"), "Characters: " + string.Join(", ", exportedCodes));
+            string message = string.Join("\n\n", results);
+            if (groupRoot != null)
+                message = "Exported " + exportedCodes.Count + " of " + selected.Count + " characters into one package:\n" + groupRoot + "\n\n" + string.Join("\n\n", results.Select(r => r.Split(new[] { "\n\nTo install it" }, StringSplitOptions.None)[0]))
+                    + "\n\nTo install them, use Tools > Import character and pick the \"" + Path.GetFileName(groupRoot) + "\" folder: every character in it is loaded at once.";
+            else if (selected.Count > 1)
+                message = "Exported " + selected.Count + " characters to:\n" + f.SelectedPath + "\n\n" + string.Join("\n\n", results.Select(r => r.Split(new[] { "\n\nTo install it" }, StringSplitOptions.None)[0]))
+                    + "\n\nTo install them, use Tools > Import character and pick each character's folder.";
+            MessageBox.Show(message, "Export Character");
+        }
+
+        // Progress: each character is split into ProgressStepsPerCharacter steps.
+        const int ProgressStepsPerCharacter = 20;
+        int ProgressTotal = 1, ProgressIndex = 0, ProgressStep = 0;
+
+        void SetBusy(bool busy) {
+            Cursor = busy ? Cursors.WaitCursor : Cursors.Default;
+            listBox1.Enabled = button1.Enabled = Search.Enabled = Search_TB.Enabled = checkBox1.Enabled = IncludeFiles_CB.Enabled = GroupOutput_CB.Enabled = IncludeMessages_CB.Enabled = !busy;
+            if (busy) {
+                Export_PB.Minimum = 0;
+                Export_PB.Maximum = Math.Max(1, ProgressTotal) * ProgressStepsPerCharacter;
+                Export_PB.Value = 0;
             }
         }
 
-        public void ExportCharacter(int CharacodeID) {
-            FolderBrowserDialog f = new FolderBrowserDialog();
-            f.ShowDialog();
-            SaveDirectory = f.SelectedPath+ "\\" + SaveCharacode + " - MOD\\" + SaveCharacode + "\\data_win32";
+        // Moves the progress bar one step and keeps the window responsive.
+        void Progress(string what) {
+            if (ProgressStep < ProgressStepsPerCharacter - 1)
+                ProgressStep++;
+            int value = ProgressIndex * ProgressStepsPerCharacter + ProgressStep;
+            Export_PB.Value = Math.Min(Export_PB.Maximum, Math.Max(Export_PB.Minimum, value));
+            Status_LB.Text = (ProgressTotal > 1 ? "(" + (ProgressIndex + 1) + "/" + ProgressTotal + ") " : "") + SaveCharacode + ": " + what;
+            Application.DoEvents();
+        }
+
+        // Keeps the window responsive during long loops without moving the bar.
+        void KeepAlive() {
+            Application.DoEvents();
+        }
+
+        // Shared game files that are never packed, even when a prm_load lists them.
+        public static readonly HashSet<string> ExcludedFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+            "spc\\1cmnbod1.xfbin",
+            "spc\\1cmnprm.bin.xfbin",
+        };
+
+        public static bool IsExcludedFile(string relativePath) {
+            return ExcludedFiles.Contains(relativePath.Replace('/', '\\').TrimStart('\\'));
+        }
+
+        // Path of a file relative to a root folder, e.g. "spc\\1nrtbod1.xfbin".
+        public static string RelativeTo(string root, string full) {
+            string r = Path.GetFullPath(root).TrimEnd('\\') + "\\";
+            string f = Path.GetFullPath(full);
+            if (f.StartsWith(r, StringComparison.OrdinalIgnoreCase))
+                return f.Substring(r.Length);
+            return Path.GetFileName(f);
+        }
+
+        // Exports the character's game param entries into "<outputRoot>\<code> - MOD".
+        // includeFiles also copies the character's own files (models, animations, effects,
+        // sounds, icons, moveset and ModdingAPI cpks).
+        public string ExportCharacter(int CharacodeID, string outputRoot, bool includeFiles, string groupRoot = null) {
+            Progress("Reading the data folder");
+            CopiedFiles.Clear();
+            PrmLoadFound.Clear();
+            PrmLoadMissing.Clear();
+            PrmLoadUnresolved.Clear();
+            string modRoot = groupRoot ?? Path.Combine(outputRoot, SaveCharacode + " - MOD");
+            string packageDir = Path.Combine(modRoot, SaveCharacode);
+            string modApiOut = Path.Combine(packageDir, "moddingapi", "mods", SaveCharacode);
+            SaveDirectory = Path.Combine(packageDir, "data_win32");
             Directory.CreateDirectory(SaveDirectory);
-            Directory.CreateDirectory(f.SelectedPath + "\\" + SaveCharacode + " - MOD\\" + SaveCharacode + "\\moddingapi\\mods\\"+ SaveCharacode);
 
             DirectoryInfo d = new DirectoryInfo(Main.datawin32Path);
             string dataWinFolder = d.Name + "\\";
@@ -111,7 +223,7 @@ namespace NSUNS4_Character_Manager.Functions {
             string ev_splPath = "";
             string spTypeSupportParamPath = "";
             List<string> messageFolderPath = new List<string>();
-            string moddingAPIPath = Main.datawin32Path.Replace(d.Name, "moddingapi\\mods");
+            string moddingAPIPath = Path.Combine(Directory.GetParent(Main.datawin32Path.TrimEnd('\\')).FullName, "moddingapi", "mods");
 
             
 
@@ -333,12 +445,13 @@ namespace NSUNS4_Character_Manager.Functions {
                     spTypeSupportParamPath = "";
                 }
             }
+            Progress("Moveset (prm)");
             if (prmExist) {
                 Tool_MovesetCoder PrmFile = new Tool_MovesetCoder();
                 PrmFile.OpenFile(prmPath);
                 if (damageeffExist) {
                     Tool_DamageeffEditor damageEffOriginalFile = new Tool_DamageeffEditor();
-                    damageEffOriginalFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\damageeff.bin.xfbin");
+                    damageEffOriginalFile.OpenFile(Main.SystemFilesDir + "\\damageeff.bin.xfbin");
                     Tool_DamageeffEditor damageEffModFile = new Tool_DamageeffEditor();
                     damageEffModFile.OpenFile(damageeffPath);
                     List<int> HitId_List = new List<int>();
@@ -429,6 +542,7 @@ namespace NSUNS4_Character_Manager.Functions {
                     }
                 }
             }
+            Progress("Sounds (btlcmn)");
             if (btlcmnExist) {
                 List<string> UsedSoundList = new List<string>();
                 if (evExist) {
@@ -532,125 +646,58 @@ namespace NSUNS4_Character_Manager.Functions {
                     }
                 }
             }
-            if (prmLoadExist) {
+            Progress("Files listed in prm_load");
+            if (prmLoadExist && includeFiles) {
+                string prmLoadTarget = Path.Combine(SaveDirectory, RelativeTo(Main.datawin32Path, prmLoadPath));
+                CopyFiles(Path.GetDirectoryName(prmLoadTarget), prmLoadPath, prmLoadTarget);
                 Tool_SpcloadEditor SpcloadFile = new Tool_SpcloadEditor();
                 SpcloadFile.OpenFile(prmLoadPath);
-                for (int i = 0; i< SpcloadFile.entryCount; i++) {
-                    string name = SpcloadFile.nameList[i];
-                    List<string> names = new List<string>();
-                    if (SpcloadFile.nameList[i].Contains("<code>"))
-                        name = SpcloadFile.nameList[i].Replace("<code>", SaveCharacode);
-                    else if (SpcloadFile.nameList[i].Contains("<codeMotion>"))
-                        name = SpcloadFile.nameList[i].Replace("<codeMotion>", SaveCharacode);
-                    else if (SpcloadFile.nameList[i].Contains("<codeAwakeModel>")) {
-                        Tool_DuelPlayerParamEditor DppFile = new Tool_DuelPlayerParamEditor();
-                        if (File.Exists(Main.dppPath))
-                            DppFile.OpenFile(Main.dppPath);
-                        else
-                            DppFile.OpenFile(Directory.GetCurrentDirectory()+ "\\systemFiles\\duelPlayerParam.xfbin");
-                        int dppIndex = 0;
-                        for (int x = 0; x<DppFile.EntryCount; x++) {
-                            if (DppFile.BinName[x].Contains(SaveCharacode)) {
-                                dppIndex = x;
-                                break;
-                            }
-                        }
-                        for (int x =0; x< DppFile.AwkCostumeList[dppIndex].Length; x++) {
-                            name = SpcloadFile.nameList[i].Replace("<codeAwakeModel>", DppFile.AwkCostumeList[dppIndex][x]);
-                            names.Add(name);
-                        }
-                        
-                    } 
-                    else if (SpcloadFile.nameList[i].Contains("<codeAwake>")) {
-                        Tool_DuelPlayerParamEditor DppFile = new Tool_DuelPlayerParamEditor();
-                        if (File.Exists(Main.dppPath))
-                            DppFile.OpenFile(Main.dppPath);
-                        else
-                            DppFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\duelPlayerParam.xfbin");
-                        int dppIndex = 0;
-                        for (int x = 0; x < DppFile.EntryCount; x++) {
-                            if (DppFile.BinName[x].Contains(SaveCharacode)) {
-                                dppIndex = x;
-                                break;
-                            }
-                        }
-                        name = SpcloadFile.nameList[i].Replace("<codeAwake>", DppFile.AwkCostumeList[dppIndex][0]);
-
-                    } 
-                    else if (SpcloadFile.nameList[i].Contains("<codeAwake2>")) {
-                        Tool_DuelPlayerParamEditor DppFile = new Tool_DuelPlayerParamEditor();
-                        if (File.Exists(Main.dppPath))
-                            DppFile.OpenFile(Main.dppPath);
-                        else
-                            DppFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\duelPlayerParam.xfbin");
-                        int dppIndex = 0;
-                        for (int x = 0; x < DppFile.EntryCount; x++) {
-                            if (DppFile.BinName[x].Contains(SaveCharacode)) {
-                                dppIndex = x;
-                                break;
-                            }
-                        }
-                        name = SpcloadFile.nameList[i].Replace("<codeAwake2>", DppFile.AwkCostumeList[dppIndex][0]);
-
-                    } 
-                    else if (SpcloadFile.nameList[i].Contains("<codeAwake2Model>")) {
-                        Tool_DuelPlayerParamEditor DppFile = new Tool_DuelPlayerParamEditor();
-                        if (File.Exists(Main.dppPath))
-                            DppFile.OpenFile(Main.dppPath);
-                        else
-                            DppFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\duelPlayerParam.xfbin");
-                        int dppIndex = 0;
-                        for (int x = 0; x < DppFile.EntryCount; x++) {
-                            if (DppFile.BinName[x].Contains(SaveCharacode)) {
-                                dppIndex = x;
-                                break;
-                            }
-                        }
-                        for (int x = 0; x < DppFile.AwkCostumeList[dppIndex].Length; x++) {
-                            name = SpcloadFile.nameList[i].Replace("<codeAwake2Model>", DppFile.AwkCostumeList[dppIndex][x]);
-                            names.Add(name);
-                        }
-
-                    } 
-                    else if (SpcloadFile.nameList[i].Contains("<codeModel>")) {
-                        Tool_DuelPlayerParamEditor DppFile = new Tool_DuelPlayerParamEditor();
-                        if (File.Exists(Main.dppPath))
-                            DppFile.OpenFile(Main.dppPath);
-                        else
-                            DppFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\duelPlayerParam.xfbin");
-                        int dppIndex = 0;
-                        for (int x = 0; x < DppFile.EntryCount; x++) {
-                            if (DppFile.BinName[x].Contains(SaveCharacode)) {
-                                dppIndex = x;
-                                break;
-                            }
-                        }
-                        for (int x = 0; x < DppFile.CostumeList[dppIndex].Length; x++) {
-                            name = SpcloadFile.nameList[i].Replace("<codeModel>", DppFile.CostumeList[dppIndex][x]);
-                            names.Add(name);
-                        }
-
+                PrmLoadTokens tokens = GetPrmLoadTokens(SaveCharacode);
+                for (int i = 0; i < SpcloadFile.entryCount; i++) {
+                    List<string> unknown = new List<string>();
+                    List<string> names = ExpandPrmLoadName(SpcloadFile.nameList[i], tokens, unknown);
+                    if (unknown.Count > 0) {
+                        string listed = SpcloadFile.pathList[i] + "\\" + SpcloadFile.nameList[i];
+                        if (!PrmLoadUnresolved.Contains(listed))
+                            PrmLoadUnresolved.Add(listed);
+                        continue;
                     }
-                    if (names.Count == 0) {
-                        if (File.Exists(Main.datawin32Path + "\\" + SpcloadFile.pathList[i] + "\\" + name + ".xfbin"))
-                            CopyFiles(SaveDirectory + "\\" + SpcloadFile.pathList[i], Main.datawin32Path + "\\" + SpcloadFile.pathList[i] + "\\" + name + ".xfbin", SaveDirectory + "\\" + SpcloadFile.pathList[i] + "\\" + name + ".xfbin");
-                    }
-                    else {
-                        for (int x = 0; x< names.Count; x++) {
-                            if (File.Exists(Main.datawin32Path + "\\" + SpcloadFile.pathList[i] + "\\" + names[x] + ".xfbin"))
-                                CopyFiles(SaveDirectory + "\\" + SpcloadFile.pathList[i], Main.datawin32Path + "\\" + SpcloadFile.pathList[i] + "\\" + names[x] + ".xfbin", SaveDirectory + "\\" + SpcloadFile.pathList[i] + "\\" + names[x] + ".xfbin");
+                    bool found = false;
+                    List<string> tried = new List<string>();
+                    foreach (string entryName in names) {
+                        string fileName = entryName.EndsWith(".xfbin", StringComparison.OrdinalIgnoreCase) ? entryName : entryName + ".xfbin";
+                        string relative = Path.Combine(SpcloadFile.pathList[i], fileName);
+                        if (IsExcludedFile(relative)) {
+                            found = true;
+                            continue;
+                        }
+                        string source = Path.Combine(Main.datawin32Path, relative);
+                        tried.Add(fileName);
+                        if (File.Exists(source)) {
+                            CopyFiles(Path.GetDirectoryName(Path.Combine(SaveDirectory, relative)), source, Path.Combine(SaveDirectory, relative));
+                            if (!PrmLoadFound.Contains(relative))
+                                PrmLoadFound.Add(relative);
+                            found = true;
                         }
                     }
-
+                    if (!found) {
+                        string listed = tried.Count == 1
+                            ? Path.Combine(SpcloadFile.pathList[i], tried[0])
+                            : SpcloadFile.pathList[i] + "\\" + SpcloadFile.nameList[i] + " (tried " + string.Join(", ", tried) + ")";
+                        if (!PrmLoadMissing.Contains(listed))
+                            PrmLoadMissing.Add(listed);
+                    }
                 }
             }
+            Progress("damageprm");
             if (damageprmExist) {
                 Tool_DamageprmEditor damageprmOriginalFile = new Tool_DamageprmEditor();
-                damageprmOriginalFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\damageprm.bin.xfbin");
+                damageprmOriginalFile.OpenFile(Main.SystemFilesDir + "\\damageprm.bin.xfbin");
                 Tool_DamageprmEditor damageprmSaveFile = new Tool_DamageprmEditor();
-                damageprmSaveFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\damageprm.bin.empty.xfbin");
+                damageprmSaveFile.OpenFile(Main.SystemFilesDir + "\\damageprm.bin.empty.xfbin");
                 Tool_DamageprmEditor damageprmFile = new Tool_DamageprmEditor();
                 damageprmFile.OpenFile(damageprmPath);
+                HashSet<string> damageprmDupNames = new HashSet<string>();
                 for (int i = 0; i< damageprmFile.EntryCount; i++) {
                     if (!damageprmOriginalFile.DamagePrm_NameID_List.Contains(damageprmFile.DamagePrm_NameID_List[i])) {
                         damageprmSaveFile.DamagePrm_NameID_List.Add(damageprmFile.DamagePrm_NameID_List[i]);
@@ -660,9 +707,24 @@ namespace NSUNS4_Character_Manager.Functions {
                     else {
                         if (BitConverter.ToString(damageprmOriginalFile.DamagePrm_Values_List[damageprmOriginalFile.DamagePrm_NameID_List.IndexOf(damageprmFile.DamagePrm_NameID_List[i])]) != BitConverter.ToString(damageprmFile.DamagePrm_Values_List[i])) {
                             if (checkBox1.Checked) {
-                                damageprmSaveFile.DamagePrm_NameID_List.Add(damageprmFile.DamagePrm_NameID_List[i]);
-                                damageprmSaveFile.DamagePrm_Values_List.Add(damageprmFile.DamagePrm_Values_List[i]);
-                                damageprmSaveFile.EntryCount++;
+                                // A name the stock file repeats: write all of the mod's sections with that name,
+                                // in order, so import can match them section by section.
+                                string dupName = damageprmFile.DamagePrm_NameID_List[i];
+                                if (damageprmOriginalFile.DamagePrm_NameID_List.Count(x => x == dupName) > 1) {
+                                    if (damageprmDupNames.Add(dupName)) {
+                                        for (int k = 0; k < damageprmFile.EntryCount; k++) {
+                                            if (damageprmFile.DamagePrm_NameID_List[k] == dupName) {
+                                                damageprmSaveFile.DamagePrm_NameID_List.Add(dupName);
+                                                damageprmSaveFile.DamagePrm_Values_List.Add(damageprmFile.DamagePrm_Values_List[k]);
+                                                damageprmSaveFile.EntryCount++;
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    damageprmSaveFile.DamagePrm_NameID_List.Add(damageprmFile.DamagePrm_NameID_List[i]);
+                                    damageprmSaveFile.DamagePrm_Values_List.Add(damageprmFile.DamagePrm_Values_List[i]);
+                                    damageprmSaveFile.EntryCount++;
+                                }
                             }
                             else {
                                 int Count = 0;
@@ -687,42 +749,20 @@ namespace NSUNS4_Character_Manager.Functions {
                     damageprmSaveFile.SaveFileAs(SaveDirectory + "\\spc\\damageprm.bin.xfbin");
                 }
             }
+            Progress("duelPlayerParam");
             if (dppExist) {
                 Tool_DuelPlayerParamEditor DppFile = new Tool_DuelPlayerParamEditor();
                 DppFile.OpenFile(dppPath);
-                for (int i = 0; i < DppFile.EntryCount; i++) {
-                    if (!DppFile.BinName[i].Contains(SaveCharacode)) {
-                        DppFile.BinPath.RemoveAt(i);
-                        DppFile.BinName.RemoveAt(i);
-                        DppFile.Data.RemoveAt(i);
-                        DppFile.CharaList.RemoveAt(i);
-                        DppFile.CostumeList.RemoveAt(i);
-                        DppFile.AwkCostumeList.RemoveAt(i);
-                        DppFile.DefaultAssist1.RemoveAt(i);
-                        DppFile.DefaultAssist2.RemoveAt(i);
-                        DppFile.AwkAction.RemoveAt(i);
-                        DppFile.ItemList.RemoveAt(i);
-                        DppFile.ItemCount.RemoveAt(i);
-                        DppFile.Partner.RemoveAt(i);
-                        DppFile.SettingList.RemoveAt(i);
-                        DppFile.Setting2List.RemoveAt(i);
-                        DppFile.EnableAwaSkillList.RemoveAt(i);
-                        DppFile.VictoryAngleList.RemoveAt(i);
-                        DppFile.VictoryPosList.RemoveAt(i);
-                        DppFile.VictoryUnknownList.RemoveAt(i);
-                        DppFile.AwaSettingList.RemoveAt(i);
-                        i--;
-                        DppFile.EntryCount--;
-                    }
-                        
-                }
+                // Keep only this character's entry (saving rebuilds the file from Entries).
+                DppFile.Entries.RemoveAll(entry => entry.CharacterId != SaveCharacode && !entry.BinName.StartsWith(SaveCharacode + "prm", StringComparison.Ordinal));
+                DppFile.EntryCount = DppFile.Entries.Count;
                 if (DppFile.EntryCount != 0) {
                     if (!Directory.Exists(Path.GetDirectoryName(SaveDirectory + "\\spc\\"))) {
                         Directory.CreateDirectory(Path.GetDirectoryName(SaveDirectory + "\\spc\\"));
                     }
                     DppFile.SaveFileAs(SaveDirectory + "\\spc\\duelPlayerParam.xfbin");
-                    if (!prmLoadExist) {
-                        for (int cos = 0; cos < 20; cos++) {
+                    if (!prmLoadExist && includeFiles) {
+                        for (int cos = 0; cos < DppFile.CostumeList[0].Length; cos++) {
                             if (DppFile.CostumeList[0][cos] != "" && File.Exists(Main.datawin32Path + "\\spc\\" + DppFile.CostumeList[0][cos] + "bod1.xfbin"))
                                 CopyFiles(SaveDirectory + "\\spc\\", Main.datawin32Path + "\\spc\\" + DppFile.CostumeList[0][cos] + "bod1.xfbin", SaveDirectory + "\\spc\\" + DppFile.CostumeList[0][cos] + "bod1.xfbin");
                             if (DppFile.AwkCostumeList[0][cos] != "" && File.Exists(Main.datawin32Path + "\\spc\\" + DppFile.AwkCostumeList[0][cos] + "bod1.xfbin"))
@@ -734,31 +774,19 @@ namespace NSUNS4_Character_Manager.Functions {
 
                 }
             }
+            Progress("playerSettingParam");
             if (pspExist) {
                 Tool_PlayerSettingParamEditor PspFile = new Tool_PlayerSettingParamEditor();
                 PspFile.OpenFile(pspPath);
-                for (int i = 0; i < PspFile.EntryCount; i++) {
-                    if (Main.b_byteArrayToInt(PspFile.CharacodeList[i]) != CharacodeID) {
-                        PspFile.PresetList.RemoveAt(i);
-                        PspFile.CharacodeList.RemoveAt(i);
-                        PspFile.OptValueA.RemoveAt(i);
-                        PspFile.CharacterList.RemoveAt(i);
-                        PspFile.OptValueB.RemoveAt(i);
-                        PspFile.OptValueC.RemoveAt(i);
-                        PspFile.c_cha_a_List.RemoveAt(i);
-                        PspFile.c_cha_b_List.RemoveAt(i);
-                        PspFile.OptValueD.RemoveAt(i);
-                        PspFile.OptValueE.RemoveAt(i);
-                        i--;
-                        PspFile.EntryCount--;
-                    }
-
-                }
-                for (int i = 0; i < PspFile.EntryCount; i++) {
+                // Keep only this character's entries, across every per-entry field. Entry 0 is the
+                // file's "none" placeholder: it stays first, because the editor never writes the
+                // c_cha names of entry 0 and the character's first preset would lose them.
+                EntryCopier.KeepEntries(PspFile, i => i == 0 || Main.b_byteArrayToInt(PspFile.CharacodeList[i]) == CharacodeID, "EntryCount");
+                for (int i = 1; i < PspFile.EntryCount; i++) {
                     CharacterMessageIds.Add(PspFile.c_cha_a_List[i]);
                     CharacterMessageIds.Add(PspFile.c_cha_b_List[i]);
                 }
-                if (PspFile.EntryCount != 0) {
+                if (PspFile.EntryCount > 1) {
                     if (!Directory.Exists(Path.GetDirectoryName(SaveDirectory + "\\spc\\WIN64\\"))) {
                         Directory.CreateDirectory(Path.GetDirectoryName(SaveDirectory + "\\spc\\WIN64\\"));
                     }
@@ -766,6 +794,7 @@ namespace NSUNS4_Character_Manager.Functions {
                 }
                 
             }
+            Progress("characterSelectParam");
             if (cspExist) {
                 Tool_CharacterSelectParamEditor CspFile = new Tool_CharacterSelectParamEditor();
                 Tool_PlayerSettingParamEditor PspFile = new Tool_PlayerSettingParamEditor();
@@ -773,7 +802,7 @@ namespace NSUNS4_Character_Manager.Functions {
                 if (pspExist)
                     PspFile.OpenFile(SaveDirectory + "\\spc\\WIN64\\playerSettingParam.bin.xfbin");
                 else
-                    PspFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\playerSettingParam.bin.xfbin");
+                    PspFile.OpenFile(Main.SystemFilesDir + "\\playerSettingParam.bin.xfbin");
                 List<string> CharacterList = new List<string>();
                 List<int> PageList = new List<int>();
                 List<int> PositionList = new List<int>();
@@ -816,72 +845,12 @@ namespace NSUNS4_Character_Manager.Functions {
                     CspFile.SaveFileAs(SaveDirectory + "\\ui\\max\\select\\WIN64\\characterSelectParam.xfbin");
                 }
             }
+            Progress("skillCustomizeParam");
             if (skillCustomizeExist) {
                 Tool_SkillCustomizeParamEditor skillCustomizeFile = new Tool_SkillCustomizeParamEditor();
                 skillCustomizeFile.OpenFile(skillCustomizePath);
-                for (int x = 0; x< skillCustomizeFile.EntryCount; x++) {
-                    if (Main.b_byteArrayToInt(skillCustomizeFile.CharacodeList[x]) != CharacodeID) {
-                        skillCustomizeFile.CharacodeList.RemoveAt(x);
-                        skillCustomizeFile.Skill1List.RemoveAt(x);
-                        skillCustomizeFile.Skill1_ex_List.RemoveAt(x);
-                        skillCustomizeFile.Skill1_air_List.RemoveAt(x);
-                        skillCustomizeFile.Skill2List.RemoveAt(x);
-                        skillCustomizeFile.Skill2_ex_List.RemoveAt(x);
-                        skillCustomizeFile.Skill2_air_List.RemoveAt(x);
-                        skillCustomizeFile.Skill3List.RemoveAt(x);
-                        skillCustomizeFile.Skill3_ex_List.RemoveAt(x);
-                        skillCustomizeFile.Skill3_air_List.RemoveAt(x);
-                        skillCustomizeFile.Skill4List.RemoveAt(x);
-                        skillCustomizeFile.Skill4_ex_List.RemoveAt(x);
-                        skillCustomizeFile.Skill4_air_List.RemoveAt(x);
-                        skillCustomizeFile.Skill5List.RemoveAt(x);
-                        skillCustomizeFile.Skill5_ex_List.RemoveAt(x);
-                        skillCustomizeFile.Skill5_air_List.RemoveAt(x);
-                        skillCustomizeFile.Skill6List.RemoveAt(x);
-                        skillCustomizeFile.Skill6_ex_List.RemoveAt(x);
-                        skillCustomizeFile.Skill6_air_List.RemoveAt(x);
-                        skillCustomizeFile.SkillAwaList.RemoveAt(x);
-                        skillCustomizeFile.SkillAwa_ex_List.RemoveAt(x);
-                        skillCustomizeFile.SkillAwa_air_List.RemoveAt(x);
-                        skillCustomizeFile.Skill1_CUC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill1_CUCC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill2_CUC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill2_CUCC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill3_CUC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill3_CUCC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill4_CUC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill4_CUCC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill5_CUC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill5_CUCC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill6_CUC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill6_CUCC_List.RemoveAt(x);
-                        skillCustomizeFile.SkillAwa_CUC_List.RemoveAt(x);
-                        skillCustomizeFile.SkillAwa_CUCC_List.RemoveAt(x);
-                        skillCustomizeFile.Skill1_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill2_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill3_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill4_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill5_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill6_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.SkillAwa_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill1ex_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill2ex_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill3ex_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill4ex_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill5ex_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill6ex_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.SkillAwaex_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill1air_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill2air_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill3air_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill4air_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill5air_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.Skill6air_Priority_List.RemoveAt(x);
-                        skillCustomizeFile.SkillAwaair_Priority_List.RemoveAt(x);
-                        x--;
-                        skillCustomizeFile.EntryCount--;
-                    }
-                }
+                // Keep only this character's entries, across every per-entry field.
+                EntryCopier.KeepEntries(skillCustomizeFile, x => !(Main.b_byteArrayToInt(skillCustomizeFile.CharacodeList[x]) != CharacodeID), "EntryCount");
                 for (int i = 0; i < skillCustomizeFile.EntryCount; i++) {
                     CharacterMessageIds.Add(skillCustomizeFile.Skill1List[i]);
                     CharacterMessageIds.Add(skillCustomizeFile.Skill2List[i]);
@@ -911,36 +880,12 @@ namespace NSUNS4_Character_Manager.Functions {
                     skillCustomizeFile.SaveFileAs(SaveDirectory + "\\spc\\WIN64\\skillCustomizeParam.xfbin");
                 }
             }
+            Progress("spSkillCustomizeParam");
             if (spskillCustomizeExist) {
                 Tool_SpSkillCustomizeParamEditor spSkillCustomizeFile = new Tool_SpSkillCustomizeParamEditor();
                 spSkillCustomizeFile.OpenFile(spskillCustomizePath);
-                for (int x = 0; x< spSkillCustomizeFile.EntryCount; x++) {
-                    if (Main.b_byteArrayToInt(spSkillCustomizeFile.CharacodeList[x]) != CharacodeID) {
-                        spSkillCustomizeFile.CharacodeList.RemoveAt(x);
-                        spSkillCustomizeFile.spl1_chUsageCountValueList.RemoveAt(x);
-                        spSkillCustomizeFile.spl2_chUsageCountValueList.RemoveAt(x);
-                        spSkillCustomizeFile.spl3_chUsageCountValueList.RemoveAt(x);
-                        spSkillCustomizeFile.spl4_chUsageCountValueList.RemoveAt(x);
-                        spSkillCustomizeFile.spl1_chUsageCountValueListFloat.RemoveAt(x);
-                        spSkillCustomizeFile.spl2_chUsageCountValueListFloat.RemoveAt(x);
-                        spSkillCustomizeFile.spl3_chUsageCountValueListFloat.RemoveAt(x);
-                        spSkillCustomizeFile.spl4_chUsageCountValueListFloat.RemoveAt(x);
-                        spSkillCustomizeFile.spl1_PriorList.RemoveAt(x);
-                        spSkillCustomizeFile.spl2_PriorList.RemoveAt(x);
-                        spSkillCustomizeFile.spl3_PriorList.RemoveAt(x);
-                        spSkillCustomizeFile.spl4_PriorList.RemoveAt(x);
-                        spSkillCustomizeFile.spl1_NameList.RemoveAt(x);
-                        spSkillCustomizeFile.spl2_NameList.RemoveAt(x);
-                        spSkillCustomizeFile.spl3_NameList.RemoveAt(x);
-                        spSkillCustomizeFile.spl4_NameList.RemoveAt(x);
-                        spSkillCustomizeFile.UnusedByteList.RemoveAt(x);
-                        spSkillCustomizeFile.DamageMultiplierList.RemoveAt(x);
-                        spSkillCustomizeFile.TeamUltimateDamageList.RemoveAt(x);
-                        spSkillCustomizeFile.UnknownFieldsList.RemoveAt(x);
-                        spSkillCustomizeFile.EntryCount--;
-                        x--;
-                    }
-                }
+                // Keep only this character's entries, across every per-entry field.
+                EntryCopier.KeepEntries(spSkillCustomizeFile, x => !(Main.b_byteArrayToInt(spSkillCustomizeFile.CharacodeList[x]) != CharacodeID), "EntryCount");
                 for (int i = 0; i < spSkillCustomizeFile.EntryCount; i++) {
                     CharacterMessageIds.Add(spSkillCustomizeFile.spl1_NameList[i]);
                     CharacterMessageIds.Add(spSkillCustomizeFile.spl2_NameList[i]);
@@ -954,42 +899,12 @@ namespace NSUNS4_Character_Manager.Functions {
                     spSkillCustomizeFile.SaveFileAs(SaveDirectory + "\\spc\\WIN64\\spSkillCustomizeParam.xfbin");
                 }  
             }
+            Progress("spTypeSupportParam");
             if (spTypeSupportParamExist) {
                 Tool_SpTypeSupportParamEditor spTypeSupportParamFile = new Tool_SpTypeSupportParamEditor();
                 spTypeSupportParamFile.OpenFile(spTypeSupportParamPath);
-                for (int x = 0; x < spTypeSupportParamFile.EntryCount; x++) {
-                    if (spTypeSupportParamFile.Characode_List[x] != CharacodeID) {
-                        spTypeSupportParamFile.Characode_List.RemoveAt(x);
-                        spTypeSupportParamFile.Type_List.RemoveAt(x);
-                        spTypeSupportParamFile.Mode_List.RemoveAt(x);
-                        spTypeSupportParamFile.LeftSkillName_List.RemoveAt(x);
-                        spTypeSupportParamFile.LeftSkill_unk1_List.RemoveAt(x);
-                        spTypeSupportParamFile.LeftSkill_unk2_List.RemoveAt(x);
-                        spTypeSupportParamFile.LeftSkill_unk3_List.RemoveAt(x);
-                        spTypeSupportParamFile.LeftSkill_Unknown_List.RemoveAt(x);
-                        spTypeSupportParamFile.LeftSkill_EnableInAir_List.RemoveAt(x);
-                        spTypeSupportParamFile.RightSkillName_List.RemoveAt(x);
-                        spTypeSupportParamFile.RightSkill_unk1_List.RemoveAt(x);
-                        spTypeSupportParamFile.RightSkill_unk2_List.RemoveAt(x);
-                        spTypeSupportParamFile.RightSkill_unk3_List.RemoveAt(x);
-                        spTypeSupportParamFile.RightSkill_Unknown_List.RemoveAt(x);
-                        spTypeSupportParamFile.RightSkill_EnableInAir_List.RemoveAt(x);
-                        spTypeSupportParamFile.UpSkillName_List.RemoveAt(x);
-                        spTypeSupportParamFile.UpSkill_unk1_List.RemoveAt(x);
-                        spTypeSupportParamFile.UpSkill_unk2_List.RemoveAt(x);
-                        spTypeSupportParamFile.UpSkill_unk3_List.RemoveAt(x);
-                        spTypeSupportParamFile.UpSkill_Unknown_List.RemoveAt(x);
-                        spTypeSupportParamFile.UpSkill_EnableInAir_List.RemoveAt(x);
-                        spTypeSupportParamFile.DownSkillName_List.RemoveAt(x);
-                        spTypeSupportParamFile.DownSkill_unk1_List.RemoveAt(x);
-                        spTypeSupportParamFile.DownSkill_unk2_List.RemoveAt(x);
-                        spTypeSupportParamFile.DownSkill_unk3_List.RemoveAt(x);
-                        spTypeSupportParamFile.DownSkill_Unknown_List.RemoveAt(x);
-                        spTypeSupportParamFile.DownSkill_EnableInAir_List.RemoveAt(x);
-                        spTypeSupportParamFile.EntryCount--;
-                        x--;
-                    }
-                }
+                // Keep only this character's entries, across every per-entry field.
+                EntryCopier.KeepEntries(spTypeSupportParamFile, x => !(spTypeSupportParamFile.Characode_List[x] != CharacodeID), "EntryCount");
                 for (int i = 0; i < spTypeSupportParamFile.EntryCount; i++) {
                     CharacterMessageIds.Add(spTypeSupportParamFile.LeftSkillName_List[i]);
                     CharacterMessageIds.Add(spTypeSupportParamFile.RightSkillName_List[i]);
@@ -1003,31 +918,12 @@ namespace NSUNS4_Character_Manager.Functions {
                     spTypeSupportParamFile.SaveFileAs(SaveDirectory + "\\spc\\WIN64\\spTypeSupportParam.xfbin");
                 }
             }
+            Progress("cmnparam");
             if (cmnparamExist) {
                 Tool_CmnparamEditor cmnparamFile = new Tool_CmnparamEditor();
                 cmnparamFile.OpenFile(cmnparamPath);
-                for (int x = 0; x < cmnparamFile.EntryCount_Player; x++) {
-                    if (cmnparamFile.Player_Characode_List[x] != SaveCharacode) {
-                        cmnparamFile.Player_Characode_List.RemoveAt(x);
-                        cmnparamFile.Player_PlFileName_List.RemoveAt(x);
-                        cmnparamFile.Player_PlAwaFileName_List.RemoveAt(x);
-                        cmnparamFile.Player_PlAwa2FileName_List.RemoveAt(x);
-                        cmnparamFile.Player_EvName_List.RemoveAt(x);
-                        cmnparamFile.Player_UJEvName_List.RemoveAt(x);
-                        cmnparamFile.Player_UJ_1_CutInName_List.RemoveAt(x);
-                        cmnparamFile.Player_UJ_1_AtkName_List.RemoveAt(x);
-                        cmnparamFile.Player_UJ_2_CutInName_List.RemoveAt(x);
-                        cmnparamFile.Player_UJ_2_AtkName_List.RemoveAt(x);
-                        cmnparamFile.Player_UJ_3_CutInName_List.RemoveAt(x);
-                        cmnparamFile.Player_UJ_3_AtkName_List.RemoveAt(x);
-                        cmnparamFile.Player_UJ_Alt_CutInName_List.RemoveAt(x);
-                        cmnparamFile.Player_UJ_Alt_AtkName_List.RemoveAt(x);
-                        cmnparamFile.Player_PartnerCharacode_List.RemoveAt(x);
-                        cmnparamFile.Player_PartnerAwaCharacode_List.RemoveAt(x);
-                        cmnparamFile.EntryCount_Player--;
-                        x--;
-                    }
-                }
+                // Keep only this character's entries, across every per-entry field.
+                EntryCopier.KeepEntries(cmnparamFile, x => !(cmnparamFile.Player_Characode_List[x] != SaveCharacode), "EntryCount_Player", "Player_");
                 if (cmnparamFile.EntryCount_Player != 0) {
                     if (!Directory.Exists(Path.GetDirectoryName(SaveDirectory + "\\sound\\"))) {
                         Directory.CreateDirectory(Path.GetDirectoryName(SaveDirectory + "\\sound\\"));
@@ -1039,7 +935,7 @@ namespace NSUNS4_Character_Manager.Functions {
             if (awakeAuraExist)
                 awakeAuraFile.OpenFile(awakeAuraPath);
             else
-                awakeAuraFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\awakeAura.xfbin");
+                awakeAuraFile.OpenFile(Main.SystemFilesDir + "\\awakeAura.xfbin");
             for (int x = 0; x < awakeAuraFile.EntryCount; x++) {
                 if (SaveCharacode != awakeAuraFile.CharacodeList[x]) {
                     awakeAuraFile.RemoveEntry(x);
@@ -1051,17 +947,19 @@ namespace NSUNS4_Character_Manager.Functions {
             }
             awakeAuraFile.SaveFileAs(SaveDirectory + "\\spc\\WIN64\\awakeAura.xfbin");
 
+            Progress("Icons");
             //player_icon
             Tool_PlayerIconEditor iconFile = new Tool_PlayerIconEditor();
             Tool_PlayerSettingParamEditor PspIconFile = new Tool_PlayerSettingParamEditor();
             if (iconExist)
                 iconFile.OpenFile(iconPath);
             else
-                iconFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\player_icon.xfbin");
-            if (pspExist)
-                PspIconFile.OpenFile(SaveDirectory + "\\" + pspPath.Substring(pspPath.IndexOf(dataWinFolder) + dataWinFolderLength));
+                iconFile.OpenFile(Main.SystemFilesDir + "\\player_icon.xfbin");
+            string exportedPspPath = Path.Combine(SaveDirectory, "spc", "WIN64", "playerSettingParam.bin.xfbin");
+            if (File.Exists(exportedPspPath))
+                PspIconFile.OpenFile(exportedPspPath);
             else
-                PspIconFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\playerSettingParam.bin.xfbin");
+                PspIconFile.OpenFile(Main.SystemFilesDir + "\\playerSettingParam.bin.xfbin");
             List<byte[]> CharacodeList = new List<byte[]>();
             List<byte[]> CostumeList = new List<byte[]>();
             List<string> NameList = new List<string>();
@@ -1100,90 +998,45 @@ namespace NSUNS4_Character_Manager.Functions {
                     iconNames.Add(file.Name.ToString());
                 }
             }
-            for (int z =0; z<CharacodeList.Count; z++) {
+            for (int z = 0; z < CharacodeList.Count && includeFiles; z++) {
                 for (int h=0; h<iconPaths.Count; h++) {
                     if ((iconNames[h].Contains(NameList[z]) && NameList[z] != "") || (iconNames[h].Contains(ExNinjutsuList[z]) && ExNinjutsuList[z] != "") || (iconNames[h].Contains(IconList[z]) && IconList[z] != "") || (iconNames[h].Contains(AwaIconList[z]) && AwaIconList[z] != "")) {
-                        CopyFiles(Path.GetDirectoryName(SaveDirectory + "\\" + iconPaths[h].Substring(iconPaths[h].IndexOf(dataWinFolder) + dataWinFolderLength)), iconPaths[h], SaveDirectory + "\\" + iconPaths[h].Substring(iconPaths[h].IndexOf(dataWinFolder) + dataWinFolderLength));
+                        string iconTarget = Path.Combine(SaveDirectory, RelativeTo(Main.datawin32Path, iconPaths[h]));
+                        CopyFiles(Path.GetDirectoryName(iconTarget), iconPaths[h], iconTarget);
                     }
                 }
-                
             }
+            Progress("appearanceAnm");
             //AppearanceANM
             Tool_AppearanceAnmEditor appearanceAnmFile = new Tool_AppearanceAnmEditor();
             if (appearanceAnmExist)
                 appearanceAnmFile.OpenFile(appearanceAnmPath);
             else
-                appearanceAnmFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\appearanceAnm.xfbin");
-            for (int x = 0; x < appearanceAnmFile.EntryCount; x++) {
-                if (Main.b_byteArrayToInt(appearanceAnmFile.CharacodeList[x]) != CharacodeID) {
-                    appearanceAnmFile.CharacodeList.RemoveAt(x);
-                    appearanceAnmFile.MeshList.RemoveAt(x);
-                    appearanceAnmFile.SlotList.RemoveAt(x);
-                    appearanceAnmFile.TypeSectionList.RemoveAt(x);
-                    appearanceAnmFile.EnableDisableList.RemoveAt(x);
-                    appearanceAnmFile.NormalStateList.RemoveAt(x);
-                    appearanceAnmFile.AwakeningStateList.RemoveAt(x);
-                    appearanceAnmFile.ReverseSectionList.RemoveAt(x);
-                    appearanceAnmFile.EnableDisableCutNCList.RemoveAt(x);
-                    appearanceAnmFile.EnableDisableUltList.RemoveAt(x);
-                    appearanceAnmFile.EnableDisableWinList.RemoveAt(x);
-                    appearanceAnmFile.EnableDisableArmorBreakList.RemoveAt(x);
-                    appearanceAnmFile.TimingAwakeList.RemoveAt(x);
-                    appearanceAnmFile.TransparenceList.RemoveAt(x);
-                    appearanceAnmFile.SpSkillIndexList.RemoveAt(x);
-                    appearanceAnmFile.PairSpSkillIndexList.RemoveAt(x);
-                    appearanceAnmFile.DisableEyeLightList.RemoveAt(x);
-                    appearanceAnmFile.OverrideBoneOpacityList.RemoveAt(x);
-                    appearanceAnmFile.BoneOpacityList.RemoveAt(x);
-                    appearanceAnmFile.Reserved04List.RemoveAt(x);
-                    appearanceAnmFile.EntryCount--;
-                    x--;
-                }
-            }
+                appearanceAnmFile.OpenFile(Main.SystemFilesDir + "\\appearanceAnm.xfbin");
+            // Keep only this character's entries, across every per-entry field.
+            EntryCopier.KeepEntries(appearanceAnmFile, x => !(Main.b_byteArrayToInt(appearanceAnmFile.CharacodeList[x]) != CharacodeID), "EntryCount");
             if (!Directory.Exists(Path.GetDirectoryName(SaveDirectory + "\\spc\\WIN64\\"))) {
                 Directory.CreateDirectory(Path.GetDirectoryName(SaveDirectory + "\\spc\\WIN64\\"));
             }
             appearanceAnmFile.SaveFileAs(SaveDirectory + "\\spc\\WIN64\\appearanceAnm.xfbin");
 
           
+            Progress("afterAttachObject");
             //AfterAttachObject
             Tool_AfterAttachObjectEditor afterAttachObjectFile = new Tool_AfterAttachObjectEditor();
             if (afterAttachObjectExist)
                 afterAttachObjectFile.OpenFile(afterAttachObjectPath);
             else
-                afterAttachObjectFile.OpenFile(Directory.GetCurrentDirectory() + "\\systemFiles\\afterAttachObject.xfbin");
-            for (int x = 0; x < afterAttachObjectFile.EntryCount; x++) {
-                if (afterAttachObjectFile.characode1List[x] != SaveCharacode) {
-                    afterAttachObjectFile.characode1List.RemoveAt(x);
-                    afterAttachObjectFile.characode2List.RemoveAt(x);
-                    afterAttachObjectFile.pathList.RemoveAt(x);
-                    afterAttachObjectFile.meshList.RemoveAt(x);
-                    afterAttachObjectFile.bone1List.RemoveAt(x);
-                    afterAttachObjectFile.bone2List.RemoveAt(x);
-                    afterAttachObjectFile.value1List.RemoveAt(x);
-                    afterAttachObjectFile.value2List.RemoveAt(x);
-                    afterAttachObjectFile.value3List.RemoveAt(x);
-                    afterAttachObjectFile.materialOverrideList.RemoveAt(x);
-                    afterAttachObjectFile.recordBytesList.RemoveAt(x);
-                    afterAttachObjectFile.XPosList.RemoveAt(x);
-                    afterAttachObjectFile.YPosList.RemoveAt(x);
-                    afterAttachObjectFile.ZPosList.RemoveAt(x);
-                    afterAttachObjectFile.XRotList.RemoveAt(x);
-                    afterAttachObjectFile.YRotList.RemoveAt(x);
-                    afterAttachObjectFile.ZRotList.RemoveAt(x);
-                    afterAttachObjectFile.XScaleList.RemoveAt(x);
-                    afterAttachObjectFile.YScaleList.RemoveAt(x);
-                    afterAttachObjectFile.ZScaleList.RemoveAt(x);
-                    afterAttachObjectFile.EntryCount--;
-                    x--;
-                }
-            }
+                afterAttachObjectFile.OpenFile(Main.SystemFilesDir + "\\afterAttachObject.xfbin");
+            // Keep only this character's entries, across every per-entry field.
+            EntryCopier.KeepEntries(afterAttachObjectFile, x => !(afterAttachObjectFile.characode1List[x] != SaveCharacode), "EntryCount");
             if (!Directory.Exists(Path.GetDirectoryName(SaveDirectory + "\\spc\\WIN64\\"))) {
                 Directory.CreateDirectory(Path.GetDirectoryName(SaveDirectory + "\\spc\\WIN64\\"));
             }
             afterAttachObjectFile.SaveFileAs(SaveDirectory + "\\spc\\WIN64\\afterAttachObject.xfbin");
+            Progress("Messages");
             //MessageInfo
-            if (CharacterMessageIds.Count > 0 && messageFolderExist.Contains(true)) {
+            if (IncludeMessages_CB.Checked && CharacterMessageIds.Count > 0 && messageFolderExist.Contains(true)) {
                 for (int i = 0; i < CharacterMessageIds.Count; i++) {
                     if (CharacterMessageIds[i] == "") {
                         CharacterMessageIds.RemoveAt(i);
@@ -1198,29 +1051,39 @@ namespace NSUNS4_Character_Manager.Functions {
                 List<List<int>> ACBFilesList = new List<List<int>>();
                 List<List<int>> CueIDsList = new List<List<int>>();
                 List<List<int>> VoiceOnlysList = new List<List<int>>();
+                // CRC of each wanted ID, worked out once (duplicates dropped, order kept).
+                List<uint> wantedCrcs = new List<uint>();
+                HashSet<uint> seenCrcs = new HashSet<uint>();
+                foreach (string id in CharacterMessageIds) {
+                    uint crc = BitConverter.ToUInt32(Main.crc32(id), 0);
+                    if (seenCrcs.Add(crc))
+                        wantedCrcs.Add(crc);
+                }
                 for (int l = 0; l < Program.LANG.Length; l++) {
-                    List<string> UsedMessageIDs = new List<string>();
+                    KeepAlive();
+                    // Index this language once: CRC -> first entry with it.
+                    Dictionary<uint, int> firstIndex = new Dictionary<uint, int>();
+                    for (int x = 0; x < MessageInfoFile.CRC32CodesList[l].Count; x++) {
+                        uint crc = BitConverter.ToUInt32(MessageInfoFile.CRC32CodesList[l][x], 0);
+                        if (!firstIndex.ContainsKey(crc))
+                            firstIndex[crc] = x;
+                    }
                     CRC32CodesList.Add(new List<byte[]>());
                     MainTextsList.Add(new List<byte[]>());
                     ExtraTextsList.Add(new List<byte[]>());
                     ACBFilesList.Add(new List<int>());
                     CueIDsList.Add(new List<int>());
                     VoiceOnlysList.Add(new List<int>());
-                    for (int i = 0; i < CharacterMessageIds.Count; i++) {
-                        if (MessageInfoFile.CRC32CodesList[l].Count != 0) {
-                            for (int x = 0; x < MessageInfoFile.CRC32CodesList[l].Count; x++) {
-                                if (BitConverter.ToString(MessageInfoFile.CRC32CodesList[l][x]) == BitConverter.ToString(Main.crc32(CharacterMessageIds[i])) && !UsedMessageIDs.Contains(CharacterMessageIds[i])) {
-                                    CRC32CodesList[l].Add(MessageInfoFile.CRC32CodesList[l][x]);
-                                    MainTextsList[l].Add(MessageInfoFile.MainTextsList[l][x]);
-                                    ExtraTextsList[l].Add(MessageInfoFile.ExtraTextsList[l][x]);
-                                    ACBFilesList[l].Add(-1);
-                                    CueIDsList[l].Add(-1);
-                                    VoiceOnlysList[l].Add(MessageInfoFile.VoiceOnlysList[l][x]);
-                                    UsedMessageIDs.Add(CharacterMessageIds[i]);
-                                    break;
-                                }
-                            }
-                        }
+                    foreach (uint crc in wantedCrcs) {
+                        int x;
+                        if (!firstIndex.TryGetValue(crc, out x))
+                            continue;
+                        CRC32CodesList[l].Add(MessageInfoFile.CRC32CodesList[l][x]);
+                        MainTextsList[l].Add(MessageInfoFile.MainTextsList[l][x]);
+                        ExtraTextsList[l].Add(MessageInfoFile.ExtraTextsList[l][x]);
+                        ACBFilesList[l].Add(-1);
+                        CueIDsList[l].Add(-1);
+                        VoiceOnlysList[l].Add(MessageInfoFile.VoiceOnlysList[l][x]);
                     }
                     MessageInfoFile.EntryCounts[l] = CRC32CodesList[l].Count;
                 }
@@ -1245,14 +1108,21 @@ namespace NSUNS4_Character_Manager.Functions {
                     MessageInfoFile.SaveFilesAs(SaveDirectory + "\\message");
             }           
 
-            //Copy all files with characode
-            foreach (FileInfo file in Files) {
-                if (File.Exists(Main.datawin32Path + "\\" + file.FullName.Substring(file.FullName.IndexOf(dataWinFolder) + dataWinFolderLength))) {
-                    if (file.Name.Contains(SaveCharacode))
-                        CopyFiles(Path.GetDirectoryName(SaveDirectory + "\\" + file.FullName.Substring(file.FullName.IndexOf(dataWinFolder) + dataWinFolderLength)), Main.datawin32Path + "\\" + file.FullName.Substring(file.FullName.IndexOf(dataWinFolder) + dataWinFolderLength), SaveDirectory + "\\" + file.FullName.Substring(file.FullName.IndexOf(dataWinFolder) + dataWinFolderLength));
+            Progress("Other character files");
+            //Backup: also copy files named after the characode that prm_load doesn't list
+            //(the prm, sounds, effects, icons...), any file type, keeping their folders
+            if (includeFiles) {
+                foreach (string file in Directory.EnumerateFiles(Main.datawin32Path, "*", SearchOption.AllDirectories)) {
+                    string fileName = Path.GetFileName(file);
+                    KeepAlive();
+                    if (!fileName.Contains(SaveCharacode) || IsBackupFile(fileName))
+                        continue;
+                    string target = Path.Combine(SaveDirectory, RelativeTo(Main.datawin32Path, file));
+                    CopyFiles(Path.GetDirectoryName(target), file, target);
                 }
             }
 
+            Progress("ModdingAPI files");
             //moddingAPI files
             if (Directory.Exists(moddingAPIPath)) {
                 List<string> partnerSlotParamPaths = new List<string>();
@@ -1290,10 +1160,10 @@ namespace NSUNS4_Character_Manager.Functions {
                                 byte[] Section = new byte[0x20];
                                 Section = Main.b_ReplaceString(Section, ConditionName, 0);
                                 Section = Main.b_ReplaceBytes(Section, BitConverter.GetBytes(CondCharacodeID), 0x17);
-                                if (!Directory.Exists(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode)) {
-                                    Directory.CreateDirectory(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode);
+                                if (!Directory.Exists(modApiOut)) {
+                                    Directory.CreateDirectory(modApiOut);
                                 }
-                                File.WriteAllBytes(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode + "\\specialCondParam.xfbin", Section);
+                                File.WriteAllBytes(modApiOut + "\\specialCondParam.xfbin", Section);
                                 break;
                             }
                         }
@@ -1312,48 +1182,177 @@ namespace NSUNS4_Character_Manager.Functions {
                                 byte[] Section = new byte[0x20];
                                 Section = Main.b_ReplaceString(Section, ConditionName, 0);
                                 Section = Main.b_ReplaceBytes(Section, BitConverter.GetBytes(CondCharacodeID), 0x17);
-                                if (!Directory.Exists(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode)) {
-                                    Directory.CreateDirectory(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode);
+                                if (!Directory.Exists(modApiOut)) {
+                                    Directory.CreateDirectory(modApiOut);
                                 }
-                                File.WriteAllBytes(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode + "\\partnerSlotParam.xfbin", Section);
+                                File.WriteAllBytes(modApiOut + "\\partnerSlotParam.xfbin", Section);
                                 break;
                             }
                         }
                     }
                 }
-                if (cpkPaths.Count >0) {
-                    if (!Directory.Exists(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode)) {
-                        Directory.CreateDirectory(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode);
+                if (cpkPaths.Count > 0 && includeFiles) {
+                    if (!Directory.Exists(modApiOut)) {
+                        Directory.CreateDirectory(modApiOut);
                     }
                     for (int c = 0; c<cpkPaths.Count;c++) {
-                        CopyFiles(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode, cpkPaths[c], f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode +"\\"+cpkNames[c]);
+                        CopyFiles(modApiOut, cpkPaths[c], modApiOut +"\\"+cpkNames[c]);
 
                         if (File.Exists(cpkPaths[c]+".info")) {
-                            CopyFiles(f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode, cpkPaths[c] + ".info", f.SelectedPath + "\\" + SaveCharacode + "\\moddingapi\\mods\\" + SaveCharacode + "\\" + cpkNames[c] + ".info");
+                            CopyFiles(modApiOut, cpkPaths[c] + ".info", modApiOut + "\\" + cpkNames[c] + ".info");
 
                         }
                     }
                 }
 
             }
-            File.WriteAllText(f.SelectedPath + "\\" + SaveCharacode + " - MOD\\" + SaveCharacode + "\\characode.txt", CharacodeID.ToString());
-            File.WriteAllText(f.SelectedPath + "\\" + SaveCharacode + " - MOD\\Description.txt", "");
-            File.WriteAllText(f.SelectedPath + "\\" + SaveCharacode + " - MOD\\ModdingAPI.txt", "true");
-            File.WriteAllText(f.SelectedPath + "\\" + SaveCharacode + " - MOD\\Author.txt", "Unknown");
-            byte[] icon = File.ReadAllBytes(Directory.GetCurrentDirectory() + "\\systemFiles\\template_icon.png");
+            File.WriteAllText(Path.Combine(packageDir, "characode.txt"), CharacodeID.ToString());
+            if (groupRoot == null)
+                File.WriteAllText(Path.Combine(modRoot, "Description.txt"), "");
+            File.WriteAllText(Path.Combine(modRoot, "ModdingAPI.txt"), "true");
+            File.WriteAllText(Path.Combine(modRoot, "Author.txt"), "Unknown");
+            string templateIcon = Path.Combine(Main.SystemFilesDir, "template_icon.png");
+            if (File.Exists(templateIcon))
+                File.Copy(templateIcon, Path.Combine(modRoot, "Icon.png"), true);
 
-            File.WriteAllBytes(f.SelectedPath + "\\" + SaveCharacode + " - MOD\\Icon.png", icon);
+            string reportName = groupRoot == null ? "Packed files.txt" : "Packed files - " + SaveCharacode + ".txt";
+            string summary = SaveCharacode + " exported to:\n" + packageDir + "\n\n";
+            if (includeFiles) {
+                List<string> report = new List<string>();
+                if (prmLoadExist) {
+                    PrmLoadTokens tokens = GetPrmLoadTokens(SaveCharacode);
+                    report.Add("prm_load: " + RelativeTo(Main.datawin32Path, prmLoadPath));
+                    report.Add("Characode: " + CharacodeSourceText());
+                    report.Add("Placeholders: <code> = " + tokens.Code + ", <codeMotion> = " + tokens.Motion
+                        + ", <codeModel> = " + string.Join("/", tokens.Models)
+                        + ", <codeAwakeModel> = " + (tokens.AwakeModels.Count > 0 ? string.Join("/", tokens.AwakeModels) : "(no awake costumes)")
+                        + ". <codeAwake> tries " + string.Join("/", PrmLoadTokenValues("codeAwake", tokens)) + ".");
+                    report.Add("");
+                    report.Add("Packed (" + PrmLoadFound.Distinct().Count() + "):");
+                    report.AddRange(PrmLoadFound.Distinct().Select(x => "  " + x));
+                    report.Add("");
+                    report.Add("Listed but not a loose file in the data folder, so not packed (" + PrmLoadMissing.Count + ").");
+                    report.Add("These are usually stock files inside the game's CPK archives, which every install already has:");
+                    report.AddRange(PrmLoadMissing.Select(x => "  " + x));
+                    if (PrmLoadUnresolved.Count > 0) {
+                        report.Add("");
+                        report.Add("Not packed: these use a placeholder only team or combination files fill (" + PrmLoadUnresolved.Count + "):");
+                        report.AddRange(PrmLoadUnresolved.Select(x => "  " + x));
+                    }
+                    summary += "From prm_load: " + PrmLoadFound.Distinct().Count() + " files packed; " + PrmLoadMissing.Count + " entries aren't loose files (usually stock files in the game's CPKs)"
+                        + (PrmLoadUnresolved.Count > 0 ? "; " + PrmLoadUnresolved.Count + " use team-only placeholders" : "") + ".\n";
+                } else {
+                    report.Add("No spcload\\" + SaveCharacode + "prm_load.bin.xfbin found; files were picked by characode name only.");
+                    summary += "No prm_load file found, so files were picked by characode name only.\n";
+                }
+                File.WriteAllLines(Path.Combine(modRoot, reportName), report);
+                summary += CopiedFiles.Count + " character files packed in total (details in \"" + reportName + "\").";
+            }
+            else
+                summary += "Game params only. Character files (models, animations, sounds) were not included.";
+            summary += "\n\nTo install it, use Tools > Import character and pick the \"" + SaveCharacode + "\" folder inside it.";
+            return summary;
+        }
 
+        public HashSet<string> CopiedFiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public List<string> PrmLoadFound = new List<string>();
+        public List<string> PrmLoadMissing = new List<string>();
+        public List<string> PrmLoadUnresolved = new List<string>();
 
-            MessageBox.Show(SaveCharacode + " exported successfuly!");
+        string CharacodeSourceText() {
+            string source = string.IsNullOrEmpty(CharacodeSource) ? GameCharacodePath() : CharacodeSource;
+            return source.StartsWith(Main.datawin32Path, StringComparison.OrdinalIgnoreCase) ? RelativeTo(Main.datawin32Path, source) : source;
+        }
+
+        // Values for the placeholders in prm_load entry names, from the character's duelPlayerParam entry.
+        public class PrmLoadTokens {
+            public string Code = "";
+            public string Motion = "";
+            public List<string> Models = new List<string>();
+            public List<string> AwakeModels = new List<string>();
+        }
+
+        public static PrmLoadTokens GetPrmLoadTokens(string characode) {
+            PrmLoadTokens tokens = new PrmLoadTokens { Code = characode, Motion = characode };
+            Tool_DuelPlayerParamEditor DppFile = new Tool_DuelPlayerParamEditor();
+            DppFile.OpenFile(File.Exists(Main.dppPath) ? Main.dppPath : Main.SystemFilesDir + "\\duelPlayerParam.xfbin");
+            var entry = DppFile.Entries.FirstOrDefault(e => e.BinName == characode + "prm_bas")
+                ?? DppFile.Entries.FirstOrDefault(e => e.CharacterId == characode);
+            if (entry != null) {
+                if (!string.IsNullOrWhiteSpace(entry.MotionCode))
+                    tokens.Motion = entry.MotionCode;
+                tokens.Models = entry.BaseCostumes.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
+                tokens.AwakeModels = entry.AwakeCostumes.Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToList();
+            }
+            if (tokens.Models.Count == 0)
+                tokens.Models.Add(characode);
+            return tokens;
+        }
+
+        // What a placeholder can stand for; null for ones only team/combination files use
+        // (<codeSelectId1>, <outPutCode>, <change>...).
+        // The awake ones are named after the awake costume in some characters and after the
+        // characode or motion code in others, so every candidate is tried and only files that
+        // exist are packed.
+        public static List<string> PrmLoadTokenValues(string token, PrmLoadTokens tokens) {
+            switch (token) {
+                case "code":
+                    return new List<string> { tokens.Code };
+                case "codeMotion":
+                    return new List<string> { tokens.Motion };
+                case "codeModel":
+                    return tokens.Models;
+                case "codeAwakeModel":
+                case "codeAwake2Model":
+                    return tokens.AwakeModels.Concat(new[] { tokens.Code }).Distinct().ToList();
+                case "codeAwake":
+                case "codeAwake2":
+                    return new[] { tokens.Code, tokens.Motion }.Concat(tokens.AwakeModels).Distinct().ToList();
+                default:
+                    return null;
+            }
+        }
+
+        // Every file name a prm_load entry name can stand for. Placeholders that can't be
+        // filled are added to unknown.
+        public static List<string> ExpandPrmLoadName(string name, PrmLoadTokens tokens, List<string> unknown) {
+            List<string> pending = new List<string> { name };
+            List<string> done = new List<string>();
+            while (pending.Count > 0) {
+                string current = pending[0];
+                pending.RemoveAt(0);
+                System.Text.RegularExpressions.Match m = System.Text.RegularExpressions.Regex.Match(current, "<([A-Za-z0-9_]+)>");
+                if (!m.Success) {
+                    if (!done.Contains(current))
+                        done.Add(current);
+                    continue;
+                }
+                List<string> values = PrmLoadTokenValues(m.Groups[1].Value, tokens);
+                if (values == null) {
+                    if (!unknown.Contains(m.Value))
+                        unknown.Add(m.Value);
+                    continue;
+                }
+                foreach (string v in values)
+                    pending.Add(current.Replace(m.Value, v));
+            }
+            return done;
+        }
+
+        static bool IsBackupFile(string fileName) {
+            string ext = Path.GetExtension(fileName).ToLowerInvariant();
+            return ext == ".bak" || ext == ".backup" || ext == ".tmp" || ext == ".orig";
         }
 
         public void CopyFiles(string targetPath, string originalDataWin32, string newDataWin32) {
+            if (originalDataWin32.StartsWith(Main.datawin32Path, StringComparison.OrdinalIgnoreCase) && IsExcludedFile(RelativeTo(Main.datawin32Path, originalDataWin32)))
+                return;
             if (File.Exists(originalDataWin32)) {
                 if (!Directory.Exists(targetPath)) {
                     Directory.CreateDirectory(targetPath);
                 }
                 File.Copy(originalDataWin32, newDataWin32, true);
+                CopiedFiles.Add(Path.GetFullPath(newDataWin32));
             }
         }
 

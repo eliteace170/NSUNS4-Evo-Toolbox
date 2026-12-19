@@ -135,6 +135,7 @@
     <Compile Include="NSUNS4_Character_Manager\Functions\Tool_ExportCostume.Designer.cs">
       <DependentUpon>Tool_ExportCostume.cs</DependentUpon>
     </Compile>
+    <Compile Include="NSUNS4_Character_Manager\Functions\EntryCopier.cs" />
     <Compile Include="NSUNS4_Character_Manager\Functions\Tool_ImportCharacter.cs">
       <SubType>Form</SubType>
     </Compile>

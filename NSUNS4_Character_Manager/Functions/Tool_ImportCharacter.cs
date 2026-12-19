@@ -20,25 +20,25 @@ namespace NSUNS4_Character_Manager.Functions {
         public List<int> PageList = new List<int>();
         public List<int> SlotList = new List<int>();
         public List<bool> EnableButtons = new List<bool>();
-        string originalChaPath = Directory.GetCurrentDirectory() + "\\systemFiles\\characode.bin.xfbin";
-        string originalDppPath = Directory.GetCurrentDirectory() + "\\systemFiles\\duelPlayerParam.xfbin";
-        string originalafterAttachObjectPath = Directory.GetCurrentDirectory() + "\\systemFiles\\afterAttachObject.xfbin";
-        string originalappearanceAnmPath = Directory.GetCurrentDirectory() + "\\systemFiles\\appearanceAnm.xfbin";
-        string originalawakeAuraPath = Directory.GetCurrentDirectory() + "\\systemFiles\\awakeAura.xfbin";
-        string originalskillCustomizeParamPath = Directory.GetCurrentDirectory() + "\\systemFiles\\skillCustomizeParam.xfbin";
-        string originalspSkillCustomizeParamPath = Directory.GetCurrentDirectory() + "\\systemFiles\\spSkillCustomizeParam.xfbin";
-        string originalIconPath = Directory.GetCurrentDirectory() + "\\systemFiles\\player_icon.xfbin";
-        string originalCspPath = Directory.GetCurrentDirectory() + "\\systemFiles\\characterSelectParam.xfbin";
-        string originalPspPath = Directory.GetCurrentDirectory() + "\\systemFiles\\playerSettingParam.bin.xfbin";
-        string originalcmnparamPath = Directory.GetCurrentDirectory() + "\\systemFiles\\cmnparam.xfbin";
-        string originaleffectprmPath = Directory.GetCurrentDirectory() + "\\systemFiles\\effectprm.bin.xfbin";
-        string originaldamageeffPath = Directory.GetCurrentDirectory() + "\\systemFiles\\damageeff.bin.xfbin";
-        string originaldamageprmPath = Directory.GetCurrentDirectory() + "\\systemFiles\\damageprm.bin.xfbin";
-        string originalUnlockCharaTotalPath = Directory.GetCurrentDirectory() + "\\systemFiles\\unlockCharaTotal.bin.xfbin";
-        string originalMessagePath = Directory.GetCurrentDirectory() + "\\systemFiles\\message";
-        string originalBtlcmnPath = Directory.GetCurrentDirectory() + "\\systemFiles\\btlcmn.xfbin";
-        string originalseparamPath = Directory.GetCurrentDirectory() + "\\systemFiles\\separam.xfbin";
-        string originalspTypeSupportParamPath = Directory.GetCurrentDirectory() + "\\systemFiles\\spTypeSupport.xfbin";
+        string originalChaPath = Main.SystemFilesDir + "\\characode.bin.xfbin";
+        string originalDppPath = Main.SystemFilesDir + "\\duelPlayerParam.xfbin";
+        string originalafterAttachObjectPath = Main.SystemFilesDir + "\\afterAttachObject.xfbin";
+        string originalappearanceAnmPath = Main.SystemFilesDir + "\\appearanceAnm.xfbin";
+        string originalawakeAuraPath = Main.SystemFilesDir + "\\awakeAura.xfbin";
+        string originalskillCustomizeParamPath = Main.SystemFilesDir + "\\skillCustomizeParam.xfbin";
+        string originalspSkillCustomizeParamPath = Main.SystemFilesDir + "\\spSkillCustomizeParam.xfbin";
+        string originalIconPath = Main.SystemFilesDir + "\\player_icon.xfbin";
+        string originalCspPath = Main.SystemFilesDir + "\\characterSelectParam.xfbin";
+        string originalPspPath = Main.SystemFilesDir + "\\playerSettingParam.bin.xfbin";
+        string originalcmnparamPath = Main.SystemFilesDir + "\\cmnparam.xfbin";
+        string originaleffectprmPath = Main.SystemFilesDir + "\\effectprm.bin.xfbin";
+        string originaldamageeffPath = Main.SystemFilesDir + "\\damageeff.bin.xfbin";
+        string originaldamageprmPath = Main.SystemFilesDir + "\\damageprm.bin.xfbin";
+        string originalUnlockCharaTotalPath = Main.SystemFilesDir + "\\unlockCharaTotal.bin.xfbin";
+        string originalMessagePath = Main.SystemFilesDir + "\\message";
+        string originalBtlcmnPath = Main.SystemFilesDir + "\\btlcmn.xfbin";
+        string originalseparamPath = Main.SystemFilesDir + "\\separam.xfbin";
+        string originalspTypeSupportParamPath = Main.SystemFilesDir + "\\spTypeSupportParam.xfbin";
         public static string datawin32Path = "[null]";
         public static string chaPath = "[null]";
         public static string dppPath = "[null]";
@@ -65,35 +65,54 @@ namespace NSUNS4_Character_Manager.Functions {
         public static string spTypeSupportParamPath = "[null]";
         private void importToolStripMenuItem_Click(object sender, EventArgs e) {
             FolderBrowserDialog f = new FolderBrowserDialog();
-            f.ShowDialog();
-            if (Directory.Exists(f.SelectedPath)) {
-                DirectoryInfo d = new DirectoryInfo(@f.SelectedPath);
+            f.Description = "Pick an exported character (\"<code> - MOD\"), a grouped package (\"Characters - MOD\") or a folder holding several of them";
+            if (f.ShowDialog() != DialogResult.OK)
+                return;
+            List<string> packages = FindPackageFolders(f.SelectedPath);
+            if (packages.Count == 0) {
+                MessageBox.Show("No characode.txt found. Pick a folder made by Export character (\"<code>\", \"<code> - MOD\" or \"Characters - MOD\").");
+                return;
+            }
+            List<string> notes = new List<string>();
+            int added = 0;
+            foreach (string package in packages) {
+                if (AddPackage(package, notes))
+                    added++;
+            }
+            if (packages.Count > 1 || notes.Count > 0) {
+                string message = packages.Count > 1 ? "Loaded " + added + " of " + packages.Count + " characters." : "";
+                if (notes.Count > 0)
+                    message += (message.Length > 0 ? "\n\n" : "") + string.Join("\n", notes);
+                MessageBox.Show(message, "Import Character");
+            }
+        }
+
+        // Adds one package folder (the one with characode.txt) to the list.
+        bool AddPackage(string selectedPath, List<string> notes) {
+            if (Directory.Exists(selectedPath)) {
+                DirectoryInfo d = new DirectoryInfo(selectedPath);
                 if (listBox1.Items.Contains(d.Name)) {
-                    MessageBox.Show("This character can't be imported, cuz this characode was already used");
-                    return;
+                    notes.Add(d.Name + ": already in the list, skipped.");
+                    return false;
                 }
-                if (File.Exists(f.SelectedPath + "\\characode.txt")) {
-                    int CharacodeID = Convert.ToInt32(File.ReadAllText(f.SelectedPath + "\\characode.txt"));
+                if (File.Exists(selectedPath + "\\characode.txt")) {
                     listBox1.Items.Add(d.Name);
-                    CharacterPathList.Add(f.SelectedPath);
-                    if (!File.Exists(Main.chaPath)) {
-                        Main.chaPath = originalChaPath;
-                    }
+                    CharacterPathList.Add(selectedPath);
                     Tool_CharacodeEditor CharacodeFile = new Tool_CharacodeEditor();
-                    CharacodeFile.OpenFile(Main.chaPath);
+                    CharacodeFile.OpenFile(GameCharacodePath());
                     bool replace = false;
                     bool EnableButton = true;
                     for (int x = 0; x < CharacodeFile.CharacterCount; x++) {
-                        if (CharacodeFile.CharacterList[x].Contains(d.Name)) {
-                            MessageBox.Show("This character will replace exist character");
+                        if (CharacodeFile.CharacterList[x] == d.Name) {
+                            notes.Add(d.Name + ": already in the game, so importing it will replace that character's data.");
                             replace = true;
                             EnableButton = false;
                         }
                         
                     }
                     if (!replace) {
-                        if (!File.Exists(f.SelectedPath + "\\data_win32\\ui\\max\\select\\WIN64\\characterSelectParam.xfbin")) {
-                            MessageBox.Show("This character will not replace exist character, but you can't add him in roster");
+                        if (!File.Exists(selectedPath + "\\data_win32\\ui\\max\\select\\WIN64\\characterSelectParam.xfbin")) {
+                            notes.Add(d.Name + ": new character, but its package has no characterSelectParam, so it won't get a roster slot.");
                             EnableButton = false;
                         }
                     }
@@ -103,57 +122,98 @@ namespace NSUNS4_Character_Manager.Functions {
                     EnableButtons.Add(EnableButton);
                     PageList.Add(NewPage);
                     SlotList.Add(NewPos);
-                    //if (!replace && File.Exists(f.SelectedPath+ "\\data_win32\\ui\\max\\select\\WIN64\\characterSelectParam.xfbin")) {
-                    //    Tool_CharacterSelectParamEditor CspFile = new Tool_CharacterSelectParamEditor();
-                    //    if (File.Exists(Main.cspPath))
-                    //        CspFile.OpenFile(Main.cspPath);
-                    //    else {
-                    //        CspFile.OpenFile(originalCspPath);
-                    //    }
-                    //    NewPage = 1;
-
-                    //    do {
-                    //        NewPos++;
-                    //        if (NewPos == CspFile.PositionList.Max()) {
-                    //            NewPos = 1;
-                    //            NewPage++;
-                    //        }
-
-                    //    }
-                    //    while (Tool_CharacterSelectParamEditor.SearchSlotIndex(CspFile.PageList, CspFile.PositionList, CspFile.CostumeList, NewPage, NewPos, 1, CspFile.EntryCount) != -1);
-
-                    //    if (SlotList.Count > 0) {
-                    //        int count = 0;
-                    //        for (int k = 0; k < SlotList.Count;k++) {
-                    //            if (SlotList[k] != 0)
-                    //                count++;
-                    //        }
-                    //        for (int l = 0; l < count; l++) {
-                    //            NewPos++;
-                    //            if (NewPos == CspFile.PositionList.Max()) {
-                    //                NewPos = 1;
-                    //                NewPage++;
-                    //            }
-                    //        }
-                    //        do {
-                    //            NewPos++;
-                    //            if (NewPos == CspFile.PositionList.Max()) {
-                    //                NewPos = 1;
-                    //                NewPage++;
-                    //            }
-
-                    //        }
-                    //        while (Tool_CharacterSelectParamEditor.SearchSlotIndex(CspFile.PageList, CspFile.PositionList, CspFile.CostumeList, NewPage, NewPos, 1, CspFile.EntryCount) != -1);
-                    //    }
-                    //}
-
-
+                    return true;
                 }
                 else {
-                    MessageBox.Show("Invalid character");
-                    return;
+                    return false;
                 }
             }
+            return false;
+        }
+
+        // The characode file the game uses now: the data folder's copy, else the stock one.
+        string GameCharacodePath() {
+            string gameCharacode = Path.Combine(Main.datawin32Path, "spc", "characode.bin.xfbin");
+            if (File.Exists(gameCharacode))
+                return gameCharacode;
+            if (File.Exists(Main.chaPath))
+                return Main.chaPath;
+            return originalChaPath;
+        }
+
+        // unlockCharaTotal to add to: the one already in the data folder (including entries
+        // this import just added), else the game's, else the stock one.
+        string GameUnlockCharaTotalPath() {
+            string saved = Path.Combine(Main.datawin32Path, "duel", "WIN64", "unlockCharaTotal.bin.xfbin");
+            if (File.Exists(saved))
+                return saved;
+            if (File.Exists(Main.unlPath))
+                return Main.unlPath;
+            return originalUnlockCharaTotalPath;
+        }
+
+        // Accepts either the package folder itself or the "<code> - MOD" folder around it.
+        public static string FindPackageFolder(string path) {
+            if (string.IsNullOrEmpty(path) || !Directory.Exists(path))
+                return path;
+            if (File.Exists(Path.Combine(path, "characode.txt")))
+                return path;
+            foreach (string sub in Directory.GetDirectories(path)) {
+                if (File.Exists(Path.Combine(sub, "characode.txt")))
+                    return sub;
+            }
+            return path;
+        }
+
+        // Every package under a picked folder: the folder itself, the packages in a
+        // "<code> - MOD" or grouped "Characters - MOD" folder, or those one level further down.
+        public static List<string> FindPackageFolders(string path) {
+            List<string> found = new List<string>();
+            if (string.IsNullOrEmpty(path) || !Directory.Exists(path))
+                return found;
+            if (File.Exists(Path.Combine(path, "characode.txt"))) {
+                found.Add(path);
+                return found;
+            }
+            foreach (string sub in Directory.GetDirectories(path).OrderBy(x => x, StringComparer.OrdinalIgnoreCase)) {
+                if (File.Exists(Path.Combine(sub, "characode.txt")))
+                    found.Add(sub);
+            }
+            if (found.Count > 0)
+                return found;
+            foreach (string sub in Directory.GetDirectories(path).OrderBy(x => x, StringComparer.OrdinalIgnoreCase)) {
+                foreach (string sub2 in Directory.GetDirectories(sub).OrderBy(x => x, StringComparer.OrdinalIgnoreCase)) {
+                    if (File.Exists(Path.Combine(sub2, "characode.txt")))
+                        found.Add(sub2);
+                }
+            }
+            return found;
+        }
+
+        // First page/slot that no characterSelectParam entry uses.
+        static void FindFreeRosterSlot(Tool_CharacterSelectParamEditor csp, out int page, out int slot) {
+            HashSet<string> used = new HashSet<string>();
+            for (int k = 0; k < csp.EntryCount; k++)
+                used.Add(csp.PageList[k] + ":" + csp.PositionList[k]);
+            int maxSlot = csp.PositionList.Count > 0 ? Math.Max(1, csp.PositionList.Max()) : 1;
+            int maxPage = csp.PageList.Count > 0 ? csp.PageList.Max() : 0;
+            for (page = 1; page <= maxPage + 1; page++) {
+                for (slot = 1; slot <= maxSlot; slot++) {
+                    if (!used.Contains(page + ":" + slot))
+                        return;
+                }
+            }
+            page = maxPage + 1;
+            slot = 1;
+        }
+
+        static HashSet<string> ListBackupFiles(string root) {
+            HashSet<string> set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (Directory.Exists(root)) {
+                foreach (string b in Directory.EnumerateFiles(root, "*.backup", SearchOption.AllDirectories))
+                    set.Add(b);
+            }
+            return set;
         }
 
         private void button3_Click(object sender, EventArgs e) {
@@ -161,6 +221,7 @@ namespace NSUNS4_Character_Manager.Functions {
             if (x!=-1) {
                 CharacterPathList.RemoveAt(x);
                 ReplaceCharacterList.RemoveAt(x);
+                EnableButtons.RemoveAt(x);
                 PageList.RemoveAt(x);
                 SlotList.RemoveAt(x);
                 listBox1.Items.RemoveAt(x);
@@ -201,19 +262,33 @@ namespace NSUNS4_Character_Manager.Functions {
             }
         }
         private void button1_Click(object sender, EventArgs e) {
+            if (CharacterPathList.Count == 0) {
+                MessageBox.Show("Load a character first (Load character).");
+                return;
+            }
+            if (!Directory.Exists(Main.datawin32Path)) {
+                MessageBox.Show("Set the game data folder first (Options > Set default path).");
+                return;
+            }
+            List<string> results = new List<string>();
+            HashSet<string> backupsBefore = ListBackupFiles(Main.datawin32Path);
+            Cursor = Cursors.WaitCursor;
             if (CharacterPathList.Count > 0) {
                 for (int i = 0; i< CharacterPathList.Count; i++) {
+                    try {
 
                     DirectoryInfo d = new DirectoryInfo(CharacterPathList[i]);
+                    string packageData = Path.Combine(CharacterPathList[i], "data_win32");
+                    string rosterNote = "";
+                    int copiedFiles = 0;
 
                     FileInfo[] cha_Files = d.GetFiles("*.txt", SearchOption.AllDirectories);
                     FileInfo[] Files = d.GetFiles("*.xfbin", SearchOption.AllDirectories);
                     FileInfo[] cpk_Files = d.GetFiles("*.cpk", SearchOption.AllDirectories);
 
-                    string gfx_path = Main.datawin32Path.Replace("data_win32", "data\\ui\\flash\\OTHER");
-                    DirectoryInfo d_gfx = new DirectoryInfo(gfx_path);
-
-                    FileInfo[] gfx_Files = d_gfx.GetFiles("*.gfx", SearchOption.AllDirectories);
+                    string gameRoot = Directory.GetParent(Main.datawin32Path.TrimEnd('\\')).FullName;
+                    string gfx_path = Path.Combine(gameRoot, "data", "ui", "flash", "OTHER");
+                    FileInfo[] gfx_Files = Directory.Exists(gfx_path) ? new DirectoryInfo(gfx_path).GetFiles("*.gfx", SearchOption.AllDirectories) : new FileInfo[0];
 
                     DirectoryInfo d_or = new DirectoryInfo(Main.datawin32Path);
                     List<string> cpk_paths = new List<string>();
@@ -501,7 +576,7 @@ namespace NSUNS4_Character_Manager.Functions {
                             }
                             CharacodeFile.SaveFileAs(Main.datawin32Path + "\\spc\\characode.bin.xfbin");
                             for (int z = 0; z < CharacodeFile.CharacterCount; z++) {
-                                if (CharacodeFile.CharacterList[z].Contains(d.Name)) {
+                                if (CharacodeFile.CharacterList[z] == d.Name) {
                                     CharacodeID = z + 1;
                                     break;
                                 }
@@ -509,8 +584,13 @@ namespace NSUNS4_Character_Manager.Functions {
                         }
                         else {
                             CharacodeID = OldCharacode;
+                            Tool_CharacodeEditor CurrentCharacode = new Tool_CharacodeEditor();
+                            CurrentCharacode.OpenFile(GameCharacodePath());
+                            int existingIndex = CurrentCharacode.CharacterList.IndexOf(d.Name);
+                            if (existingIndex >= 0)
+                                CharacodeID = existingIndex + 1;
                         }
-                        string root_path = Main.datawin32Path.Replace(d_or.Name, "");
+                        string root_path = gameRoot;
                         if (specialCondParamExist) {
                             CopyFiles(root_path + "\\moddingapi\\mods\\" + d.Name, specialCondParamPath, root_path + "\\moddingapi\\mods\\" + d.Name + "\\specialCondParam.xfbin");
                             byte[] specialCondParamFile = File.ReadAllBytes(root_path + "\\moddingapi\\mods\\" + d.Name + "\\specialCondParam.xfbin");
@@ -536,10 +616,14 @@ namespace NSUNS4_Character_Manager.Functions {
                         if (specialCondParamExist || partnerSlotParamExist || cpk_paths.Count > 0) {
                             File.WriteAllText(root_path + "\\moddingapi\\mods\\" + d.Name + "\\info.txt", "Exported character " + d.Name + "| |Unknown");
                         }
-                        foreach (FileInfo file in Files) {
+                        FileInfo[] packageFiles = Directory.Exists(packageData) ? new DirectoryInfo(packageData).GetFiles("*", SearchOption.AllDirectories) : new FileInfo[0];
+                        foreach (FileInfo file in packageFiles) {
                             if (!file.Name.Contains("characode") && !file.Name.Contains("cmnparam") && !file.Name.Contains("duelPlayerParam") && !file.Name.Contains("awakeAura") && !file.Name.Contains("appearanceAnm") && !file.Name.Contains("afterAttachObject") && !file.Name.Contains("characterSelectParam") && !file.Name.Contains("playerSettingParam") && !file.Name.Contains("skillCustomizeParam") && !file.Name.Contains("spSkillCustomizeParam") && !file.Name.Contains("player_icon") && !file.Name.Contains("damageeff") && !file.Name.Contains("effectprm") && !file.Name.Contains("conditionprm") && !file.Name.Contains("damageprm") && !file.Name.Contains("unlockCharaTotal") && !file.Name.Contains("messageInfo") && !file.Name.Contains("btlcmn") && !file.Name.Contains("spTypeSupportParam")) {
-                                if (!file.FullName.Contains("moddingapi"))
-                                    CopyFiles(Path.GetDirectoryName(Main.datawin32Path + "\\" + file.FullName.Substring(file.FullName.IndexOf(dataWinFolder) + dataWinFolderLength)), file.FullName, Main.datawin32Path + "\\" + file.FullName.Substring(file.FullName.IndexOf(dataWinFolder) + dataWinFolderLength));
+                                if (!file.Name.EndsWith(".backup", StringComparison.OrdinalIgnoreCase)) {
+                                    string target = Path.Combine(Main.datawin32Path, Tool_ExportCharacter.RelativeTo(packageData, file.FullName));
+                                    CopyFiles(Path.GetDirectoryName(target), file.FullName, target);
+                                    copiedFiles++;
+                                }
                             }
                         }
                         if (dppExist) {
@@ -551,53 +635,19 @@ namespace NSUNS4_Character_Manager.Functions {
                             else {
                                 DppOriginalFile.OpenFile(originalDppPath);
                             }
-                            if (ReplaceCharacterList[i]) {
-                                for (int c = 0; c < DppOriginalFile.EntryCount; c++) {
-                                    if (DppOriginalFile.BinName[i].Contains(d.Name)) {
-                                        DppOriginalFile.BinPath[i] = DppModFile.BinPath[0];
-                                        DppOriginalFile.BinName[i] = DppModFile.BinName[0];
-                                        DppOriginalFile.Data[i] = DppModFile.Data[0];
-                                        DppOriginalFile.CharaList[i] = DppModFile.CharaList[0];
-                                        DppOriginalFile.CostumeList[i] = DppModFile.CostumeList[0];
-                                        DppOriginalFile.AwkCostumeList[i] = DppModFile.AwkCostumeList[0];
-                                        DppOriginalFile.DefaultAssist1[i] = DppModFile.DefaultAssist1[0];
-                                        DppOriginalFile.DefaultAssist2[i] = DppModFile.DefaultAssist2[0];
-                                        DppOriginalFile.AwkAction[i] = DppModFile.AwkAction[0];
-                                        DppOriginalFile.ItemList[i] = DppModFile.ItemList[0];
-                                        DppOriginalFile.ItemCount[i] = DppModFile.ItemCount[0];
-                                        DppOriginalFile.Partner[i] = DppModFile.Partner[0];
-                                        DppOriginalFile.SettingList[i] = DppModFile.SettingList[0];
-                                        DppOriginalFile.Setting2List[i] = DppModFile.Setting2List[0];
-                                        DppOriginalFile.EnableAwaSkillList[i] = DppModFile.EnableAwaSkillList[0];
-                                        DppOriginalFile.VictoryAngleList[i] = DppModFile.VictoryAngleList[0];
-                                        DppOriginalFile.VictoryPosList[i] = DppModFile.VictoryPosList[0];
-                                        DppOriginalFile.VictoryUnknownList[i] = DppModFile.VictoryUnknownList[0];
-                                        DppOriginalFile.AwaSettingList[i] = DppModFile.AwaSettingList[0];
-                                    }
-
-                                }
-
-                            } else {
-                                DppOriginalFile.BinPath.Add(DppModFile.BinPath[0]);
-                                DppOriginalFile.BinName.Add(DppModFile.BinName[0]);
-                                DppOriginalFile.Data.Add(DppModFile.Data[0]);
-                                DppOriginalFile.CharaList.Add(DppModFile.CharaList[0]);
-                                DppOriginalFile.CostumeList.Add(DppModFile.CostumeList[0]);
-                                DppOriginalFile.AwkCostumeList.Add(DppModFile.AwkCostumeList[0]);
-                                DppOriginalFile.DefaultAssist1.Add(DppModFile.DefaultAssist1[0]);
-                                DppOriginalFile.DefaultAssist2.Add(DppModFile.DefaultAssist2[0]);
-                                DppOriginalFile.AwkAction.Add(DppModFile.AwkAction[0]);
-                                DppOriginalFile.ItemList.Add(DppModFile.ItemList[0]);
-                                DppOriginalFile.ItemCount.Add(DppModFile.ItemCount[0]);
-                                DppOriginalFile.Partner.Add(DppModFile.Partner[0]);
-                                DppOriginalFile.SettingList.Add(DppModFile.SettingList[0]);
-                                DppOriginalFile.Setting2List.Add(DppModFile.Setting2List[0]);
-                                DppOriginalFile.EnableAwaSkillList.Add(DppModFile.EnableAwaSkillList[0]);
-                                DppOriginalFile.VictoryAngleList.Add(DppModFile.VictoryAngleList[0]);
-                                DppOriginalFile.VictoryPosList.Add(DppModFile.VictoryPosList[0]);
-                                DppOriginalFile.VictoryUnknownList.Add(DppModFile.VictoryUnknownList[0]);
-                                DppOriginalFile.AwaSettingList.Add(DppModFile.AwaSettingList[0]);
-                                DppOriginalFile.EntryCount++;
+                            // Saving rebuilds the file from Entries, so work on those.
+                            Predicate<Tool_DuelPlayerParamEditor.DuelPlayerParamEntry> isThisCharacter =
+                                entry => entry.CharacterId == d.Name || entry.BinName.StartsWith(d.Name + "prm", StringComparison.Ordinal);
+                            Tool_DuelPlayerParamEditor.DuelPlayerParamEntry modEntry = DppModFile.Entries.Find(isThisCharacter);
+                            if (modEntry == null && DppModFile.Entries.Count == 1)
+                                modEntry = DppModFile.Entries[0];
+                            if (modEntry != null) {
+                                int dppIndex = DppOriginalFile.Entries.FindIndex(isThisCharacter);
+                                if (dppIndex >= 0)
+                                    DppOriginalFile.Entries[dppIndex] = modEntry.Clone();
+                                else
+                                    DppOriginalFile.Entries.Add(modEntry.Clone());
+                                DppOriginalFile.EntryCount = DppOriginalFile.Entries.Count;
                             }
                             if (!Directory.Exists(Main.datawin32Path + "\\spc")) {
                                 Directory.CreateDirectory(Main.datawin32Path + "\\spc");
@@ -608,24 +658,32 @@ namespace NSUNS4_Character_Manager.Functions {
                             Tool_PlayerSettingParamEditor PspModFile = new Tool_PlayerSettingParamEditor();
                             Tool_PlayerSettingParamEditor PspOriginalFile = new Tool_PlayerSettingParamEditor();
                             PspModFile.OpenFile(pspPath);
+                            // Only this character's presets (packages keep the file's "none" placeholder first).
+                            EntryCopier.KeepEntries(PspModFile, y => Main.b_byteArrayToInt(PspModFile.CharacodeList[y]) == OldCharacode, "EntryCount");
                             if (File.Exists(Main.pspPath))
                                 PspOriginalFile.OpenFile(Main.pspPath);
                             else {
                                 PspOriginalFile.OpenFile(originalPspPath);
                             }
                             if (ReplaceCharacterList[i]) {
+                                // This character's existing entries, matched to the package's in order.
+                                List<int> ownEntries = new List<int>();
+                                for (int z = 0; z < PspOriginalFile.EntryCount; z++) {
+                                    if (Main.b_byteArrayToInt(PspOriginalFile.CharacodeList[z]) == CharacodeID)
+                                        ownEntries.Add(z);
+                                }
                                 for (int y = 0; y < PspModFile.EntryCount; y++) {
                                     bool found = false;
                                     for (int z = 0; z < PspOriginalFile.EntryCount; z++) {
-                                        if (PspOriginalFile.CharacterList[z] == PspModFile.CharacterList[y]) {
-                                            PspOriginalFile.CharacodeList[z] = PspOriginalFile.CharacodeList[y];
-                                            PspOriginalFile.OptValueA[z] = PspOriginalFile.OptValueA[y];
-                                            PspOriginalFile.OptValueB[z] = PspOriginalFile.OptValueB[y];
-                                            PspOriginalFile.OptValueC[z] = PspOriginalFile.OptValueC[y];
-                                            PspOriginalFile.c_cha_a_List[z] = PspOriginalFile.c_cha_a_List[y];
-                                            PspOriginalFile.c_cha_b_List[z] = PspOriginalFile.c_cha_b_List[y];
-                                            PspOriginalFile.OptValueD[z] = PspOriginalFile.OptValueD[y];
-                                            PspOriginalFile.OptValueE[z] = PspOriginalFile.OptValueE[y];
+                                        if (y < ownEntries.Count && z == ownEntries[y]) {
+                                            PspOriginalFile.CharacodeList[z] = BitConverter.GetBytes(CharacodeID);
+                                            PspOriginalFile.OptValueA[z] = PspModFile.OptValueA[y];
+                                            PspOriginalFile.OptValueB[z] = PspModFile.OptValueB[y];
+                                            PspOriginalFile.OptValueC[z] = PspModFile.OptValueC[y];
+                                            PspOriginalFile.c_cha_a_List[z] = PspModFile.c_cha_a_List[y];
+                                            PspOriginalFile.c_cha_b_List[z] = PspModFile.c_cha_b_List[y];
+                                            PspOriginalFile.OptValueD[z] = PspModFile.OptValueD[y];
+                                            PspOriginalFile.OptValueE[z] = PspModFile.OptValueE[y];
                                             found = true;
                                             break;
                                         }
@@ -648,7 +706,7 @@ namespace NSUNS4_Character_Manager.Functions {
                                                 PspModFile.OptValueE[h] = new_presetID;
                                         }
                                         PspOriginalFile.PresetList.Add(PspModFile.PresetList[y]);
-                                        PspOriginalFile.CharacodeList.Add(PspModFile.CharacodeList[y]);
+                                        PspOriginalFile.CharacodeList.Add(BitConverter.GetBytes(CharacodeID));
                                         PspOriginalFile.OptValueA.Add(PspModFile.OptValueA[y]);
                                         PspOriginalFile.CharacterList.Add(PspModFile.CharacterList[y]);
                                         PspOriginalFile.OptValueB.Add(PspModFile.OptValueB[y]);
@@ -657,14 +715,11 @@ namespace NSUNS4_Character_Manager.Functions {
                                         PspOriginalFile.c_cha_b_List.Add(PspModFile.c_cha_b_List[y]);
                                         PspOriginalFile.OptValueD.Add(PspModFile.OptValueD[y]);
                                         PspOriginalFile.OptValueE.Add(PspModFile.OptValueE[y]);
+                                    PspOriginalFile.UnusedValue.Add(y < PspModFile.UnusedValue.Count ? PspModFile.UnusedValue[y] : 0);
                                         PspOriginalFile.EntryCount++;
 
                                         Tool_UnlockCharaTotalEditor UnlockCharaTotalOriginalFile = new Tool_UnlockCharaTotalEditor();
-                                        if (File.Exists(Main.unlPath))
-                                            UnlockCharaTotalOriginalFile.OpenFile(Main.unlPath);
-                                        else {
-                                            UnlockCharaTotalOriginalFile.OpenFile(originalUnlockCharaTotalPath);
-                                        }
+                                        UnlockCharaTotalOriginalFile.OpenFile(GameUnlockCharaTotalPath());
                                         UnlockCharaTotalOriginalFile.AddImportEntry(new_presetID, 1);
                                         if (!Directory.Exists(Main.datawin32Path + "\\duel\\WIN64")) {
                                             Directory.CreateDirectory(Main.datawin32Path + "\\duel\\WIN64");
@@ -699,13 +754,10 @@ namespace NSUNS4_Character_Manager.Functions {
                                     PspOriginalFile.c_cha_b_List.Add(PspModFile.c_cha_b_List[y]);
                                     PspOriginalFile.OptValueD.Add(PspModFile.OptValueD[y]);
                                     PspOriginalFile.OptValueE.Add(PspModFile.OptValueE[y]);
+                                    PspOriginalFile.UnusedValue.Add(y < PspModFile.UnusedValue.Count ? PspModFile.UnusedValue[y] : 0);
                                     PspOriginalFile.EntryCount++;
                                     Tool_UnlockCharaTotalEditor UnlockCharaTotalOriginalFile = new Tool_UnlockCharaTotalEditor();
-                                    if (File.Exists(Main.unlPath))
-                                        UnlockCharaTotalOriginalFile.OpenFile(Main.unlPath);
-                                    else {
-                                        UnlockCharaTotalOriginalFile.OpenFile(originalUnlockCharaTotalPath);
-                                    }
+                                    UnlockCharaTotalOriginalFile.OpenFile(GameUnlockCharaTotalPath());
                                     UnlockCharaTotalOriginalFile.AddImportEntry(new_presetID, 1);
                                     if (!Directory.Exists(Main.datawin32Path + "\\duel\\WIN64")) {
                                         Directory.CreateDirectory(Main.datawin32Path + "\\duel\\WIN64");
@@ -756,10 +808,15 @@ namespace NSUNS4_Character_Manager.Functions {
                                     }
                                 }
                             } else {
+                                int newPage = PageList[i];
+                                int newSlot = SlotList[i];
+                                if (newPage <= 0 || newSlot <= 0)
+                                    FindFreeRosterSlot(CspOriginalFile, out newPage, out newSlot);
+                                rosterNote = ", roster page " + newPage + " slot " + newSlot;
                                 for (int v = 0; v < CspModFile.EntryCount; v++) {
                                     CspOriginalFile.CharacterList.Add(CspModFile.CharacterList[v]);
-                                    CspOriginalFile.PageList.Add(PageList[i]);
-                                    CspOriginalFile.PositionList.Add(SlotList[i]);
+                                    CspOriginalFile.PageList.Add(newPage);
+                                    CspOriginalFile.PositionList.Add(newSlot);
                                     CspOriginalFile.CostumeList.Add(CspModFile.CostumeList[v]);
                                     CspOriginalFile.ChaList.Add(CspModFile.ChaList[v]);
                                     CspOriginalFile.AccessoryList.Add(CspModFile.AccessoryList[v]);
@@ -775,9 +832,12 @@ namespace NSUNS4_Character_Manager.Functions {
                             int maxPage = CspOriginalFile.PageList.Max();
                             if (gfx_charselExist) {
                                 byte[] charsel = File.ReadAllBytes(gfx_charselPath);
-                                int pos = Main.b_FindBytes(charsel, new byte[16] { 0x02, 0x68, 0xF7, 0x06, 0x5E, 0xF8, 0x06, 0x24, 0x03, 0x68, 0xF8, 0x06, 0x5E, 0xF9, 0x06, 0x24 }) + 0x10;
-                                charsel[pos] = (byte)maxPage;
-                                File.WriteAllBytes(gfx_charselPath, charsel);
+                                int pos = Main.b_FindBytes(charsel, new byte[16] { 0x02, 0x68, 0xF7, 0x06, 0x5E, 0xF8, 0x06, 0x24, 0x03, 0x68, 0xF8, 0x06, 0x5E, 0xF9, 0x06, 0x24 });
+                                // Only patch the page count when the stock code pattern is there.
+                                if (pos >= 0 && pos + 0x10 < charsel.Length && charsel[pos + 0x10] != (byte)maxPage) {
+                                    charsel[pos + 0x10] = (byte)maxPage;
+                                    File.WriteAllBytes(gfx_charselPath, charsel);
+                                }
                             }
                         }
                         if (skillCustomizeExist) {
@@ -789,9 +849,10 @@ namespace NSUNS4_Character_Manager.Functions {
                             else {
                                 skillCustomizeOriginalFile.OpenFile(originalskillCustomizeParamPath);
                             }
-                            if (ReplaceCharacterList[i]) {
+                            bool skillEntryExists = skillCustomizeOriginalFile.CharacodeList.Any(c => Main.b_byteArrayToInt(c) == CharacodeID);
+                            if (ReplaceCharacterList[i] && skillEntryExists) {
                                 for (int c = 0; c < skillCustomizeOriginalFile.EntryCount; c++) {
-                                    if (Main.b_byteArrayToInt(skillCustomizeOriginalFile.CharacodeList[c]) == Main.b_byteArrayToInt(skillCustomizeModFile.CharacodeList[0])) {
+                                    if (Main.b_byteArrayToInt(skillCustomizeOriginalFile.CharacodeList[c]) == CharacodeID) {
                                         skillCustomizeOriginalFile.Skill1List[c] = skillCustomizeModFile.Skill1List[0];
                                         skillCustomizeOriginalFile.Skill2List[c] = skillCustomizeModFile.Skill2List[0];
                                         skillCustomizeOriginalFile.Skill3List[c] = skillCustomizeModFile.Skill3List[0];
@@ -926,9 +987,10 @@ namespace NSUNS4_Character_Manager.Functions {
                             else {
                                 spSkillCustomizeOriginalFile.OpenFile(originalspSkillCustomizeParamPath);
                             }
-                            if (ReplaceCharacterList[i]) {
+                            bool spSkillEntryExists = spSkillCustomizeOriginalFile.CharacodeList.Any(c => Main.b_byteArrayToInt(c) == CharacodeID);
+                            if (ReplaceCharacterList[i] && spSkillEntryExists) {
                                 for (int c = 0; c < spSkillCustomizeOriginalFile.EntryCount; c++) {
-                                    if (Main.b_byteArrayToInt(spSkillCustomizeOriginalFile.CharacodeList[c]) == Main.b_byteArrayToInt(spSkillCustomizeModFile.CharacodeList[0])) {
+                                    if (Main.b_byteArrayToInt(spSkillCustomizeOriginalFile.CharacodeList[c]) == CharacodeID) {
                                         spSkillCustomizeOriginalFile.spl1_chUsageCountValueList[c] = spSkillCustomizeModFile.spl1_chUsageCountValueList[0];
                                         spSkillCustomizeOriginalFile.spl2_chUsageCountValueList[c] = spSkillCustomizeModFile.spl2_chUsageCountValueList[0];
                                         spSkillCustomizeOriginalFile.spl3_chUsageCountValueList[c] = spSkillCustomizeModFile.spl3_chUsageCountValueList[0];
@@ -989,99 +1051,15 @@ namespace NSUNS4_Character_Manager.Functions {
                             else {
                                 spTypeSupportParamOriginalFile.OpenFile(originalspTypeSupportParamPath);
                             }
-                            if (ReplaceCharacterList[i]) {
-                                for (int c = 0; c < spTypeSupportParamOriginalFile.EntryCount; c++) {
-                                    if (spTypeSupportParamOriginalFile.Characode_List[c] == spTypeSupportParamModFile.Characode_List[0]) {
-                                        spTypeSupportParamOriginalFile.Type_List[c] = spTypeSupportParamModFile.Type_List[0];
-                                        spTypeSupportParamOriginalFile.Mode_List[c] = spTypeSupportParamModFile.Mode_List[0];
-
-                                        spTypeSupportParamOriginalFile.LeftSkillName_List[c] = spTypeSupportParamModFile.LeftSkillName_List[0];
-                                        spTypeSupportParamOriginalFile.LeftSkill_unk1_List[c] = spTypeSupportParamModFile.LeftSkill_unk1_List[0];
-                                        spTypeSupportParamOriginalFile.LeftSkill_unk2_List[c] = spTypeSupportParamModFile.LeftSkill_unk2_List[0];
-                                        spTypeSupportParamOriginalFile.LeftSkill_unk3_List[c] = spTypeSupportParamModFile.LeftSkill_unk3_List[0];
-                                        spTypeSupportParamOriginalFile.LeftSkill_Unknown_List[c] = spTypeSupportParamModFile.LeftSkill_Unknown_List[0];
-                                        spTypeSupportParamOriginalFile.LeftSkill_EnableInAir_List[c] = spTypeSupportParamModFile.LeftSkill_EnableInAir_List[0];
-
-                                        spTypeSupportParamOriginalFile.RightSkillName_List[c] = spTypeSupportParamModFile.RightSkillName_List[0];
-                                        spTypeSupportParamOriginalFile.RightSkill_unk1_List[c] = spTypeSupportParamModFile.RightSkill_unk1_List[0];
-                                        spTypeSupportParamOriginalFile.RightSkill_unk2_List[c] = spTypeSupportParamModFile.RightSkill_unk2_List[0];
-                                        spTypeSupportParamOriginalFile.RightSkill_unk3_List[c] = spTypeSupportParamModFile.RightSkill_unk3_List[0];
-                                        spTypeSupportParamOriginalFile.RightSkill_Unknown_List[c] = spTypeSupportParamModFile.RightSkill_Unknown_List[0];
-                                        spTypeSupportParamOriginalFile.RightSkill_EnableInAir_List[c] = spTypeSupportParamModFile.RightSkill_EnableInAir_List[0];
-
-                                        spTypeSupportParamOriginalFile.UpSkillName_List[c] = spTypeSupportParamModFile.UpSkillName_List[0];
-                                        spTypeSupportParamOriginalFile.UpSkill_unk1_List[c] = spTypeSupportParamModFile.UpSkill_unk1_List[0];
-                                        spTypeSupportParamOriginalFile.UpSkill_unk2_List[c] = spTypeSupportParamModFile.UpSkill_unk2_List[0];
-                                        spTypeSupportParamOriginalFile.UpSkill_unk3_List[c] = spTypeSupportParamModFile.UpSkill_unk3_List[0];
-                                        spTypeSupportParamOriginalFile.UpSkill_Unknown_List[c] = spTypeSupportParamModFile.UpSkill_Unknown_List[0];
-                                        spTypeSupportParamOriginalFile.UpSkill_EnableInAir_List[c] = spTypeSupportParamModFile.UpSkill_EnableInAir_List[0];
-
-                                        spTypeSupportParamOriginalFile.DownSkillName_List[c] = spTypeSupportParamModFile.DownSkillName_List[0];
-                                        spTypeSupportParamOriginalFile.DownSkill_unk1_List[c] = spTypeSupportParamModFile.DownSkill_unk1_List[0];
-                                        spTypeSupportParamOriginalFile.DownSkill_unk2_List[c] = spTypeSupportParamModFile.DownSkill_unk2_List[0];
-                                        spTypeSupportParamOriginalFile.DownSkill_unk3_List[c] = spTypeSupportParamModFile.DownSkill_unk3_List[0];
-                                        spTypeSupportParamOriginalFile.DownSkill_Unknown_List[c] = spTypeSupportParamModFile.DownSkill_Unknown_List[0];
-                                        spTypeSupportParamOriginalFile.DownSkill_EnableInAir_List[c] = spTypeSupportParamModFile.DownSkill_EnableInAir_List[0];
-                                    } else {
-                                        spTypeSupportParamOriginalFile.Characode_List.Add(spTypeSupportParamModFile.Characode_List[0]);
-                                        spTypeSupportParamOriginalFile.Type_List.Add(spTypeSupportParamModFile.Type_List[0]);
-                                        spTypeSupportParamOriginalFile.Mode_List.Add(spTypeSupportParamModFile.Mode_List[0]);
-                                        spTypeSupportParamOriginalFile.LeftSkillName_List.Add(spTypeSupportParamModFile.LeftSkillName_List[0]);
-                                        spTypeSupportParamOriginalFile.LeftSkill_unk1_List.Add(spTypeSupportParamModFile.LeftSkill_unk1_List[0]);
-                                        spTypeSupportParamOriginalFile.LeftSkill_unk2_List.Add(spTypeSupportParamModFile.LeftSkill_unk2_List[0]);
-                                        spTypeSupportParamOriginalFile.LeftSkill_unk3_List.Add(spTypeSupportParamModFile.LeftSkill_unk3_List[0]);
-                                        spTypeSupportParamOriginalFile.LeftSkill_Unknown_List.Add(spTypeSupportParamModFile.LeftSkill_Unknown_List[0]);
-                                        spTypeSupportParamOriginalFile.LeftSkill_EnableInAir_List.Add(spTypeSupportParamModFile.LeftSkill_EnableInAir_List[0]);
-                                        spTypeSupportParamOriginalFile.RightSkillName_List.Add(spTypeSupportParamModFile.RightSkillName_List[0]);
-                                        spTypeSupportParamOriginalFile.RightSkill_unk1_List.Add(spTypeSupportParamModFile.RightSkill_unk1_List[0]);
-                                        spTypeSupportParamOriginalFile.RightSkill_unk2_List.Add(spTypeSupportParamModFile.RightSkill_unk2_List[0]);
-                                        spTypeSupportParamOriginalFile.RightSkill_unk3_List.Add(spTypeSupportParamModFile.RightSkill_unk3_List[0]);
-                                        spTypeSupportParamOriginalFile.RightSkill_Unknown_List.Add(spTypeSupportParamModFile.RightSkill_Unknown_List[0]);
-                                        spTypeSupportParamOriginalFile.RightSkill_EnableInAir_List.Add(spTypeSupportParamModFile.RightSkill_EnableInAir_List[0]);
-                                        spTypeSupportParamOriginalFile.UpSkillName_List.Add(spTypeSupportParamModFile.UpSkillName_List[0]);
-                                        spTypeSupportParamOriginalFile.UpSkill_unk1_List.Add(spTypeSupportParamModFile.UpSkill_unk1_List[0]);
-                                        spTypeSupportParamOriginalFile.UpSkill_unk2_List.Add(spTypeSupportParamModFile.UpSkill_unk2_List[0]);
-                                        spTypeSupportParamOriginalFile.UpSkill_unk3_List.Add(spTypeSupportParamModFile.UpSkill_unk3_List[0]);
-                                        spTypeSupportParamOriginalFile.UpSkill_Unknown_List.Add(spTypeSupportParamModFile.UpSkill_Unknown_List[0]);
-                                        spTypeSupportParamOriginalFile.UpSkill_EnableInAir_List.Add(spTypeSupportParamModFile.UpSkill_EnableInAir_List[0]);
-                                        spTypeSupportParamOriginalFile.DownSkillName_List.Add(spTypeSupportParamModFile.DownSkillName_List[0]);
-                                        spTypeSupportParamOriginalFile.DownSkill_unk1_List.Add(spTypeSupportParamModFile.DownSkill_unk1_List[0]);
-                                        spTypeSupportParamOriginalFile.DownSkill_unk2_List.Add(spTypeSupportParamModFile.DownSkill_unk2_List[0]);
-                                        spTypeSupportParamOriginalFile.DownSkill_unk3_List.Add(spTypeSupportParamModFile.DownSkill_unk3_List[0]);
-                                        spTypeSupportParamOriginalFile.DownSkill_Unknown_List.Add(spTypeSupportParamModFile.DownSkill_Unknown_List[0]);
-                                        spTypeSupportParamOriginalFile.DownSkill_EnableInAir_List.Add(spTypeSupportParamModFile.DownSkill_EnableInAir_List[0]);
-                                        spTypeSupportParamOriginalFile.EntryCount++;
-                                    }
+                            // Copy the whole entry (every per-entry field the editor has), then set the ID.
+                            int spTypeIndex = spTypeSupportParamOriginalFile.Characode_List.IndexOf(CharacodeID);
+                            if (spTypeSupportParamModFile.EntryCount > 0) {
+                                if (ReplaceCharacterList[i] && spTypeIndex >= 0) {
+                                    EntryCopier.CopyEntry(spTypeSupportParamModFile, 0, spTypeSupportParamOriginalFile, spTypeIndex);
+                                } else {
+                                    spTypeIndex = EntryCopier.CopyEntry(spTypeSupportParamModFile, 0, spTypeSupportParamOriginalFile, -1);
                                 }
-                            } else {
-                                spTypeSupportParamOriginalFile.Characode_List.Add(CharacodeID);
-                                spTypeSupportParamOriginalFile.Type_List.Add(spTypeSupportParamModFile.Type_List[0]);
-                                spTypeSupportParamOriginalFile.Mode_List.Add(spTypeSupportParamModFile.Mode_List[0]);
-                                spTypeSupportParamOriginalFile.LeftSkillName_List.Add(spTypeSupportParamModFile.LeftSkillName_List[0]);
-                                spTypeSupportParamOriginalFile.LeftSkill_unk1_List.Add(spTypeSupportParamModFile.LeftSkill_unk1_List[0]);
-                                spTypeSupportParamOriginalFile.LeftSkill_unk2_List.Add(spTypeSupportParamModFile.LeftSkill_unk2_List[0]);
-                                spTypeSupportParamOriginalFile.LeftSkill_unk3_List.Add(spTypeSupportParamModFile.LeftSkill_unk3_List[0]);
-                                spTypeSupportParamOriginalFile.LeftSkill_Unknown_List.Add(spTypeSupportParamModFile.LeftSkill_Unknown_List[0]);
-                                spTypeSupportParamOriginalFile.LeftSkill_EnableInAir_List.Add(spTypeSupportParamModFile.LeftSkill_EnableInAir_List[0]);
-                                spTypeSupportParamOriginalFile.RightSkillName_List.Add(spTypeSupportParamModFile.RightSkillName_List[0]);
-                                spTypeSupportParamOriginalFile.RightSkill_unk1_List.Add(spTypeSupportParamModFile.RightSkill_unk1_List[0]);
-                                spTypeSupportParamOriginalFile.RightSkill_unk2_List.Add(spTypeSupportParamModFile.RightSkill_unk2_List[0]);
-                                spTypeSupportParamOriginalFile.RightSkill_unk3_List.Add(spTypeSupportParamModFile.RightSkill_unk3_List[0]);
-                                spTypeSupportParamOriginalFile.RightSkill_Unknown_List.Add(spTypeSupportParamModFile.RightSkill_Unknown_List[0]);
-                                spTypeSupportParamOriginalFile.RightSkill_EnableInAir_List.Add(spTypeSupportParamModFile.RightSkill_EnableInAir_List[0]);
-                                spTypeSupportParamOriginalFile.UpSkillName_List.Add(spTypeSupportParamModFile.UpSkillName_List[0]);
-                                spTypeSupportParamOriginalFile.UpSkill_unk1_List.Add(spTypeSupportParamModFile.UpSkill_unk1_List[0]);
-                                spTypeSupportParamOriginalFile.UpSkill_unk2_List.Add(spTypeSupportParamModFile.UpSkill_unk2_List[0]);
-                                spTypeSupportParamOriginalFile.UpSkill_unk3_List.Add(spTypeSupportParamModFile.UpSkill_unk3_List[0]);
-                                spTypeSupportParamOriginalFile.UpSkill_Unknown_List.Add(spTypeSupportParamModFile.UpSkill_Unknown_List[0]);
-                                spTypeSupportParamOriginalFile.UpSkill_EnableInAir_List.Add(spTypeSupportParamModFile.UpSkill_EnableInAir_List[0]);
-                                spTypeSupportParamOriginalFile.DownSkillName_List.Add(spTypeSupportParamModFile.DownSkillName_List[0]);
-                                spTypeSupportParamOriginalFile.DownSkill_unk1_List.Add(spTypeSupportParamModFile.DownSkill_unk1_List[0]);
-                                spTypeSupportParamOriginalFile.DownSkill_unk2_List.Add(spTypeSupportParamModFile.DownSkill_unk2_List[0]);
-                                spTypeSupportParamOriginalFile.DownSkill_unk3_List.Add(spTypeSupportParamModFile.DownSkill_unk3_List[0]);
-                                spTypeSupportParamOriginalFile.DownSkill_Unknown_List.Add(spTypeSupportParamModFile.DownSkill_Unknown_List[0]);
-                                spTypeSupportParamOriginalFile.DownSkill_EnableInAir_List.Add(spTypeSupportParamModFile.DownSkill_EnableInAir_List[0]);
-                                spTypeSupportParamOriginalFile.EntryCount++;
+                                spTypeSupportParamOriginalFile.Characode_List[spTypeIndex] = CharacodeID;
                             }
                             if (!Directory.Exists(Main.datawin32Path + "\\spc\\WIN64")) {
                                 Directory.CreateDirectory(Main.datawin32Path + "\\spc\\WIN64");
@@ -1293,68 +1271,9 @@ namespace NSUNS4_Character_Manager.Functions {
                             else {
                                 cmnparamOriginalFile.OpenFile(originalcmnparamPath);
                             }
-                            if (ReplaceCharacterList[i]) {
-                                bool found = false;
-                                for (int c = 0; c < cmnparamOriginalFile.EntryCount_Player; c++) {
-                                    if (cmnparamOriginalFile.Player_Characode_List[c].Contains(d.Name)) {
-                                        cmnparamOriginalFile.Player_PlFileName_List[c] = cmnparamModFile.Player_PlFileName_List[0];
-                                        cmnparamOriginalFile.Player_PlAwaFileName_List[c] = cmnparamModFile.Player_PlAwaFileName_List[0];
-                                        cmnparamOriginalFile.Player_PlAwa2FileName_List[c] = cmnparamModFile.Player_PlAwa2FileName_List[0];
-                                        cmnparamOriginalFile.Player_EvName_List[c] = cmnparamModFile.Player_EvName_List[0];
-                                        cmnparamOriginalFile.Player_UJEvName_List[c] = cmnparamModFile.Player_UJEvName_List[0];
-                                        cmnparamOriginalFile.Player_UJ_1_CutInName_List[c] = cmnparamModFile.Player_UJ_1_CutInName_List[0];
-                                        cmnparamOriginalFile.Player_UJ_1_AtkName_List[c] = cmnparamModFile.Player_UJ_1_AtkName_List[0];
-                                        cmnparamOriginalFile.Player_UJ_2_CutInName_List[c] = cmnparamModFile.Player_UJ_2_CutInName_List[0];
-                                        cmnparamOriginalFile.Player_UJ_2_AtkName_List[c] = cmnparamModFile.Player_UJ_2_AtkName_List[0];
-                                        cmnparamOriginalFile.Player_UJ_3_CutInName_List[c] = cmnparamModFile.Player_UJ_3_CutInName_List[0];
-                                        cmnparamOriginalFile.Player_UJ_3_AtkName_List[c] = cmnparamModFile.Player_UJ_3_AtkName_List[0];
-                                        cmnparamOriginalFile.Player_UJ_Alt_CutInName_List[c] = cmnparamModFile.Player_UJ_Alt_CutInName_List[0];
-                                        cmnparamOriginalFile.Player_UJ_Alt_AtkName_List[c] = cmnparamModFile.Player_UJ_Alt_AtkName_List[0];
-                                        cmnparamOriginalFile.Player_PartnerCharacode_List[c] = cmnparamModFile.Player_PartnerCharacode_List[0];
-                                        cmnparamOriginalFile.Player_PartnerAwaCharacode_List[c] = cmnparamModFile.Player_PartnerAwaCharacode_List[0];
-                                        found = true;
-                                        break;
-                                    }
-
-                                }
-                                if (!found) {
-                                    cmnparamOriginalFile.Player_Characode_List.Add(cmnparamModFile.Player_Characode_List[0]);
-                                    cmnparamOriginalFile.Player_PlFileName_List.Add(cmnparamModFile.Player_PlFileName_List[0]);
-                                    cmnparamOriginalFile.Player_PlAwaFileName_List.Add(cmnparamModFile.Player_PlAwaFileName_List[0]);
-                                    cmnparamOriginalFile.Player_PlAwa2FileName_List.Add(cmnparamModFile.Player_PlAwa2FileName_List[0]);
-                                    cmnparamOriginalFile.Player_EvName_List.Add(cmnparamModFile.Player_EvName_List[0]);
-                                    cmnparamOriginalFile.Player_UJEvName_List.Add(cmnparamModFile.Player_UJEvName_List[0]);
-                                    cmnparamOriginalFile.Player_UJ_1_CutInName_List.Add(cmnparamModFile.Player_UJ_1_CutInName_List[0]);
-                                    cmnparamOriginalFile.Player_UJ_1_AtkName_List.Add(cmnparamModFile.Player_UJ_1_AtkName_List[0]);
-                                    cmnparamOriginalFile.Player_UJ_2_CutInName_List.Add(cmnparamModFile.Player_UJ_2_CutInName_List[0]);
-                                    cmnparamOriginalFile.Player_UJ_2_AtkName_List.Add(cmnparamModFile.Player_UJ_2_AtkName_List[0]);
-                                    cmnparamOriginalFile.Player_UJ_3_CutInName_List.Add(cmnparamModFile.Player_UJ_3_CutInName_List[0]);
-                                    cmnparamOriginalFile.Player_UJ_3_AtkName_List.Add(cmnparamModFile.Player_UJ_3_AtkName_List[0]);
-                                    cmnparamOriginalFile.Player_UJ_Alt_CutInName_List.Add(cmnparamModFile.Player_UJ_Alt_CutInName_List[0]);
-                                    cmnparamOriginalFile.Player_UJ_Alt_AtkName_List.Add(cmnparamModFile.Player_UJ_Alt_AtkName_List[0]);
-                                    cmnparamOriginalFile.Player_PartnerCharacode_List.Add(cmnparamModFile.Player_PartnerCharacode_List[0]);
-                                    cmnparamOriginalFile.Player_PartnerAwaCharacode_List.Add(cmnparamModFile.Player_PartnerAwaCharacode_List[0]);
-                                    cmnparamOriginalFile.EntryCount_Player++;
-                                }
-
-                            } else {
-                                cmnparamOriginalFile.Player_Characode_List.Add(cmnparamModFile.Player_Characode_List[0]);
-                                cmnparamOriginalFile.Player_PlFileName_List.Add(cmnparamModFile.Player_PlFileName_List[0]);
-                                cmnparamOriginalFile.Player_PlAwaFileName_List.Add(cmnparamModFile.Player_PlAwaFileName_List[0]);
-                                cmnparamOriginalFile.Player_PlAwa2FileName_List.Add(cmnparamModFile.Player_PlAwa2FileName_List[0]);
-                                cmnparamOriginalFile.Player_EvName_List.Add(cmnparamModFile.Player_EvName_List[0]);
-                                cmnparamOriginalFile.Player_UJEvName_List.Add(cmnparamModFile.Player_UJEvName_List[0]);
-                                cmnparamOriginalFile.Player_UJ_1_CutInName_List.Add(cmnparamModFile.Player_UJ_1_CutInName_List[0]);
-                                cmnparamOriginalFile.Player_UJ_1_AtkName_List.Add(cmnparamModFile.Player_UJ_1_AtkName_List[0]);
-                                cmnparamOriginalFile.Player_UJ_2_CutInName_List.Add(cmnparamModFile.Player_UJ_2_CutInName_List[0]);
-                                cmnparamOriginalFile.Player_UJ_2_AtkName_List.Add(cmnparamModFile.Player_UJ_2_AtkName_List[0]);
-                                cmnparamOriginalFile.Player_UJ_3_CutInName_List.Add(cmnparamModFile.Player_UJ_3_CutInName_List[0]);
-                                cmnparamOriginalFile.Player_UJ_3_AtkName_List.Add(cmnparamModFile.Player_UJ_3_AtkName_List[0]);
-                                cmnparamOriginalFile.Player_UJ_Alt_CutInName_List.Add(cmnparamModFile.Player_UJ_Alt_CutInName_List[0]);
-                                cmnparamOriginalFile.Player_UJ_Alt_AtkName_List.Add(cmnparamModFile.Player_UJ_Alt_AtkName_List[0]);
-                                cmnparamOriginalFile.Player_PartnerCharacode_List.Add(cmnparamModFile.Player_PartnerCharacode_List[0]);
-                                cmnparamOriginalFile.Player_PartnerAwaCharacode_List.Add(cmnparamModFile.Player_PartnerAwaCharacode_List[0]);
-                                cmnparamOriginalFile.EntryCount_Player++;
+                            if (cmnparamModFile.EntryCount_Player > 0) {
+                                int cmnIndex = cmnparamOriginalFile.Player_Characode_List.IndexOf(d.Name);
+                                EntryCopier.CopyEntry(cmnparamModFile, 0, cmnparamOriginalFile, cmnIndex, "EntryCount_Player", "Player_");
                             }
                             if (!Directory.Exists(Main.datawin32Path + "\\sound")) {
                                 Directory.CreateDirectory(Main.datawin32Path + "\\sound");
@@ -1463,10 +1382,9 @@ namespace NSUNS4_Character_Manager.Functions {
                                 Directory.CreateDirectory(Main.datawin32Path + "\\spc");
                             }
                             damageeffOriginalFile.SaveFileAs(Main.datawin32Path + "\\spc\\damageeff.bin.xfbin");
-                            if (!Directory.Exists(Path.GetDirectoryName(Main.datawin32Path + "\\" + prmPath.Substring(prmPath.IndexOf(dataWinFolder) + dataWinFolderLength)))) {
-                                Directory.CreateDirectory(Path.GetDirectoryName(Main.datawin32Path + "\\" + prmPath.Substring(prmPath.IndexOf(dataWinFolder) + dataWinFolderLength)));
-                            }
-                            PrmFile.SaveFileAs(Main.datawin32Path + "\\" + prmPath.Substring(prmPath.IndexOf(dataWinFolder) + dataWinFolderLength));
+                            string prmTarget = Path.Combine(Main.datawin32Path, Tool_ExportCharacter.RelativeTo(packageData, prmPath));
+                            Directory.CreateDirectory(Path.GetDirectoryName(prmTarget));
+                            PrmFile.SaveFileAs(prmTarget);
                         }
                         if (damageprmExist) {
                             Tool_DamageprmEditor damageprmModFile = new Tool_DamageprmEditor();
@@ -1477,15 +1395,29 @@ namespace NSUNS4_Character_Manager.Functions {
                             else {
                                 damageprmOriginalFile.OpenFile(originaldamageprmPath);
                             }
+                            // Sections that share a name (exported with "duplicate sections") are matched
+                            // in order: the n-th one in the package replaces the n-th one in the game's file.
+                            Dictionary<string, int> seenNames = new Dictionary<string, int>();
                             for (int c = 0; c<damageprmModFile.EntryCount; c++) {
-                                if (!damageprmOriginalFile.DamagePrm_NameID_List.Contains(damageprmModFile.DamagePrm_NameID_List[c])) {
+                                string name = damageprmModFile.DamagePrm_NameID_List[c];
+                                int occurrence;
+                                seenNames.TryGetValue(name, out occurrence);
+                                seenNames[name] = occurrence + 1;
+                                int target = -1;
+                                for (int k = 0, n = 0; k < damageprmOriginalFile.DamagePrm_NameID_List.Count; k++) {
+                                    if (damageprmOriginalFile.DamagePrm_NameID_List[k] == name && n++ == occurrence) {
+                                        target = k;
+                                        break;
+                                    }
+                                }
+                                if (target == -1) {
                                     damageprmOriginalFile.DamagePrm_NameID_List.Add(damageprmModFile.DamagePrm_NameID_List[c]);
                                     damageprmOriginalFile.DamagePrm_Values_List.Add(damageprmModFile.DamagePrm_Values_List[c]);
                                     damageprmOriginalFile.EntryCount++;
                                 }
                                 else {
-                                    if (BitConverter.ToString(damageprmOriginalFile.DamagePrm_Values_List[damageprmOriginalFile.DamagePrm_NameID_List.IndexOf(damageprmModFile.DamagePrm_NameID_List[c])]) != BitConverter.ToString(damageprmModFile.DamagePrm_Values_List[c])) {
-                                        damageprmOriginalFile.DamagePrm_Values_List[damageprmOriginalFile.DamagePrm_NameID_List.IndexOf(damageprmModFile.DamagePrm_NameID_List[c])] = damageprmModFile.DamagePrm_Values_List[c];
+                                    if (BitConverter.ToString(damageprmOriginalFile.DamagePrm_Values_List[target]) != BitConverter.ToString(damageprmModFile.DamagePrm_Values_List[c])) {
+                                        damageprmOriginalFile.DamagePrm_Values_List[target] = damageprmModFile.DamagePrm_Values_List[c];
                                     }
                                 }
                             }
@@ -1581,20 +1513,24 @@ namespace NSUNS4_Character_Manager.Functions {
                             fileStart = Main.b_AddBytes(fileStart, separamBytes, 0, 0x815C, 0x815C+0x5DB2);
                             File.WriteAllBytes(Main.datawin32Path + "\\sound\\separam.xfbin", fileStart);
                         }
-                        DirectoryInfo backup_d = new DirectoryInfo(Main.datawin32Path);
-                        FileInfo[] backup_Files = backup_d.GetFiles("*.backup", SearchOption.AllDirectories);
-                        foreach (FileInfo file in backup_Files) {
-                            file.Delete();
-                        
-                        }
+                        results.Add(d.Name + ": imported as " + (ReplaceCharacterList[i] ? "a replacement" : "new characode " + CharacodeID) + rosterNote + ", " + copiedFiles + " files copied");
 
                     } else {
-                        MessageBox.Show(d.Name + " doesnt has characode file. Unable to import");
+                        results.Add(d.Name + ": no characode.txt, skipped");
                     }
-                    
+                    } catch (Exception ex) {
+                        results.Add(Path.GetFileName(CharacterPathList[i]) + ": failed - " + ex.Message);
+                    }
                 }
             }
-            MessageBox.Show("Finished exporting.");
+            // Saving creates .backup copies; remove only the ones this import made.
+            foreach (string backup in ListBackupFiles(Main.datawin32Path)) {
+                if (!backupsBefore.Contains(backup)) {
+                    try { File.Delete(backup); } catch { }
+                }
+            }
+            Cursor = Cursors.Default;
+            MessageBox.Show("Finished importing.\n\n" + string.Join("\n", results), "Import Character");
         }
 
         private void Tool_ImportCharacter_FormClosed(object sender, FormClosedEventArgs e) {

@@ -19,20 +19,31 @@ namespace NSUNS4_Character_Manager
         private Button button3;
         private Button button4;
         private Button button5;
-        private Button button6;
-        private Button button7;
         private MenuStrip menuStrip1;
         private ToolStripMenuItem optionsToolStripMenuItem;
         private ToolStripMenuItem setDefaultPathsToolStripMenuItem;
         private ToolStripMenuItem aboutToolStripMenuItem;
         private Button button8;
         private ToolStripMenuItem toolsToolStripMenuItem;
+        private ToolStripMenuItem importCostumeToolStripMenuItem;
+        private ToolStripMenuItem exportCostumeToolStripMenuItem;
+        private ToolStripMenuItem exportCharacterToolStripMenuItem;
+        private ToolStripMenuItem importCharacterToolStripMenuItem;
+        private ToolStripSeparator toolsSeparator1;
         private ToolStripMenuItem addCostumeToolStripMenuItem;
         private ToolStripMenuItem addNewCharacterToolStripMenuItem;
         PrivateFontCollection pfc = new PrivateFontCollection();
         public static string ConfigPath = AppDomain.CurrentDomain.BaseDirectory + "\\config.txt";
         public static string datawin32Path = "[null]";
         public static string chaPath = "[null]";
+        // Folder with the stock base files (characode, params, icons) that Export/Import character need.
+        public static string SystemFilesDir {
+            get {
+                string exeDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "systemFiles");
+                if (Directory.Exists(exeDir)) return exeDir;
+                return Path.Combine(Directory.GetCurrentDirectory(), "systemFiles");
+            }
+        }
         public static string dppPath = "[null]";
         public static string pspPath = "[null]";
         public static string unlPath = "[null]";
@@ -75,7 +86,6 @@ namespace NSUNS4_Character_Manager
         private Button button9;
         private Button button10;
         private Button button11;
-        private Button button12;
         private Button button15;
         private Button button16;
         private Button button18;
@@ -85,9 +95,6 @@ namespace NSUNS4_Character_Manager
         private Button button14;
         private Button button17;
         private Button button22;
-        private TabControl tabControl1;
-        private TabPage tabPage1;
-        private TabPage tabPage2;
         private TabControl tabControl2;
         private TabPage tabPage3;
         private TabPage evoSpecificParamsTabPage;
@@ -95,18 +102,14 @@ namespace NSUNS4_Character_Manager
         private TabPage tabPage8;
         private TabPage tabPage9;
         private TabPage tabPage6;
-        private Button button24;
-        private Button button23;
         private LinkLabel linkLabel1;
         private LinkLabel linkLabel2;
         private ToolStripMenuItem infoToolStripMenuItem;
         private ToolStripMenuItem addingCharacterWoReplacingToolStripMenuItem;
-        private Button button25;
         private Button button26;
         private Button button28;
         private Button button27;
         private Button button29;
-        private Label label1;
         private LinkLabel linkLabel3;
         private LinkLabel linkLabel4;
         private Label label2;
@@ -842,12 +845,15 @@ namespace NSUNS4_Character_Manager
             this.button3 = new System.Windows.Forms.Button();
             this.button4 = new System.Windows.Forms.Button();
             this.button5 = new System.Windows.Forms.Button();
-            this.button6 = new System.Windows.Forms.Button();
-            this.button7 = new System.Windows.Forms.Button();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
             this.optionsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.setDefaultPathsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolsToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.importCostumeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.exportCostumeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.exportCharacterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.importCharacterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.toolsSeparator1 = new System.Windows.Forms.ToolStripSeparator();
             this.addCostumeToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.addNewCharacterToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.infoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -857,7 +863,6 @@ namespace NSUNS4_Character_Manager
             this.button9 = new System.Windows.Forms.Button();
             this.button10 = new System.Windows.Forms.Button();
             this.button11 = new System.Windows.Forms.Button();
-            this.button12 = new System.Windows.Forms.Button();
             this.button15 = new System.Windows.Forms.Button();
             this.button16 = new System.Windows.Forms.Button();
             this.button18 = new System.Windows.Forms.Button();
@@ -867,8 +872,6 @@ namespace NSUNS4_Character_Manager
             this.button14 = new System.Windows.Forms.Button();
             this.button17 = new System.Windows.Forms.Button();
             this.button22 = new System.Windows.Forms.Button();
-            this.tabControl1 = new System.Windows.Forms.TabControl();
-            this.tabPage1 = new System.Windows.Forms.TabPage();
             this.tabControl2 = new System.Windows.Forms.TabControl();
             this.tabPage3 = new System.Windows.Forms.TabPage();
             this.button26 = new System.Windows.Forms.Button();
@@ -899,8 +902,6 @@ namespace NSUNS4_Character_Manager
             this.selectStageButton = new System.Windows.Forms.Button();
             this.meDecalParamButton = new System.Windows.Forms.Button();
             this.tabPage9 = new System.Windows.Forms.TabPage();
-            this.button23 = new System.Windows.Forms.Button();
-            this.button24 = new System.Windows.Forms.Button();
             this.situationVoiceButton = new System.Windows.Forms.Button();
             this.tabPage6 = new System.Windows.Forms.TabPage();
             this.button37 = new System.Windows.Forms.Button();
@@ -920,15 +921,10 @@ namespace NSUNS4_Character_Manager
             this.linkLabel4 = new System.Windows.Forms.LinkLabel();
             this.label2 = new System.Windows.Forms.Label();
             this.linkLabel3 = new System.Windows.Forms.LinkLabel();
-            this.tabPage2 = new System.Windows.Forms.TabPage();
-            this.label1 = new System.Windows.Forms.Label();
-            this.button25 = new System.Windows.Forms.Button();
             this.linkLabel1 = new System.Windows.Forms.LinkLabel();
             this.linkLabel2 = new System.Windows.Forms.LinkLabel();
             this.linkLabel9 = new System.Windows.Forms.LinkLabel();
             this.menuStrip1.SuspendLayout();
-            this.tabControl1.SuspendLayout();
-            this.tabPage1.SuspendLayout();
             this.tabControl2.SuspendLayout();
             this.tabPage3.SuspendLayout();
             this.tabPage8.SuspendLayout();
@@ -936,7 +932,6 @@ namespace NSUNS4_Character_Manager
             this.tabPage4.SuspendLayout();
             this.tabPage9.SuspendLayout();
             this.tabPage6.SuspendLayout();
-            this.tabPage2.SuspendLayout();
             this.SuspendLayout();
             // 
             // button1
@@ -994,26 +989,6 @@ namespace NSUNS4_Character_Manager
             this.button5.UseVisualStyleBackColor = true;
             this.button5.Click += new System.EventHandler(this.button5_Click);
             // 
-            // button6
-            // 
-            this.button6.Location = new System.Drawing.Point(0, 3);
-            this.button6.Name = "button6";
-            this.button6.Size = new System.Drawing.Size(225, 36);
-            this.button6.TabIndex = 6;
-            this.button6.Text = "Import (.ns4) costume";
-            this.button6.UseVisualStyleBackColor = true;
-            this.button6.Click += new System.EventHandler(this.button6_Click);
-            // 
-            // button7
-            // 
-            this.button7.Location = new System.Drawing.Point(0, 36);
-            this.button7.Name = "button7";
-            this.button7.Size = new System.Drawing.Size(225, 36);
-            this.button7.TabIndex = 7;
-            this.button7.Text = "Export (.ns4) costume";
-            this.button7.UseVisualStyleBackColor = true;
-            this.button7.Click += new System.EventHandler(this.button7_Click);
-            // 
             // menuStrip1
             // 
             this.menuStrip1.Font = new System.Drawing.Font("Segoe UI", 9F);
@@ -1049,12 +1024,50 @@ namespace NSUNS4_Character_Manager
             // toolsToolStripMenuItem
             // 
             this.toolsToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.importCostumeToolStripMenuItem,
+            this.exportCostumeToolStripMenuItem,
+            this.exportCharacterToolStripMenuItem,
+            this.importCharacterToolStripMenuItem,
+            this.toolsSeparator1,
             this.addCostumeToolStripMenuItem,
             this.addNewCharacterToolStripMenuItem});
             this.toolsToolStripMenuItem.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.toolsToolStripMenuItem.Name = "toolsToolStripMenuItem";
             this.toolsToolStripMenuItem.Size = new System.Drawing.Size(46, 20);
             this.toolsToolStripMenuItem.Text = "Tools";
+            // 
+            // importCostumeToolStripMenuItem
+            // 
+            this.importCostumeToolStripMenuItem.Name = "importCostumeToolStripMenuItem";
+            this.importCostumeToolStripMenuItem.Size = new System.Drawing.Size(253, 22);
+            this.importCostumeToolStripMenuItem.Text = "Import (.ns4) costume";
+            this.importCostumeToolStripMenuItem.Click += new System.EventHandler(this.button6_Click);
+            // 
+            // exportCostumeToolStripMenuItem
+            // 
+            this.exportCostumeToolStripMenuItem.Name = "exportCostumeToolStripMenuItem";
+            this.exportCostumeToolStripMenuItem.Size = new System.Drawing.Size(253, 22);
+            this.exportCostumeToolStripMenuItem.Text = "Export (.ns4) costume";
+            this.exportCostumeToolStripMenuItem.Click += new System.EventHandler(this.button7_Click);
+            // 
+            // exportCharacterToolStripMenuItem
+            // 
+            this.exportCharacterToolStripMenuItem.Name = "exportCharacterToolStripMenuItem";
+            this.exportCharacterToolStripMenuItem.Size = new System.Drawing.Size(253, 22);
+            this.exportCharacterToolStripMenuItem.Text = "Export character (Experimental)";
+            this.exportCharacterToolStripMenuItem.Click += new System.EventHandler(this.button12_Click);
+            // 
+            // importCharacterToolStripMenuItem
+            // 
+            this.importCharacterToolStripMenuItem.Name = "importCharacterToolStripMenuItem";
+            this.importCharacterToolStripMenuItem.Size = new System.Drawing.Size(253, 22);
+            this.importCharacterToolStripMenuItem.Text = "Import character (Experimental)";
+            this.importCharacterToolStripMenuItem.Click += new System.EventHandler(this.button25_Click);
+            // 
+            // toolsSeparator1
+            // 
+            this.toolsSeparator1.Name = "toolsSeparator1";
+            this.toolsSeparator1.Size = new System.Drawing.Size(250, 6);
             // 
             // addCostumeToolStripMenuItem
             // 
@@ -1101,7 +1114,7 @@ namespace NSUNS4_Character_Manager
             this.button8.Name = "button8";
             this.button8.Size = new System.Drawing.Size(299, 38);
             this.button8.TabIndex = 1;
-            this.button8.Text = "Spcload Editor";
+            this.button8.Text = "Spcload Editor\r\n(<character>prm_load.bin.xfbin)";
             this.button8.UseVisualStyleBackColor = true;
             this.button8.Click += new System.EventHandler(this.button8_Click);
             // 
@@ -1134,19 +1147,9 @@ namespace NSUNS4_Character_Manager
             this.button11.Name = "button11";
             this.button11.Size = new System.Drawing.Size(299, 38);
             this.button11.TabIndex = 0;
-            this.button11.Text = "Prm Moveset Editor";
+            this.button11.Text = "Prm Moveset Editor\r\n(<character>prm.bin.xfbin)";
             this.button11.UseVisualStyleBackColor = true;
             this.button11.Click += new System.EventHandler(this.button11_Click);
-            // 
-            // button12
-            // 
-            this.button12.Location = new System.Drawing.Point(0, 101);
-            this.button12.Name = "button12";
-            this.button12.Size = new System.Drawing.Size(225, 36);
-            this.button12.TabIndex = 16;
-            this.button12.Text = "Export character";
-            this.button12.UseVisualStyleBackColor = true;
-            this.button12.Click += new System.EventHandler(this.button12_Click);
             // 
             // button15
             // 
@@ -1176,7 +1179,7 @@ namespace NSUNS4_Character_Manager
             this.button18.Name = "button18";
             this.button18.Size = new System.Drawing.Size(299, 38);
             this.button18.TabIndex = 3;
-            this.button18.Text = "Sound editor [NUS3BANK]";
+            this.button18.Text = "Sound editor \r\n(<character>_pl.xfbin)";
             this.button18.UseVisualStyleBackColor = true;
             this.button18.Click += new System.EventHandler(this.button18_Click);
             // 
@@ -1186,7 +1189,7 @@ namespace NSUNS4_Character_Manager
             this.button20.Name = "button20";
             this.button20.Size = new System.Drawing.Size(598, 38);
             this.button20.TabIndex = 0;
-            this.button20.Text = "StageInfo/AdvStageInfo editor";
+            this.button20.Text = "StageInfo/AdvStageInfo editor\r\n(StageInfo.bin.xfbin)";
             this.button20.UseVisualStyleBackColor = true;
             this.button20.Click += new System.EventHandler(this.button20_Click);
             // 
@@ -1243,29 +1246,6 @@ namespace NSUNS4_Character_Manager
             this.button22.UseVisualStyleBackColor = true;
             this.button22.Click += new System.EventHandler(this.button22_Click_3);
             // 
-            // tabControl1
-            // 
-            this.tabControl1.Controls.Add(this.tabPage1);
-            this.tabControl1.Controls.Add(this.tabPage2);
-            this.tabControl1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tabControl1.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.tabControl1.Location = new System.Drawing.Point(0, 24);
-            this.tabControl1.Name = "tabControl1";
-            this.tabControl1.SelectedIndex = 0;
-            this.tabControl1.Size = new System.Drawing.Size(624, 620);
-            this.tabControl1.TabIndex = 31;
-            // 
-            // tabPage1
-            // 
-            this.tabPage1.BackColor = System.Drawing.SystemColors.Control;
-            this.tabPage1.Controls.Add(this.tabControl2);
-            this.tabPage1.Location = new System.Drawing.Point(4, 22);
-            this.tabPage1.Name = "tabPage1";
-            this.tabPage1.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage1.Size = new System.Drawing.Size(616, 594);
-            this.tabPage1.TabIndex = 0;
-            this.tabPage1.Text = "For modders";
-            // 
             // tabControl2
             // 
             this.tabControl2.Controls.Add(this.tabPage3);
@@ -1276,12 +1256,12 @@ namespace NSUNS4_Character_Manager
             this.tabControl2.Controls.Add(this.tabPage6);
             this.tabControl2.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tabControl2.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.tabControl2.Location = new System.Drawing.Point(3, 3);
+            this.tabControl2.Location = new System.Drawing.Point(0, 24);
             this.tabControl2.Multiline = true;
             this.tabControl2.Name = "tabControl2";
             this.tabControl2.RightToLeft = System.Windows.Forms.RightToLeft.No;
             this.tabControl2.SelectedIndex = 0;
-            this.tabControl2.Size = new System.Drawing.Size(610, 588);
+            this.tabControl2.Size = new System.Drawing.Size(624, 590);
             this.tabControl2.TabIndex = 31;
             // 
             // tabPage3
@@ -1319,7 +1299,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage3.Location = new System.Drawing.Point(4, 22);
             this.tabPage3.Name = "tabPage3";
             this.tabPage3.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage3.Size = new System.Drawing.Size(602, 562);
+            this.tabPage3.Size = new System.Drawing.Size(616, 564);
             this.tabPage3.TabIndex = 0;
             this.tabPage3.Text = "Global Settings";
             this.tabPage3.UseVisualStyleBackColor = true;
@@ -1523,7 +1503,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage8.Location = new System.Drawing.Point(4, 22);
             this.tabPage8.Name = "tabPage8";
             this.tabPage8.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage8.Size = new System.Drawing.Size(602, 562);
+            this.tabPage8.Size = new System.Drawing.Size(616, 564);
             this.tabPage8.TabIndex = 1;
             this.tabPage8.Text = "Character Management";
             this.tabPage8.UseVisualStyleBackColor = true;
@@ -1535,7 +1515,7 @@ namespace NSUNS4_Character_Manager
             this.button32.Name = "button32";
             this.button32.Size = new System.Drawing.Size(299, 38);
             this.button32.TabIndex = 2;
-            this.button32.Text = "Event Sound Editor\r\n(*_ev.xfbin)";
+            this.button32.Text = "Event Sound Editor\r\n(<character>_ev.xfbin)";
             this.button32.UseVisualStyleBackColor = true;
             this.button32.Click += new System.EventHandler(this.button32_Click);
             // 
@@ -1557,7 +1537,7 @@ namespace NSUNS4_Character_Manager
             this.skillEffectButton.Name = "skillEffectButton";
             this.skillEffectButton.Size = new System.Drawing.Size(299, 38);
             this.skillEffectButton.TabIndex = 5;
-            this.skillEffectButton.Text = "Skill Effect Editor\r\n(*_x.xfbin)";
+            this.skillEffectButton.Text = "Skill Effect Editor\r\n(<character>_x.xfbin)";
             this.skillEffectButton.UseVisualStyleBackColor = true;
             this.skillEffectButton.Click += new System.EventHandler(this.skillEffectButton_Click);
             // 
@@ -1568,7 +1548,7 @@ namespace NSUNS4_Character_Manager
             this.evoSpecificParamsTabPage.Location = new System.Drawing.Point(4, 22);
             this.evoSpecificParamsTabPage.Name = "evoSpecificParamsTabPage";
             this.evoSpecificParamsTabPage.Padding = new System.Windows.Forms.Padding(3);
-            this.evoSpecificParamsTabPage.Size = new System.Drawing.Size(602, 562);
+            this.evoSpecificParamsTabPage.Size = new System.Drawing.Size(616, 564);
             this.evoSpecificParamsTabPage.TabIndex = 2;
             this.evoSpecificParamsTabPage.Text = "Evo Specific Params";
             this.evoSpecificParamsTabPage.UseVisualStyleBackColor = true;
@@ -1603,7 +1583,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage4.Location = new System.Drawing.Point(4, 22);
             this.tabPage4.Name = "tabPage4";
             this.tabPage4.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage4.Size = new System.Drawing.Size(602, 562);
+            this.tabPage4.Size = new System.Drawing.Size(616, 594);
             this.tabPage4.TabIndex = 3;
             this.tabPage4.Text = "Stage";
             this.tabPage4.UseVisualStyleBackColor = true;
@@ -1633,40 +1613,19 @@ namespace NSUNS4_Character_Manager
             // tabPage9
             // 
             this.tabPage9.Controls.Add(this.button22);
-            this.tabPage9.Controls.Add(this.button23);
-            this.tabPage9.Controls.Add(this.button24);
             this.tabPage9.Controls.Add(this.situationVoiceButton);
             this.tabPage9.Location = new System.Drawing.Point(4, 22);
             this.tabPage9.Name = "tabPage9";
             this.tabPage9.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage9.Size = new System.Drawing.Size(602, 562);
+            this.tabPage9.Size = new System.Drawing.Size(616, 594);
             this.tabPage9.TabIndex = 4;
             this.tabPage9.Text = "Story Mode";
             this.tabPage9.UseVisualStyleBackColor = true;
             // 
-            // button23
-            // 
-            this.button23.Location = new System.Drawing.Point(3, 40);
-            this.button23.Name = "button23";
-            this.button23.Size = new System.Drawing.Size(598, 38);
-            this.button23.TabIndex = 1;
-            this.button23.Text = "Episode Editor\r\n(episodeParam.bin.xfbin)";
-            this.button23.UseVisualStyleBackColor = true;
-            this.button23.Visible = false;
-            // 
-            // button24
-            // 
-            this.button24.Location = new System.Drawing.Point(3, 77);
-            this.button24.Name = "button24";
-            this.button24.Size = new System.Drawing.Size(598, 38);
-            this.button24.TabIndex = 2;
-            this.button24.Text = "Episode Movie Editor\r\n(episodeMovieParam.bin.xfbin)";
-            this.button24.UseVisualStyleBackColor = true;
-            // 
             // situationVoiceButton
             // 
             this.situationVoiceButton.Font = new System.Drawing.Font("Segoe UI", 8.5F);
-            this.situationVoiceButton.Location = new System.Drawing.Point(3, 114);
+            this.situationVoiceButton.Location = new System.Drawing.Point(3, 40);
             this.situationVoiceButton.Name = "situationVoiceButton";
             this.situationVoiceButton.Size = new System.Drawing.Size(598, 38);
             this.situationVoiceButton.TabIndex = 3;
@@ -1696,7 +1655,7 @@ namespace NSUNS4_Character_Manager
             this.tabPage6.Controls.Add(this.linkLabel3);
             this.tabPage6.Location = new System.Drawing.Point(4, 22);
             this.tabPage6.Name = "tabPage6";
-            this.tabPage6.Size = new System.Drawing.Size(602, 562);
+            this.tabPage6.Size = new System.Drawing.Size(616, 594);
             this.tabPage6.TabIndex = 5;
             this.tabPage6.Text = "Other tools";
             this.tabPage6.UseVisualStyleBackColor = true;
@@ -1903,41 +1862,6 @@ namespace NSUNS4_Character_Manager
             this.linkLabel3.Text = "ACE Editor (acb/awb)";
             this.linkLabel3.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabel3_LinkClicked);
             // 
-            // tabPage2
-            // 
-            this.tabPage2.Controls.Add(this.label1);
-            this.tabPage2.Controls.Add(this.button25);
-            this.tabPage2.Controls.Add(this.button6);
-            this.tabPage2.Controls.Add(this.button12);
-            this.tabPage2.Controls.Add(this.button7);
-            this.tabPage2.Location = new System.Drawing.Point(4, 22);
-            this.tabPage2.Name = "tabPage2";
-            this.tabPage2.Padding = new System.Windows.Forms.Padding(3);
-            this.tabPage2.Size = new System.Drawing.Size(616, 594);
-            this.tabPage2.TabIndex = 1;
-            this.tabPage2.Text = "For players";
-            this.tabPage2.UseVisualStyleBackColor = true;
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Location = new System.Drawing.Point(0, 83);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(79, 15);
-            this.label1.TabIndex = 18;
-            this.label1.Text = "Experimental:";
-            // 
-            // button25
-            // 
-            this.button25.Location = new System.Drawing.Point(0, 136);
-            this.button25.Name = "button25";
-            this.button25.Size = new System.Drawing.Size(225, 36);
-            this.button25.TabIndex = 17;
-            this.button25.Text = "Import character";
-            this.button25.UseVisualStyleBackColor = true;
-            this.button25.Visible = false;
-            this.button25.Click += new System.EventHandler(this.button25_Click);
-            // 
             // linkLabel1
             // 
             this.linkLabel1.AutoSize = true;
@@ -1981,11 +1905,11 @@ namespace NSUNS4_Character_Manager
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(624, 644);
+            this.ClientSize = new System.Drawing.Size(624, 614);
             this.Controls.Add(this.linkLabel9);
             this.Controls.Add(this.linkLabel2);
             this.Controls.Add(this.linkLabel1);
-            this.Controls.Add(this.tabControl1);
+            this.Controls.Add(this.tabControl2);
             this.Controls.Add(this.menuStrip1);
             this.Font = new System.Drawing.Font("Segoe UI", 8.25F);
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
@@ -1999,8 +1923,6 @@ namespace NSUNS4_Character_Manager
             this.Load += new System.EventHandler(this.Main_Load);
             this.menuStrip1.ResumeLayout(false);
             this.menuStrip1.PerformLayout();
-            this.tabControl1.ResumeLayout(false);
-            this.tabPage1.ResumeLayout(false);
             this.tabControl2.ResumeLayout(false);
             this.tabPage3.ResumeLayout(false);
             this.tabPage8.ResumeLayout(false);
@@ -2009,8 +1931,6 @@ namespace NSUNS4_Character_Manager
             this.tabPage9.ResumeLayout(false);
             this.tabPage6.ResumeLayout(false);
             this.tabPage6.PerformLayout();
-            this.tabPage2.ResumeLayout(false);
-            this.tabPage2.PerformLayout();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -2296,10 +2216,16 @@ namespace NSUNS4_Character_Manager
         }
 
         private void button12_Click(object sender, EventArgs e) {
-            FolderBrowserDialog f = new FolderBrowserDialog();
-            f.ShowDialog();
-            if (f.SelectedPath != "") {
-                datawin32Path = f.SelectedPath;
+            // Use the data folder from settings; only ask when none is set.
+            string selectedPath = datawin32Path;
+            if (string.IsNullOrWhiteSpace(selectedPath) || selectedPath == "[null]" || !Directory.Exists(selectedPath)) {
+                FolderBrowserDialog f = new FolderBrowserDialog();
+                f.Description = "Select the game's data folder (the one with spc\\characode.bin.xfbin)";
+                f.ShowDialog();
+                selectedPath = f.SelectedPath;
+            }
+            if (selectedPath != "") {
+                datawin32Path = selectedPath;
                 chaPath = datawin32Path + "\\spc\\characode.bin.xfbin";
                 dppPath = datawin32Path + "\\spc\\duelPlayerParam.xfbin";
                 pspPath = datawin32Path + "\\spc\\WIN64\\playerSettingParam.bin.xfbin";
@@ -2583,6 +2509,11 @@ namespace NSUNS4_Character_Manager
         }
 
         private void Main_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button24_Click(object sender, EventArgs e)
         {
 
         }
